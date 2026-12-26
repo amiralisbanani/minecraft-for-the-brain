@@ -8,7 +8,13 @@ pytestmark = pytest.mark.skipif(importlib.util.find_spec("atlasreader") is None,
 @pytest.fixture(scope="module")
 def model():
     from mcb import BlockModel, load_demo_atlas
-    return BlockModel.from_atlas(load_demo_atlas())
+    try:
+        atlas = load_demo_atlas()
+    except RuntimeError as e:
+        # atlasreader present but demo data unavailable: skip, don't error.
+        # When the data is there, every assertion below runs unchanged.
+        pytest.skip(str(e))
+    return BlockModel.from_atlas(atlas)
 
 
 def test_real_brain_volumes_plausible(model):
