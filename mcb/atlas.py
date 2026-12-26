@@ -95,8 +95,16 @@ def load_demo_atlas() -> Atlas:
     if spec is None or not spec.submodule_search_locations:
         raise RuntimeError("Demo data comes from the `atlasreader` package: pip install 'minecraft-for-the-brain[demo]'")
     d = os.path.join(list(spec.submodule_search_locations)[0], "data", "atlases")
-    data, aff, zooms = _canonical(nib.load(os.path.join(d, "atlas_desikan_killiany.nii.gz")))
-    tab = pd.read_csv(os.path.join(d, "labels_desikan_killiany.csv"))
+    vol = os.path.join(d, "atlas_desikan_killiany.nii.gz")
+    labels = os.path.join(d, "labels_desikan_killiany.csv")
+    if not (os.path.isfile(vol) and os.path.isfile(labels)):
+        # atlasreader installed but its bundled data is missing (packaging
+        # change, partial install): same unavailable-demo error as above,
+        # so callers/tests can skip instead of hitting a raw FileNotFoundError.
+        raise RuntimeError(f"Demo data files not found under {d}: "
+                           "reinstall with pip install 'minecraft-for-the-brain[demo]'")
+    data, aff, zooms = _canonical(nib.load(vol))
+    tab = pd.read_csv(labels)
     names = {int(i): str(n) for i, n in zip(tab["index"], tab["name"])}
     return Atlas(data, aff, names, zooms,
                  source="FreeSurfer aparc+aseg of cvs_avg35_inMNI152 (via atlasreader package)",
