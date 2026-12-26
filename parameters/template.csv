@@ -1,0 +1,46 @@
+parameter,scope_type,scope,value,unit,source,notes
+synapse_density,tissue,cortex_gm,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,subcortical_gm,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,cerebellar_gm,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,wm,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,brainstem,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,csf,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,choroid_plexus,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,vessel,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+synapse_density,tissue,other,,,,synapses per unit tissue volume (regional/tissue; e.g. from EM / array tomography literature)
+perfusion_cbf,tissue,cortex_gm,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,subcortical_gm,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,cerebellar_gm,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,wm,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,brainstem,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,csf,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,choroid_plexus,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,vessel,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+perfusion_cbf,tissue,other,,,,cerebral blood flow (e.g. from ASL MRI maps or literature)
+diffusion_coeff,tissue,cortex_gm,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,subcortical_gm,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,cerebellar_gm,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,wm,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,brainstem,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,csf,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,choroid_plexus,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,vessel,,,,effective diffusion coefficient of the solute being modeled in tissue
+diffusion_coeff,tissue,other,,,,effective diffusion coefficient of the solute being modeled in tissue
+clearance_rate,tissue,cortex_gm,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,subcortical_gm,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,cerebellar_gm,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,wm,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,brainstem,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,csf,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,choroid_plexus,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,vessel,,,,first-order clearance rate of the solute being modeled
+clearance_rate,tissue,other,,,,first-order clearance rate of the solute being modeled
+production_rate_per_synapse,tissue,cortex_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,subcortical_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,cerebellar_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,wm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,brainstem,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,csf,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,choroid_plexus,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,vessel,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,other,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
