@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "minecraft-for-the-brain"
+version = "0.1.0"
+description = "Open-source voxel (1 mm block) model of the human brain built from real MRI segmentations, with a 6-neighbor block graph and a browser viewer."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Amirali Banani" }]
+dependencies = ["numpy", "scipy", "nibabel", "pandas"]
+
+[project.optional-dependencies]
+demo = ["atlasreader"]   # only used to locate the bundled FreeSurfer aparc+aseg demo volume
+dev = ["pytest"]
+
+[project.scripts]
+mcb = "mcb.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mcb*"]
