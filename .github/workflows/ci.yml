@@ -7,5 +7,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -e ".[demo,dev]"
-      - run: pytest -q
+      # No [demo] extra in CI: it only locates the FreeSurfer-licensed demo
+      # volume inside atlasreader, which drags in nilearn/scikit-learn/
+      # scikit-image/matplotlib (~40 packages) and currently does not even
+      # import against current nilearn. The demo-data tests skip cleanly
+      # without it and still run locally after pip install -e ".[demo,dev]".
+      - run: pip install -e ".[dev]"
+      - run: pytest -q -ra
