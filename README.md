@@ -1,5 +1,7 @@
 # Minecraft for the Brain
 
+**Live interactive explorer: https://amiralisbanani.github.io/minecraft-for-the-brain/**
+
 An open-source, block-based model of the human brain built from real MRI segmentations. The brain is cut into 1 mm
 cubes. Each cube carries an anatomical name, tissue class, position and (for cortex) a depth coordinate, and is wired to
 its six face neighbors. Explore it in the browser, or use it as the spatial backbone for reaction-transport models such as
