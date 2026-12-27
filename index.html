@@ -90,6 +90,27 @@
     #top{flex-direction:column; align-items:flex-end;}
     .reg button{opacity:.85;}
   }
+  /* Don Elbert directions: ticked-off list (no checklist boxes), tour + nav overlays */
+  .done { list-style:none; margin:2px 0 8px; padding:0; line-height:1.45; }
+  .done li { margin:3px 0; color:var(--dim); }
+  .done .tick { color:#7ee2a0; font-weight:700; margin-right:6px; }
+  .done b { color:var(--fg); font-weight:600; }
+  button[aria-pressed="true"] { border-color:var(--acc); color:#bcd6ff; }
+  .row.wrap { flex-wrap:wrap; }
+  #don h2 { font-size:1em; margin:2px 0 4px; }
+  #tourStatus { margin-top:4px; }
+  #legend a, #don a, details.about a { color:var(--acc); }
+  #navreadout { position:absolute; left:12px; top:12px; display:none; background:rgba(20,24,33,.88);
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; max-width:min(360px, calc(100vw - 24px));
+    pointer-events:none; z-index:4; }
+  #navreadout .k { color:var(--dim); }
+  #crosshair { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none;
+    color:rgba(255,255,255,.85); font-size:20px; pointer-events:none; z-index:4; text-shadow:0 0 4px #000; }
+  #caption { position:absolute; left:50%; transform:translateX(-50%); display:none; z-index:4;
+    bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width:min(720px, calc(100vw - 24px)); background:rgba(10,12,18,.88); border:1px solid var(--line);
+    border-radius:8px; padding:10px 14px; text-align:center; font-size:15px; line-height:1.45; pointer-events:none; }
+  #caption .capk { display:block; color:var(--acc); font-size:11px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
 </style>
 </head>
 <body>
@@ -107,16 +128,44 @@
         <li><b>Nucleus accumbens:</b> present, as Left Nucleus accumbens (Accumbens-area, 894 blocks) and Right (1,139 blocks). Search "nucleus accumbens" to find it.</li>
         <li><b>Dopaminergic structures:</b> they are part of the normal structure list, not a separate model: nucleus accumbens, caudate, putamen and pallidum (left/right), Brain-Stem and VentralDC (ventral diencephalon, left/right), and medial orbitofrontal cortex and rostral anterior cingulate (left/right). Use the search box or the "only" button on any of them to isolate it.</li>
         <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
-        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere" and "Cortical depth" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
+        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)" and "Synapse density (modeled)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
         <li>1 mm MRI cannot resolve cortical layers (including layer 5). The depth view is a coarse inner-to-outer coordinate.</li>
-        <li>Synaptic density, long-range axonal connections, perfusion and pressure waves are not in this demo. They are plug-in points for cited external data, not faked values.</li>
+        <li><b>Engine and 3D navigation (Don's item 1):</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine (Minecraft Java Edition is custom Java on LWJGL; Bedrock is custom C++ with the RenderDragon renderer). "Fly inside" puts the camera inside the tissue; a cutaway plane follows the camera and removes blocks behind and just ahead of it, and the readout shows camera position in MNI mm plus the nearest labeled structure. Double-click in fly mode for pointer-lock mouse look.</li>
+        <li><b>One-structure video (item 2):</b> the hippocampus tour plays a captioned camera path, can record the 3D canvas to a WebM video, and the narration script can be copied or downloaded. Connection statements in the script follow the Wikipedia hippocampus article; they are described, not drawn as tracts, because this atlas contains no axonal pathways. Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented here and are never drawn as if they were.</li>
+        <li><b>Subarachnoid CSF shell (item 3):</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation.</li>
+        <li><b>DWI material properties (item 4):</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
+        <li><b>Synapse density (item 5):</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only.</li>
+        <li><b>Smaller voxels / smoothed edges (item 6):</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
+        <li>Long-range axonal connections, perfusion and pressure waves are not in this demo. They are plug-in points for cited external data, not faked values.</li>
         <li>Local connectivity shown here is the 6-face neighbor graph between blocks. That is the spatial backbone intended for later reaction-transport work such as amyloid-beta modeling.</li>
       </ul>
     </details>
+    <div class="block" id="don">
+      <h2>Don's six directions</h2>
+      <ul class="done">
+        <li><span class="tick">✓</span><b>1. 3D navigation inside</b> — fly-inside, camera cutaway, nearest-structure/MNI readout (Three.js, not Minecraft's engine)</li>
+        <li><span class="tick">✓</span><b>2. One-structure video</b> — hippocampus tour, WebM recording, script</li>
+        <li><span class="tick">✓</span><b>3. Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
+        <li><span class="tick">✓</span><b>4. DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
+        <li><span class="tick">✓</span><b>5. Synapse density</b> — modeled region-level estimate only</li>
+        <li><span class="tick">✓</span><b>6. Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
+      </ul>
+      <div class="row wrap"><button id="btnInside">1 · Fly inside</button><button id="btnCutaway" aria-pressed="true">Cutaway follows camera</button></div>
+      <div class="row wrap"><button id="btnTour">2 · Play hippocampus tour</button><button id="btnRecord">Record tour (WebM)</button></div>
+      <div class="row wrap"><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
+      <div class="small">Connections script sourced from <a href="https://en.wikipedia.org/wiki/Hippocampal" target="_blank" rel="noopener">Wikipedia: Hippocampus</a>. Fornix, mammillary bodies and hippocampal subfields are not separately segmented in this atlas, so the tour describes them without drawing them.</div>
+      <div id="tourStatus" class="small" aria-live="polite"></div>
+      <div class="row wrap"><button id="btnCSF" aria-pressed="false">3 · Subarachnoid CSF shell</button></div>
+      <div class="small" id="csfStatus">Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.</div>
+      <div class="row wrap"><button id="btnDWI">4 · DWI material (modeled)</button><button id="btnSynapse">5 · Synapse density (modeled)</button></div>
+      <div class="row wrap"><button id="btnSmooth" aria-pressed="false">6 · Smoothed-edge overlay</button></div>
+      <div class="small">Smoothing changes shading only. Blocks remain 1 mm voxels; true 0.5 mm would be about 11.4 million blocks (8x) and still atlas-limited.</div>
+    </div>
     <div class="block">
       <div class="row"><label>Color by</label>
         <select id="colorMode"><option value="region">Anatomical region</option><option value="tissue">Tissue class</option>
-          <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option></select></div>
+          <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
+          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option></select></div>
       <div id="legend" aria-live="polite"></div>
       <div class="row"><button id="btnFly">Fly mode (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
@@ -136,7 +185,10 @@
     <canvas id="gl"></canvas>
     <div id="top"><a id="gh" href="https://github.com/amiralisbanani/minecraft-for-the-brain" target="_blank" rel="noopener" title="Open the public GitHub repository">GitHub repo</a></div>
     <div id="hud"><span class="k">Hover a block</span></div>
-    <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Fly: F, then drag to look, W A S D move, Q/E down/up, Shift faster</div>
+    <div id="navreadout" aria-live="off"></div>
+    <div id="crosshair" aria-hidden="true">+</div>
+    <div id="caption" aria-live="polite"></div>
+    <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Fly: F, then drag to look (double-click for pointer lock), W A S D move, Q/E down/up, Shift faster</div>
     <div id="flypad" aria-label="Fly movement pad">
       <button data-key="q" aria-label="Fly down">Down</button><button data-key="w" aria-label="Fly forward">Fwd</button><button data-key="e" aria-label="Fly up">Up</button>
       <button data-key="a" aria-label="Fly left">Left</button><button data-key="s" aria-label="Fly back">Back</button><button data-key="d" aria-label="Fly right">Right</button>
@@ -161,7 +213,7 @@ window.addEventListener("error", function (e) {
   if (e.target && e.target !== window) return;            // resource load, not viewer code
   if (!e.message || /ResizeObserver loop/.test(e.message)) return;
   if (/^Script error\.?$/.test(e.message)) return;        // opaque cross-origin, not this page
-  if (e.filename && e.filename.split("#")[0] !== location.href.split("#")[0]) return;
+  if (e.filename && !/index\.html|\/spaces\//.test(e.filename)) return; // not this document
   showFatal(e.message + (e.lineno ? " (line " + e.lineno + ")" : ""));
 });
 window.addEventListener("unhandledrejection", function (e) {
@@ -6087,12 +6139,70 @@ const HEMI_COL = { L: [90, 150, 235], R: [235, 140, 80], M: [170, 170, 170] };
 const ramp = (t) => { // simple blue->green->yellow ramp for 0..1
   const a = [[40, 60, 190], [30, 170, 150], [240, 225, 60]]; const x = Math.min(0.999, Math.max(0, t)) * 2, i = Math.floor(x), f = x - i;
   return a[i].map((c, k) => c + (a[i + 1][k] - c) * f); };
+/* Item 4: DWI material properties. No DWI/FA/MD data exists in this dataset,
+   so each voxel gets a qualitative diffusion-behavior class modeled from its
+   tissue label only. No numeric FA/MD is claimed; fiber direction is unknown. */
+const DWI_CLASS = {
+  wm:              { col: [240, 170, 60],  label: "anisotropic, white-matter-like (modeled)" },
+  cortex_gm:       { col: [70, 160, 200],  label: "low-anisotropy, cortical gray-matter-like (modeled)" },
+  subcortical_gm:  { col: [90, 190, 160],  label: "low-anisotropy, subcortical gray-matter-like (modeled)" },
+  cerebellar_gm:   { col: [140, 140, 230], label: "low-anisotropy, cerebellar gray-matter-like (modeled)" },
+  brainstem:       { col: [200, 120, 200], label: "mixed tracts and nuclei, brainstem (modeled)" },
+  csf:             { col: [80, 220, 240],  label: "isotropic, free-water / CSF-like (modeled)" },
+  choroid_plexus:  { col: [150, 200, 120], label: "choroid plexus, no DWI class assigned (modeled)" },
+  vessel:          { col: [230, 80, 90],   label: "vessel, no DWI class assigned (modeled)" },
+  other:           { col: [130, 130, 130], label: "unclassified tissue, no DWI class assigned (modeled)" },
+};
+/* Item 5: synapse density as a modeled, region-level relative index (0..1).
+   Ordering follows the regional gradients of the 2024 in vivo SV2A atlas
+   (J Neurosci 44:e1750232024): highest posterior cingulate / precuneus /
+   insula / temporal cortex and putamen / caudate; lowest sensorimotor and
+   lateral occipital cortex; near zero in white matter and CSF. Every voxel
+   in a structure shares the structure's index; nothing here is measured. */
+const SYN_HIGH = { posteriorcingulate: 1.0, precuneus: 0.97, insula: 0.92, superiortemporal: 0.90,
+  middletemporal: 0.90, inferiortemporal: 0.88, entorhinal: 0.88, parahippocampal: 0.86,
+  fusiform: 0.85, bankssts: 0.84, temporalpole: 0.84, isthmuscingulate: 0.84, supramarginal: 0.82,
+  inferiorparietal: 0.82, superiorparietal: 0.80, transversetemporal: 0.80 };
+const SYN_LOW = { precentral: 0.45, postcentral: 0.45, pericalcarine: 0.50, lateraloccipital: 0.55,
+  cuneus: 0.60, lingual: 0.62, paracentral: 0.55, unknown: 0.40 };
+function synapseIndex(reg) {
+  const name = reg.name;
+  if (name.includes("Putamen")) return 0.90;
+  if (name.includes("Caudate")) return 0.88;
+  if (name.includes("Accumbens")) return 0.80;
+  if (name.includes("Amygdala")) return 0.75;
+  if (name.includes("Hippocampus")) return 0.55;
+  if (name.includes("Thalamus")) return 0.55;
+  if (name.includes("Pallidum")) return 0.50;
+  if (name.includes("VentralDC")) return 0.60;
+  if (reg.tissue === "cortex_gm") {
+    const key = name.replace(/^ctx-[lr]h-/, "");
+    if (key in SYN_HIGH) return SYN_HIGH[key];
+    if (key in SYN_LOW) return SYN_LOW[key];
+    return 0.72;
+  }
+  return { cerebellar_gm: 0.50, brainstem: 0.35, wm: 0.04, csf: 0, choroid_plexus: 0.05,
+           vessel: 0, other: 0.20 }[reg.tissue] ?? 0.2;
+}
+const synRamp = (t) => { // dark blue -> teal -> yellow -> red for modeled index
+  const a = [[25, 30, 90], [20, 140, 160], [240, 220, 70], [230, 80, 50]];
+  const x = Math.min(0.999, Math.max(0, t)) * 3, i = Math.floor(x), f = x - i;
+  return a[i].map((c, k) => c + (a[i + 1][k] - c) * f); };
 const colorFns = {
   region: (r) => hex(byIndex[r].color),
   tissue: (r) => TISSUE_COL[byIndex[r].tissue],
   hemi: (r) => HEMI_COL[byIndex[r].hemi],
   depth: (r, d) => d === 0 ? [95, 95, 100] : ramp((d - 1) / 253),
+  dwi: (r) => DWI_CLASS[byIndex[r].tissue].col,
+  synapse: (r) => synRamp(synapseIndex(byIndex[r])),
 };
+/* Per-voxel modeled properties shown in the hover / pinned readout. */
+function voxelProps(reg) {
+  const idx = synapseIndex(reg);
+  const approx = idx === 0 ? "≈0" : "≈" + Math.round(idx * 150) + " million";
+  return `<br><span class="k">DWI material (modeled, not measured FA/MD)</span> ${DWI_CLASS[reg.tissue].label}` +
+    `<br><span class="k">synapse density (modeled region-level estimate)</span> index ${idx.toFixed(2)} · ${approx} synapses/mm³ illustrative scale`;
+}
 const displayName = (r) => r.name.replace(/^(Left|Right)-Accumbens-area$/, "$1 Nucleus accumbens (Accumbens-area)");
 const searchText = (r) => (r.name + " " + displayName(r)).toLowerCase();
 const visible = new Uint8Array(256); regions.forEach(r => visible[r.index] = 1);
@@ -6114,12 +6224,15 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // our vertex colors are already display (sRGB) values
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;   // item 1: cutaway plane that follows the camera
+const clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e7); // far away = clips nothing
+let cutawayOn = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0d12);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2000); camera.up.set(0, 0, 1);
 const head = new THREE.DirectionalLight(0xffffff, 2.2); camera.add(head); scene.add(camera);
 scene.add(new THREE.AmbientLight(0xffffff, 1.1));
 const center = new THREE.Vector3(...voxelToMm(vol, vol.X / 2, vol.Y / 2, vol.Z / 2));
-const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, clippingPlanes: [clipPlane] });
 let mesh = null, quadVoxel = null;
 const controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true;
 
@@ -6129,15 +6242,73 @@ function resetView() {
 function resize() { const m = $("#main"); renderer.setSize(m.clientWidth, m.clientHeight, false); camera.aspect = m.clientWidth / m.clientHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 
+/* Item 6: smoothed-edge overlay. Averages face normals at shared corners so
+   shading rounds over block edges. Visual only: geometry, blocks and the
+   1 mm scientific unit are unchanged. */
+function smoothedNormals(geo) {
+  const pos = geo.getAttribute("position").array, idx = geo.getIndex().array;
+  const nor = new Float32Array(pos.length);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    nor[a] += nx; nor[a + 1] += ny; nor[a + 2] += nz;
+    nor[b] += nx; nor[b + 1] += ny; nor[b + 2] += nz;
+    nor[c] += nx; nor[c + 1] += ny; nor[c + 2] += nz;
+  }
+  // Merge duplicated corners by quantized position with a 2-pass radix sort
+  // over ~1.4M vertices, far faster than a Map and keeps rebuilds responsive.
+  const nv = pos.length / 3;
+  let keys = new Uint32Array(nv), idxs = new Uint32Array(nv);
+  for (let v = 0; v < nv; v++) {
+    const p = v * 3;
+    keys[v] = (((pos[p] * 2 + 400) | 0) * 1024 + ((pos[p + 1] * 2 + 400) | 0)) * 1024
+      + ((pos[p + 2] * 2 + 400) | 0);
+    idxs[v] = v;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const shift = pass * 16, count = new Uint32Array(65536);
+    for (let v = 0; v < nv; v++) count[(keys[v] >>> shift) & 65535]++;
+    let sum = 0;
+    for (let b = 0; b < 65536; b++) { const c = count[b]; count[b] = sum; sum += c; }
+    const k2 = new Uint32Array(nv), i2 = new Uint32Array(nv);
+    for (let v = 0; v < nv; v++) {
+      const at = count[(keys[v] >>> shift) & 65535]++;
+      k2[at] = keys[v]; i2[at] = idxs[v];
+    }
+    keys = k2; idxs = i2;
+  }
+  const out = new Float32Array(pos.length);
+  let start = 0;
+  while (start < nv) {
+    let end = start + 1;
+    while (end < nv && keys[end] === keys[start]) end++;
+    let sx = 0, sy = 0, sz = 0;
+    for (let t = start; t < end; t++) {
+      const p = idxs[t] * 3;
+      sx += nor[p]; sy += nor[p + 1]; sz += nor[p + 2];
+    }
+    const l = Math.hypot(sx, sy, sz) || 1;
+    for (let t = start; t < end; t++) {
+      const p = idxs[t] * 3;
+      out[p] = sx / l; out[p + 1] = sy / l; out[p + 2] = sz / l;
+    }
+    start = end;
+  }
+  return new THREE.BufferAttribute(out, 3);
+}
 function rebuild() {
   const g = buildFaces(vol, { visible, box, colorOf: (r, d, i, j, k) => colorFns[colorMode](r, d, i, j, k) });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(g.positions, 3));
   geo.setAttribute("color", new THREE.BufferAttribute(g.colors, 4, true));
   geo.setIndex(new THREE.BufferAttribute(g.indices, 1));
+  if (smoothOn) geo.setAttribute("normal", smoothedNormals(geo));
   if (mesh) { mesh.geometry.dispose(); scene.remove(mesh); }
   mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh); quadVoxel = g.quadVoxel;
   $("#hud").dataset.quads = g.nQuads;
+  if (csfOn) rebuildShell();
 }
 let pending = false; const queue = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; rebuild(); }); } };
 
@@ -6195,9 +6366,18 @@ function renderLegend() {
     el.innerHTML = Object.keys(TISSUE_COL).map(t => sw(TISSUE_COL[t], labelT[t])).join("");
   } else if (colorMode === "hemi") {
     el.innerHTML = sw(HEMI_COL.L, "Left hemisphere") + sw(HEMI_COL.R, "Right hemisphere") + sw(HEMI_COL.M, "Midline");
-  } else {
+  } else if (colorMode === "depth") {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${ramp(t).map(Math.round).join(",")})`).join(",");
     el.innerHTML = `Relative cortical depth<div class="bar" style="background:linear-gradient(90deg,${stops})"></div><div class="lrow"><span>0 = white-matter edge</span><span style="flex:1"></span><span>1 = pial (outer) edge</span></div>` + sw([95,95,100], "Not cortex");
+  } else if (colorMode === "dwi") {
+    el.innerHTML = `<b>Modeled, not measured.</b> This dataset has no DWI, so no FA/MD values exist here. Each voxel is colored by a qualitative diffusion-behavior class assigned from its tissue label; fiber direction is unknown.` +
+      Object.values(DWI_CLASS).map(c => sw(c.col, c.label)).join("") +
+      `Measured version: register an open DWI template with FA/MD/eigenvector maps (e.g. IIT Human Brain Atlas DTI template, ICBM-152 space; redistribution license to confirm) onto this 1 mm grid.`;
+  } else if (colorMode === "synapse") {
+    const stops = [0, .25, .5, .75, 1].map(t => `rgb(${synRamp(t).map(Math.round).join(",")})`).join(",");
+    el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative synapse-density index; every voxel in a structure shares that structure's value.` +
+      `<div class="bar" style="background:linear-gradient(90deg,${stops})"></div><div class="lrow"><span>0 = near none (CSF, white matter)</span><span style="flex:1"></span><span>1 = highest (posterior cingulate)</span></div>` +
+      `Ordering follows the <a href="https://www.jneurosci.org/content/44/33/e1750232024" target="_blank" rel="noopener">2024 in vivo SV2A synaptic-density atlas</a> regional gradients. Hover counts scale the index by the ~150 million synapses in one 1 mm³ temporal-cortex sample (<a href="https://pubmed.ncbi.nlm.nih.gov/38723085/" target="_blank" rel="noopener">Shapson-Coe et al., Science 2024</a>) as an order-of-magnitude anchor only.`;
   }
 }
 renderLegend();
@@ -6277,7 +6457,7 @@ canvas.addEventListener("pointermove", (e) => {
     <span class="k">position</span> (${mm.map(v => v.toFixed(0)).join(", ")}) mm · <span class="k">voxel</span> [${h.i}, ${h.j}, ${h.k}]<br>
     <span class="k">face neighbors</span> ${neighborCount(vol, h.i, h.j, h.k)} / 6` +
     (dep > 0 ? `<br><span class="k">relative cortical depth</span> ${((dep - 1) / 253).toFixed(2)} <span class="small">(0 = white-matter edge, 1 = pial edge)</span>` : "") +
-    `<br><span class="small">structure volume ${(reg.volume_mm3 / 1000).toFixed(2)} mL · ${reg.n_blocks.toLocaleString()} blocks</span>`;
+    `<br><span class="small">structure volume ${(reg.volume_mm3 / 1000).toFixed(2)} mL · ${reg.n_blocks.toLocaleString()} blocks</span>` + voxelProps(reg);
   const nbrs = showConnections(h);
   if (nbrs.length) hud.innerHTML += `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>");
   hud.innerHTML += `<br><span class="small">Click to pin this block and its connections.</span>`;
@@ -6298,7 +6478,7 @@ canvas.addEventListener("click", (e) => {
   $("#hud").innerHTML = `<b>${displayName(reg)}</b> <span class="small">(pinned, click again to release)</span><br>` +
     `<span class="k">position</span> (${mm.map(v => v.toFixed(0)).join(", ")}) mm · <span class="k">voxel</span> [${h.i}, ${h.j}, ${h.k}]<br>` +
     `<span class="k">face neighbors</span> ${nbrs.length} / 6` +
-    (nbrs.length ? `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>") : "");
+    (nbrs.length ? `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>") : "") + voxelProps(reg);
 });
 
 // ---------- fly mode ----------
@@ -6308,6 +6488,9 @@ function setFly(on) {
   if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(d.y, d.x); pitch = Math.asin(d.z); }
   else { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).addScaledVector(d, 120); controls.update(); }
   $("#btnFly").style.borderColor = on ? "#6ea8ff" : ""; $("#flypad").style.display = on ? "grid" : "none";
+  $("#navreadout").style.display = on ? "block" : "none";
+  $("#crosshair").style.display = on ? "block" : "none";
+  if (!on && document.pointerLockElement === canvas) document.exitPointerLock();
 }
 $("#btnFly").onclick = () => setFly(!fly);
 addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" && e.target.type === "search") return;
@@ -6315,7 +6498,8 @@ addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" && e.targe
 addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 canvas.addEventListener("pointerdown", () => { dragging = true; });
 addEventListener("pointerup", () => { dragging = false; });
-addEventListener("pointermove", (e) => { if (fly && dragging) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.004)); } });
+addEventListener("pointermove", (e) => { if (fly && (dragging || document.pointerLockElement === canvas)) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.004)); } });
+canvas.addEventListener("dblclick", () => { if (fly && canvas.requestPointerLock) canvas.requestPointerLock(); });
 function flyStep(dt) {
   const dir = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch));
   camera.lookAt(camera.position.clone().add(dir));
@@ -6324,6 +6508,255 @@ function flyStep(dt) {
   if (keys.has("d")) camera.position.addScaledVector(right, sp); if (keys.has("a")) camera.position.addScaledVector(right, -sp);
   if (keys.has("e")) camera.position.z += sp; if (keys.has("q")) camera.position.z -= sp;
 }
+
+// ---------- Don's six directions (Dec 27 email), implemented in order ----------
+let smoothOn = false;   // item 6
+let csfOn = false;      // item 3
+
+/* Item 1: true 3D navigation inside the tissue. The cutaway plane sits 8 mm
+   ahead of the camera, perpendicular to the view direction, and removes
+   everything behind it, so flying into solid tissue opens a tunnel instead
+   of a screen full of block faces. Outside the brain it clips nothing. */
+function updateCutaway() {
+  if (!cutawayOn) { clipPlane.constant = 1e7; return; }
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const p = camera.position.clone().addScaledVector(dir, 8);
+  clipPlane.normal.copy(dir);
+  clipPlane.constant = -dir.dot(p);
+}
+function nearestStructure() {
+  const ci = Math.round((camera.position.x - vol.ox) / vol.sx);
+  const cj = Math.round((camera.position.y - vol.oy) / vol.sy);
+  const ck = Math.round((camera.position.z - vol.oz) / vol.sz);
+  for (let r = 0; r <= 40; r++) {
+    let best = null, bestD = Infinity;
+    for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) for (let dk = -r; dk <= r; dk++) {
+      if (Math.max(Math.abs(di), Math.abs(dj), Math.abs(dk)) !== r) continue;
+      const i = ci + di, j = cj + dj, k = ck + dk;
+      if (i < 0 || j < 0 || k < 0 || i >= vol.X || j >= vol.Y || k >= vol.Z) continue;
+      const reg = vol.region[(i * vol.Y + j) * vol.Z + k];
+      if (!reg) continue;
+      const d = di * di + dj * dj + dk * dk;
+      if (d < bestD) { bestD = d; best = reg; }
+    }
+    if (best) return { reg: byIndex[best], distMm: Math.sqrt(bestD) };
+  }
+  return null;
+}
+let lastNav = 0;
+function updateNavReadout(now) {
+  if (!fly || now - lastNav < 180) return;
+  lastNav = now;
+  const p = camera.position, near = nearestStructure();
+  $("#navreadout").innerHTML =
+    `<span class="k">camera (MNI mm)</span> (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})<br>` +
+    (near ? `<span class="k">nearest structure</span> <b>${displayName(near.reg)}</b>` +
+      (near.distMm < 0.5 ? " <span class=\"k\">(you are inside it)</span>" : ` <span class="k">${near.distMm.toFixed(0)} mm away</span>`)
+      : `<span class="k">nearest structure</span> none within 40 mm`) +
+    `<br><span class="k">W A S D move · Q/E down/up · drag or double-click to look · F exits</span>`;
+}
+$("#btnInside").onclick = () => {
+  const hip = regions.find(r => r.name === "Left-Hippocampus");
+  const target = new THREE.Vector3(...hip.centroid_mm);
+  camera.up.set(0, 0, 1);
+  camera.position.copy(target).add(new THREE.Vector3(-34, 22, 16));
+  camera.lookAt(target); controls.target.copy(target);
+  if (!fly) setFly(true);
+  $("#tourStatus").textContent = "Inside the left temporal lobe, looking at the hippocampus. Fly with W A S D; the cutaway clears tissue around the camera.";
+};
+$("#btnCutaway").onclick = (e) => {
+  cutawayOn = !cutawayOn;
+  e.currentTarget.setAttribute("aria-pressed", String(cutawayOn));
+};
+
+/* Item 3: subarachnoid CSF shell. Derived by dilating the segmentation mask
+   2 mm into unlabeled space (BFS from every labeled voxel). This is a
+   mask-boundary approximation, not segmented CSF: it fills sulci and the
+   interhemispheric fissure and its thickness is a display choice. */
+let shellMask = null, shellMesh = null, shellCount = 0;
+const shellMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.32,
+  depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [clipPlane] });
+function buildShellMask() {
+  const { X, Y, Z, region } = vol, total = X * Y * Z;
+  const dist = new Int8Array(total).fill(-1);
+  const queueArr = new Int32Array(total); let qh = 0, qt = 0;
+  for (let n = 0; n < total; n++) if (region[n]) { dist[n] = 0; queueArr[qt++] = n; }
+  const strides = [Y * Z, -Y * Z, Z, -Z, 1, -1];
+  while (qh < qt) {
+    const n = queueArr[qh++], d = dist[n];
+    if (d >= 2) continue;
+    const i = Math.floor(n / (Y * Z)), rem = n - i * Y * Z, j = Math.floor(rem / Z), k = rem - j * Z;
+    const ok = [i < X - 1, i > 0, j < Y - 1, j > 0, k < Z - 1, k > 0];
+    for (let f = 0; f < 6; f++) {
+      if (!ok[f]) continue;
+      const m = n + strides[f];
+      if (dist[m] === -1) { dist[m] = d + 1; queueArr[qt++] = m; }
+    }
+  }
+  shellMask = new Uint8Array(total); shellCount = 0;
+  for (let n = 0; n < total; n++) if (!region[n] && dist[n] > 0) { shellMask[n] = 1; shellCount++; }
+}
+function rebuildShell() {
+  if (!shellMask) buildShellMask();
+  const shellVis = new Uint8Array(256); shellVis[1] = 1;
+  const g = buildFaces({ ...vol, region: shellMask },
+    { visible: shellVis, box, colorOf: () => [70, 170, 255] });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(g.positions, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(g.colors, 4, true));
+  geo.setIndex(new THREE.BufferAttribute(g.indices, 1));
+  if (shellMesh) { shellMesh.geometry.dispose(); scene.remove(shellMesh); }
+  shellMesh = new THREE.Mesh(geo, shellMat); shellMesh.frustumCulled = false; scene.add(shellMesh);
+  $("#csfStatus").textContent = `Shell on: ${shellCount.toLocaleString()} shell voxels (mask dilated 2 mm). Approximation, not segmented CSF; thickness is a display choice.`;
+}
+$("#btnCSF").onclick = (e) => {
+  csfOn = !csfOn;
+  e.currentTarget.setAttribute("aria-pressed", String(csfOn));
+  if (csfOn) rebuildShell();
+  else {
+    if (shellMesh) { shellMesh.geometry.dispose(); scene.remove(shellMesh); shellMesh = null; }
+    $("#csfStatus").textContent = "Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.";
+  }
+};
+
+/* Items 4 and 5: jump straight to the modeled colorings. */
+const setColorMode = (mode) => { colorMode = mode; $("#colorMode").value = mode; renderLegend(); queue(); };
+$("#btnDWI").onclick = () => setColorMode("dwi");
+$("#btnSynapse").onclick = () => setColorMode("synapse");
+
+/* Item 6: smoothed-edge overlay (shading only; 1 mm unit unchanged). */
+$("#btnSmooth").onclick = (e) => {
+  smoothOn = !smoothOn;
+  e.currentTarget.setAttribute("aria-pressed", String(smoothOn));
+  mat.flatShading = !smoothOn; mat.needsUpdate = true;
+  queue();
+};
+
+/* Item 2: one-structure video. A captioned hippocampus tour with a narration
+   script whose connection statements follow the Wikipedia hippocampus
+   article. Connections are described, never drawn: this atlas has no tracts,
+   and fornix / mammillary bodies / CA subfields are not separately segmented. */
+const TOUR = [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "One average human brain, built from 1,423,745 one-millimeter blocks.",
+    say: "This is one average human brain from a real MRI segmentation: 1,423,745 blocks, each one cubic millimeter, labeled into 112 anatomical structures. Boundaries are atlas estimates, not a measurement of any individual. We are going to follow one structure: the hippocampus." },
+  { dur: 6, show: ["Hippocampus", "entorhinal", "parahippocampal", "Amygdala"], pos: [-150, 60, 30], target: [-10, -15, -15],
+    cap: "Two hippocampi, one in each medial temporal lobe, beside the amygdala and entorhinal cortex.",
+    say: "There are two hippocampi, one in each medial temporal lobe, curving through the parahippocampal gyrus next to the amygdala and the entorhinal cortex. The hippocampus is central to consolidating short-term memory into long-term memory, and to spatial memory and navigation." },
+  { dur: 6, show: ["Left-Hippocampus", "lh-entorhinal", "lh-parahippocampal"], pos: [-95, 25, 15], target: [-24, -14, -16],
+    cap: "Main input: entorhinal cortex, through the perforant path.",
+    say: "Most input to the hippocampus arrives from the adjoining entorhinal cortex, through axons called the perforant path. The entorhinal cortex is the interface: it is strongly and reciprocally connected with widespread cortical and subcortical structures, and it funnels that information into the hippocampal circuit." },
+  { dur: 6, show: ["Left-Hippocampus"], pos: [-80, -5, 5], target: [-25, -23, -14],
+    cap: "Inside: dentate gyrus to CA3 to CA1, the trisynaptic circuit (subfields not separately labeled here).",
+    say: "Inside, information flows through the trisynaptic circuit: entorhinal input reaches the dentate gyrus, mossy fibers carry it to CA3, and Schaffer collaterals carry it to CA1. CA1 then projects back to the deep layers of the entorhinal cortex, closing the loop. Those subfields are real anatomy, but this 1 millimeter atlas labels the hippocampus as one structure, so they are described here rather than drawn." },
+  { dur: 6, show: ["Hippocampus", "Thalamus", "VentralDC", "Amygdala", "Accumbens"], pos: [-140, 90, 60], target: [0, -12, -8],
+    cap: "Major output: the fornix, to the septal area and mammillary bodies (not separately segmented here).",
+    say: "A major output leaves through the fornix, a white-matter bundle that interconnects the hippocampus with the lateral septal area and the mammillary body of the hypothalamus, which in turn projects toward the anterior thalamus. That loop is the core of the Papez circuit. The fornix and mammillary bodies are not separately segmented in this atlas, so you see the labeled structures around that pathway, not the tract itself." },
+  { dur: 6, show: ["Left-Hippocampus", "lh-entorhinal", "lh-medialorbitofrontal", "lh-rostralanteriorcingulate", "lh-frontalpole"], pos: [-120, 120, 40], target: [-14, 5, -14],
+    cap: "Outputs also reach prefrontal cortex; modulatory inputs arrive from septal and brainstem systems.",
+    say: "Beyond the entorhinal cortex, hippocampal output also reaches other cortical areas, including the prefrontal cortex, linking memory to decision-making. In the other direction, the hippocampus receives modulatory input from serotonin, norepinephrine and dopamine systems, and a key cholinergic and GABAergic projection from the medial septal nucleus that helps set its theta rhythm." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Every block stays wired to its six face neighbors: the spatial backbone, not the axonal wiring.",
+    say: "Every block in this model stays wired to its six face neighbors. That grid is the spatial backbone for later reaction and transport modeling; it is not the brain's axonal wiring, which this dataset does not contain. The hippocampus tour ends where it began: one structure, understood through its connections." },
+];
+function tourScript() {
+  let t = 0; const lines = ["Minecraft for the Brain: hippocampus video script", ""];
+  for (const s of TOUR) {
+    const mm = String(Math.floor(t / 60)), ss = String(Math.floor(t % 60)).padStart(2, "0");
+    lines.push(`[${mm}:${ss}] ${s.say}`, "");
+    t += s.dur;
+  }
+  lines.push("Sources and limits: connection statements follow the Wikipedia hippocampus article (https://en.wikipedia.org/wiki/Hippocampal).",
+    "Structure geometry: FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain, 1 mm blocks, 112 labeled structures.",
+    "Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented in this atlas and are described, not drawn.",
+    "The 6-face neighbor graph is spatial adjacency, not axonal connectivity.");
+  return lines.join("\n");
+}
+const tour = { active: false, step: 0, t: 0, fromPos: null, fromTarget: null, savedVisible: null, recorder: null, chunks: [] };
+function applyTourStep(i) {
+  const s = TOUR[i];
+  tour.fromPos = camera.position.clone();
+  tour.fromTarget = controls.target.clone();
+  if (s.show === null) regions.forEach(r => visible[r.index] = 1);
+  else {
+    visible.fill(0);
+    regions.forEach(r => { if (s.show.some(q => r.name.includes(q))) visible[r.index] = 1; });
+  }
+  syncChecks(); rebuild();
+  const cap = $("#caption");
+  cap.innerHTML = `<span class="capk">Hippocampus tour · ${i + 1} of ${TOUR.length}</span>${s.cap}`;
+  cap.style.display = "block";
+}
+function startTour(record) {
+  if (tour.active) return;
+  if (fly) setFly(false);
+  tour.active = true; tour.step = 0; tour.t = 0;
+  tour.savedVisible = visible.slice();
+  controls.enabled = false;
+  $("#btnTour").textContent = "Stop tour";
+  if (record) {
+    if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+      $("#tourStatus").textContent = "Video recording is not supported in this browser; the tour will play without recording. The script can still be copied or downloaded.";
+    } else {
+      tour.chunks = [];
+      const mime = ["video/webm;codecs=vp9", "video/webm", ""].find(m => !m || MediaRecorder.isTypeSupported(m));
+      tour.recorder = new MediaRecorder(canvas.captureStream(30), mime ? { mimeType: mime } : undefined);
+      tour.recorder.ondataavailable = (e) => { if (e.data.size) tour.chunks.push(e.data); };
+      tour.recorder.onstop = () => {
+        const url = URL.createObjectURL(new Blob(tour.chunks, { type: "video/webm" }));
+        $("#tourStatus").innerHTML = `Recording ready: <a href="${url}" download="hippocampus-tour.webm">download hippocampus-tour.webm</a> (3D canvas only; captions are in the script).`;
+        tour.recorder = null;
+      };
+      tour.recorder.start(250);
+      $("#tourStatus").textContent = "Recording the tour canvas to WebM...";
+    }
+  } else {
+    $("#tourStatus").textContent = "Playing hippocampus tour. Narration script is under Copy video script.";
+  }
+  applyTourStep(0);
+}
+function endTour() {
+  if (!tour.active) return;
+  tour.active = false;
+  if (tour.savedVisible) { visible.set(tour.savedVisible); syncChecks(); rebuild(); tour.savedVisible = null; }
+  $("#caption").style.display = "none";
+  $("#btnTour").textContent = "2 · Play hippocampus tour";
+  controls.enabled = true; controls.update();
+  if (tour.recorder && tour.recorder.state !== "inactive") tour.recorder.stop();
+}
+function tourStep(dt) {
+  if (!tour.active) return;
+  const s = TOUR[tour.step];
+  tour.t += dt;
+  const f = Math.min(1, tour.t / (s.dur * 0.6));
+  const e = f * f * (3 - 2 * f); // smoothstep travel, then hold
+  camera.position.lerpVectors(tour.fromPos, new THREE.Vector3(...s.pos), e);
+  controls.target.lerpVectors(tour.fromTarget, new THREE.Vector3(...s.target), e);
+  camera.up.set(0, 0, 1);
+  camera.lookAt(controls.target);
+  if (tour.t >= s.dur) {
+    tour.step++; tour.t = 0;
+    if (tour.step >= TOUR.length) endTour();
+    else applyTourStep(tour.step);
+  }
+}
+$("#btnTour").onclick = () => tour.active ? endTour() : startTour(false);
+$("#btnRecord").onclick = () => { if (!tour.active) startTour(true); };
+$("#btnScriptCopy").onclick = async () => {
+  const text = tourScript();
+  try { await navigator.clipboard.writeText(text); $("#tourStatus").textContent = "Hippocampus video script copied."; }
+  catch (err) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+    $("#tourStatus").textContent = "Hippocampus video script copied.";
+  }
+};
+$("#btnScriptDl").onclick = () => {
+  const url = URL.createObjectURL(new Blob([tourScript()], { type: "text/plain" }));
+  const a = document.createElement("a"); a.href = url; a.download = "hippocampus-video-script.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+};
 
 // ---------- shareable view via URL hash: #color=depth&x=0-70&y=..&z=..&only=hippocampus&view=right ----------
 const H = new URLSearchParams(location.hash.slice(1));
@@ -6341,7 +6774,10 @@ const info = document.createElement("div"); info.id = "srcinfo"; info.className 
 info.textContent = `Source: ${meta.source}. ${meta.n_blocks.toLocaleString()} blocks at ${meta.spacing_mm.join("×")} mm. Single average brain: structure boundaries are atlas-derived, not a measurement of any individual.`;
 $("#top").appendChild(info);
 let t0 = performance.now();
-renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t; if (fly) flyStep(dt); else controls.update(); renderer.render(scene, camera); });
+renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
+  if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
+  updateCutaway(); updateNavReadout(t);
+  renderer.render(scene, camera); });
 
 // ---------- view presets + fly touch pad (touch-friendly additions) ----------
 document.querySelectorAll("[data-view]").forEach((b) => {
