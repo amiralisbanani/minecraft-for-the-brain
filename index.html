@@ -90,16 +90,15 @@
     #top{flex-direction:column; align-items:flex-end;}
     .reg button{opacity:.85;}
   }
-  /* Don Elbert directions: ticked-off list (no checklist boxes), tour + nav overlays */
-  .done { list-style:none; margin:2px 0 8px; padding:0; line-height:1.45; }
-  .done li { margin:3px 0; color:var(--dim); }
-  .done .tick { color:#7ee2a0; font-weight:700; margin-right:6px; }
-  .done b { color:var(--fg); font-weight:600; }
+  /* Navigation and layers: feature list, tour + nav overlays */
+  .features { list-style:none; margin:2px 0 8px; padding:0; line-height:1.45; }
+  .features li { margin:3px 0; color:var(--dim); }
+  .features b { color:var(--fg); font-weight:600; }
   button[aria-pressed="true"] { border-color:var(--acc); color:#bcd6ff; }
   .row.wrap { flex-wrap:wrap; }
-  #don h2 { font-size:1em; margin:2px 0 4px; }
+  #explore h2 { font-size:1em; margin:2px 0 4px; }
   #tourStatus { margin-top:4px; }
-  #legend a, #don a, details.about a { color:var(--acc); }
+  #legend a, #explore a, details.about a { color:var(--acc); }
   #navreadout { position:absolute; left:12px; top:12px; display:none; background:rgba(20,24,33,.88);
     border:1px solid var(--line); border-radius:8px; padding:8px 10px; max-width:min(360px, calc(100vw - 24px));
     pointer-events:none; z-index:4; }
@@ -130,35 +129,35 @@
         <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
         <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)" and "Synapse density (modeled)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
         <li>1 mm MRI cannot resolve cortical layers (including layer 5). The depth view is a coarse inner-to-outer coordinate.</li>
-        <li><b>Engine and 3D navigation (Don's item 1):</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine (Minecraft Java Edition is custom Java on LWJGL; Bedrock is custom C++ with the RenderDragon renderer). "Fly inside" puts the camera inside the tissue; a cutaway plane follows the camera and removes blocks behind and just ahead of it, and the readout shows camera position in MNI mm plus the nearest labeled structure. Double-click in fly mode for pointer-lock mouse look.</li>
-        <li><b>One-structure video (item 2):</b> the hippocampus tour plays a captioned camera path, can record the 3D canvas to a WebM video, and the narration script can be copied or downloaded. Connection statements in the script follow the Wikipedia hippocampus article; they are described, not drawn as tracts, because this atlas contains no axonal pathways. Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented here and are never drawn as if they were.</li>
-        <li><b>Subarachnoid CSF shell (item 3):</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation.</li>
-        <li><b>DWI material properties (item 4):</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
-        <li><b>Synapse density (item 5):</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only.</li>
-        <li><b>Smaller voxels / smoothed edges (item 6):</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
+        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine (Minecraft Java Edition is custom Java on LWJGL; Bedrock is custom C++ with the RenderDragon renderer). "Fly inside" puts the camera inside the tissue; a cutaway plane follows the camera and removes blocks behind and just ahead of it, and the readout shows camera position in MNI mm plus the nearest labeled structure. Double-click in fly mode for pointer-lock mouse look.</li>
+        <li><b>One-structure video:</b> the hippocampus tour plays a captioned camera path, can record the 3D canvas to a WebM video, and the narration script can be copied or downloaded. Connection statements in the script follow the Wikipedia hippocampus article; they are described, not drawn as tracts, because this atlas contains no axonal pathways. Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented here and are never drawn as if they were.</li>
+        <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation.</li>
+        <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
+        <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only.</li>
+        <li><b>Smaller voxels / smoothed edges:</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
         <li>Long-range axonal connections, perfusion and pressure waves are not in this demo. They are plug-in points for cited external data, not faked values.</li>
         <li>Local connectivity shown here is the 6-face neighbor graph between blocks. That is the spatial backbone intended for later reaction-transport work such as amyloid-beta modeling.</li>
       </ul>
     </details>
-    <div class="block" id="don">
-      <h2>Don's six directions</h2>
-      <ul class="done">
-        <li><span class="tick">✓</span><b>1. 3D navigation inside</b> — fly-inside, camera cutaway, nearest-structure/MNI readout (Three.js, not Minecraft's engine)</li>
-        <li><span class="tick">✓</span><b>2. One-structure video</b> — hippocampus tour, WebM recording, script</li>
-        <li><span class="tick">✓</span><b>3. Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
-        <li><span class="tick">✓</span><b>4. DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
-        <li><span class="tick">✓</span><b>5. Synapse density</b> — modeled region-level estimate only</li>
-        <li><span class="tick">✓</span><b>6. Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
+    <div class="block" id="explore">
+      <h2>Navigation and layers</h2>
+      <ul class="features">
+        <li><b>3D navigation inside</b> — fly-inside, camera cutaway, nearest-structure/MNI readout (Three.js, not Minecraft's engine)</li>
+        <li><b>One-structure video</b> — hippocampus tour, WebM recording, script</li>
+        <li><b>Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
+        <li><b>DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
+        <li><b>Synapse density</b> — modeled region-level estimate only</li>
+        <li><b>Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
       </ul>
-      <div class="row wrap"><button id="btnInside">1 · Fly inside</button><button id="btnCutaway" aria-pressed="true">Cutaway follows camera</button></div>
-      <div class="row wrap"><button id="btnTour">2 · Play hippocampus tour</button><button id="btnRecord">Record tour (WebM)</button></div>
+      <div class="row wrap"><button id="btnInside">Fly inside</button><button id="btnCutaway" aria-pressed="true">Cutaway follows camera</button></div>
+      <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnRecord">Record tour (WebM)</button></div>
       <div class="row wrap"><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
       <div class="small">Connections script sourced from <a href="https://en.wikipedia.org/wiki/Hippocampal" target="_blank" rel="noopener">Wikipedia: Hippocampus</a>. Fornix, mammillary bodies and hippocampal subfields are not separately segmented in this atlas, so the tour describes them without drawing them.</div>
       <div id="tourStatus" class="small" aria-live="polite"></div>
-      <div class="row wrap"><button id="btnCSF" aria-pressed="false">3 · Subarachnoid CSF shell</button></div>
+      <div class="row wrap"><button id="btnCSF" aria-pressed="false">Subarachnoid CSF shell</button></div>
       <div class="small" id="csfStatus">Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.</div>
-      <div class="row wrap"><button id="btnDWI">4 · DWI material (modeled)</button><button id="btnSynapse">5 · Synapse density (modeled)</button></div>
-      <div class="row wrap"><button id="btnSmooth" aria-pressed="false">6 · Smoothed-edge overlay</button></div>
+      <div class="row wrap"><button id="btnDWI">DWI material (modeled)</button><button id="btnSynapse">Synapse density (modeled)</button></div>
+      <div class="row wrap"><button id="btnSmooth" aria-pressed="false">Smoothed-edge overlay</button></div>
       <div class="small">Smoothing changes shading only. Blocks remain 1 mm voxels; true 0.5 mm would be about 11.4 million blocks (8x) and still atlas-limited.</div>
     </div>
     <div class="block">
@@ -6139,7 +6138,7 @@ const HEMI_COL = { L: [90, 150, 235], R: [235, 140, 80], M: [170, 170, 170] };
 const ramp = (t) => { // simple blue->green->yellow ramp for 0..1
   const a = [[40, 60, 190], [30, 170, 150], [240, 225, 60]]; const x = Math.min(0.999, Math.max(0, t)) * 2, i = Math.floor(x), f = x - i;
   return a[i].map((c, k) => c + (a[i + 1][k] - c) * f); };
-/* Item 4: DWI material properties. No DWI/FA/MD data exists in this dataset,
+/* DWI material properties. No DWI/FA/MD data exists in this dataset,
    so each voxel gets a qualitative diffusion-behavior class modeled from its
    tissue label only. No numeric FA/MD is claimed; fiber direction is unknown. */
 const DWI_CLASS = {
@@ -6153,7 +6152,7 @@ const DWI_CLASS = {
   vessel:          { col: [230, 80, 90],   label: "vessel, no DWI class assigned (modeled)" },
   other:           { col: [130, 130, 130], label: "unclassified tissue, no DWI class assigned (modeled)" },
 };
-/* Item 5: synapse density as a modeled, region-level relative index (0..1).
+/* Synapse density as a modeled, region-level relative index (0..1).
    Ordering follows the regional gradients of the 2024 in vivo SV2A atlas
    (J Neurosci 44:e1750232024): highest posterior cingulate / precuneus /
    insula / temporal cortex and putamen / caudate; lowest sensorimotor and
@@ -6224,7 +6223,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // our vertex colors are already display (sRGB) values
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.localClippingEnabled = true;   // item 1: cutaway plane that follows the camera
+renderer.localClippingEnabled = true;   // cutaway plane that follows the camera
 const clipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 1e7); // far away = clips nothing
 let cutawayOn = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0d12);
@@ -6242,7 +6241,7 @@ function resetView() {
 function resize() { const m = $("#main"); renderer.setSize(m.clientWidth, m.clientHeight, false); camera.aspect = m.clientWidth / m.clientHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 
-/* Item 6: smoothed-edge overlay. Averages face normals at shared corners so
+/* Smoothed-edge overlay. Averages face normals at shared corners so
    shading rounds over block edges. Visual only: geometry, blocks and the
    1 mm scientific unit are unchanged. */
 function smoothedNormals(geo) {
@@ -6509,11 +6508,11 @@ function flyStep(dt) {
   if (keys.has("e")) camera.position.z += sp; if (keys.has("q")) camera.position.z -= sp;
 }
 
-// ---------- Don's six directions (Dec 27 email), implemented in order ----------
-let smoothOn = false;   // item 6
-let csfOn = false;      // item 3
+// ---------- Navigation, tour, and modeled layers ----------
+let smoothOn = false;
+let csfOn = false;
 
-/* Item 1: true 3D navigation inside the tissue. The cutaway plane sits 8 mm
+/* Fly-inside navigation: true 3D navigation inside the tissue. The cutaway plane sits 8 mm
    ahead of the camera, perpendicular to the view direction, and removes
    everything behind it, so flying into solid tissue opens a tunnel instead
    of a screen full of block faces. Outside the brain it clips nothing. */
@@ -6569,7 +6568,7 @@ $("#btnCutaway").onclick = (e) => {
   e.currentTarget.setAttribute("aria-pressed", String(cutawayOn));
 };
 
-/* Item 3: subarachnoid CSF shell. Derived by dilating the segmentation mask
+/* Subarachnoid CSF shell. Derived by dilating the segmentation mask
    2 mm into unlabeled space (BFS from every labeled voxel). This is a
    mask-boundary approximation, not segmented CSF: it fills sulci and the
    interhemispheric fissure and its thickness is a display choice. */
@@ -6619,12 +6618,12 @@ $("#btnCSF").onclick = (e) => {
   }
 };
 
-/* Items 4 and 5: jump straight to the modeled colorings. */
+/* Modeled colorings: jump straight to them from these buttons. */
 const setColorMode = (mode) => { colorMode = mode; $("#colorMode").value = mode; renderLegend(); queue(); };
 $("#btnDWI").onclick = () => setColorMode("dwi");
 $("#btnSynapse").onclick = () => setColorMode("synapse");
 
-/* Item 6: smoothed-edge overlay (shading only; 1 mm unit unchanged). */
+/* Smoothed-edge overlay (shading only; 1 mm unit unchanged). */
 $("#btnSmooth").onclick = (e) => {
   smoothOn = !smoothOn;
   e.currentTarget.setAttribute("aria-pressed", String(smoothOn));
@@ -6632,7 +6631,7 @@ $("#btnSmooth").onclick = (e) => {
   queue();
 };
 
-/* Item 2: one-structure video. A captioned hippocampus tour with a narration
+/* One-structure video tour. A captioned hippocampus tour with a narration
    script whose connection statements follow the Wikipedia hippocampus
    article. Connections are described, never drawn: this atlas has no tracts,
    and fornix / mammillary bodies / CA subfields are not separately segmented. */
@@ -6720,7 +6719,7 @@ function endTour() {
   tour.active = false;
   if (tour.savedVisible) { visible.set(tour.savedVisible); syncChecks(); rebuild(); tour.savedVisible = null; }
   $("#caption").style.display = "none";
-  $("#btnTour").textContent = "2 · Play hippocampus tour";
+  $("#btnTour").textContent = "Play hippocampus tour";
   controls.enabled = true; controls.update();
   if (tour.recorder && tour.recorder.state !== "inactive") tour.recorder.stop();
 }
