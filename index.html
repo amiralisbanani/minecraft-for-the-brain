@@ -110,6 +110,14 @@
     width:min(720px, calc(100vw - 24px)); background:rgba(10,12,18,.88); border:1px solid var(--line);
     border-radius:8px; padding:10px 14px; text-align:center; font-size:15px; line-height:1.45; pointer-events:none; }
   #caption .capk { display:block; color:var(--acc); font-size:11px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
+  #tourArrows { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:9px; }
+  #tourArrows button { pointer-events:auto; min-height:42px; padding:8px 18px; font-size:15px; font-weight:600;
+    background:rgba(29,42,68,.92); border:1px solid var(--acc); border-radius:8px; color:#d7e7ff; cursor:pointer; }
+  #tourArrows button:hover:not(:disabled) { background:#26395e; }
+  #tourArrows button:disabled { opacity:.4; cursor:default; }
+  #tourArrows .keyhint { color:var(--dim); font-size:12px; }
+  #tourArrows kbd { background:rgba(255,255,255,.1); border:1px solid var(--line); border-bottom-width:2px;
+    border-radius:4px; padding:0 5px; font-family:inherit; font-size:12px; color:var(--fg); }
   /* Guided tours + anatomical region sections */
   #tours h2, #regions h2 { font-size:1em; margin:2px 0 4px; }
   .tourgroup { margin:10px 0 4px; color:var(--fg); font-weight:600; font-size:.92em; }
@@ -194,7 +202,8 @@
         <div id="anyTourStatus" class="small" aria-live="polite"></div>
       </div>
       <div id="tourInfo" class="small" aria-live="polite"></div>
-      <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnTourPrev" disabled>Prev step</button><button id="btnTourNext" disabled>Next step</button></div>
+      <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnTourPrev" disabled title="Previous step (Left Arrow key)">&#8592; Prev step</button><button id="btnTourNext" disabled title="Next step (Right Arrow key)">Next step &#8594;</button></div>
+      <div class="small">While a tour plays, use the &#8592; and &#8594; arrow keys (or the arrow buttons on the caption) to step back and forward between stops.</div>
       <div class="row wrap"><button id="btnRecord">Record tour (WebM)</button><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
       <div id="tourStatus" class="small" aria-live="polite"></div>
     </div>
@@ -255,7 +264,13 @@
     <div id="navreadout" aria-live="off"></div>
     <div id="minimapWrap" aria-hidden="true"><canvas id="minimap" width="118" height="150"></canvas><div class="mmk">axial map · A up · R right</div></div>
     <div id="crosshair" aria-hidden="true">+</div>
-    <div id="caption" aria-live="polite"></div>
+    <div id="caption"><div id="captionText" aria-live="polite"></div>
+      <div id="tourArrows">
+        <button id="btnCapPrev" aria-label="Previous tour step" title="Previous step (Left Arrow key)">&#8592; Prev</button>
+        <span class="keyhint"><kbd>&#8592;</kbd> <kbd>&#8594;</kbd> step through the tour</span>
+        <button id="btnCapNext" aria-label="Next tour step" title="Next step (Right Arrow key)">Next &#8594;</button>
+      </div>
+    </div>
     <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Walk/fly: F, click brain for pointer-lock mouse look, W A S D move, Q/E/Space down/up, Shift sprint</div>
     <div id="joystick" aria-label="Move joystick"><div id="joyKnob"></div><div class="joyk">move</div></div>
     <div id="flypad" aria-label="Fly movement pad">
@@ -7330,8 +7345,17 @@ function renderTourInfo() {
     const on = tour.active && tour.def && b.dataset.tour === tour.def.id;
     b.setAttribute("aria-pressed", String(!!on));
   });
-  $("#btnTourPrev").disabled = !tour.active;
+  syncTourArrows();
+}
+function syncTourArrows() {
+  const atFirst = !tour.active || tour.step <= 0;
+  const atLast = tour.active && tour.def && tour.step >= tour.def.steps.length - 1;
+  $("#btnTourPrev").disabled = atFirst;
+  $("#btnCapPrev").disabled = atFirst;
   $("#btnTourNext").disabled = !tour.active;
+  $("#btnCapNext").disabled = !tour.active;
+  $("#btnCapNext").innerHTML = atLast ? "Finish &#8594;" : "Next &#8594;";
+  $("#btnTourNext").innerHTML = atLast ? "Finish &#8594;" : "Next step &#8594;";
 }
 function renderTourButtons() {
   const host = $("#tourGroups"); host.innerHTML = "";
@@ -7365,9 +7389,9 @@ function applyTourStep(i) {
     regions.forEach(r => { if (step.show.some(q => q.startsWith("=") ? r.name === q.slice(1) : r.name.includes(q))) visible[r.index] = 1; });
   }
   syncChecks(); rebuild();
-  const cap = $("#caption");
-  cap.innerHTML = `<span class="capk">${def.title} tour · ${i + 1} of ${def.steps.length}</span>${step.cap}`;
-  cap.style.display = "block";
+  $("#captionText").innerHTML = `<span class="capk">${def.title} tour · ${i + 1} of ${def.steps.length}</span>${step.cap}`;
+  $("#caption").style.display = "block";
+  syncTourArrows();
   drawMinimap();
 }
 function startTour(def, record) {
@@ -7395,7 +7419,7 @@ function startTour(def, record) {
       $("#tourStatus").textContent = `Recording the ${def.title.toLowerCase()} tour canvas to WebM...`;
     }
   } else {
-    $("#tourStatus").textContent = `Playing ${def.title.toLowerCase()} tour. Narration script is under Copy video script; Prev/Next step jumps between stops.`;
+    $("#tourStatus").textContent = `Playing ${def.title.toLowerCase()} tour. Narration script is under Copy video script; use the Left and Right arrow keys or the caption arrow buttons to step between stops.`;
   }
   renderTourInfo(); updateMinimapVisibility();
   applyTourStep(0);
@@ -7440,6 +7464,21 @@ renderTourButtons();
 $("#btnTour").onclick = () => (tour.active && tour.def === selectedTour) ? endTour() : startTour(selectedTour, false);
 $("#btnTourPrev").onclick = () => jumpTourStep(-1);
 $("#btnTourNext").onclick = () => jumpTourStep(1);
+$("#btnCapPrev").onclick = () => jumpTourStep(-1);
+$("#btnCapNext").onclick = () => jumpTourStep(1);
+/* Arrow-key tour stepping: Right = next stop, Left = previous stop, for
+   curated and generated tours alike (both run through jumpTourStep).
+   Only while a tour is active, so the arrows keep their walk/fly look
+   role otherwise; ignored while typing or with modifier keys held. */
+addEventListener("keydown", (e) => {
+  if (!tour.active || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  e.preventDefault();
+  keys.delete(e.key.toLowerCase()); // keep the fly-look key set clean
+  jumpTourStep(e.key === "ArrowRight" ? 1 : -1);
+});
 $("#btnRecord").onclick = () => startTour(selectedTour, true);
 $("#btnScriptCopy").onclick = async () => {
   const text = tourScript(selectedTour);
