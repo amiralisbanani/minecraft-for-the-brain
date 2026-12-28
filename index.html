@@ -83,7 +83,7 @@
   #errbox { position:absolute; left:12px; top:12px; max-width:min(480px, 90vw); background:#3a1620; color:#ffd7de;
     border:1px solid #7a2b3d; border-radius:8px; padding:10px 12px; display:none; z-index:9; }
   @media (max-width:760px){
-    #app{grid-template-rows:minmax(0,46%) minmax(0,54%);}
+    #app{grid-template-rows:minmax(0,var(--side-h,46%)) 6px minmax(0,1fr);}
     #help{display:none;}
     #srcinfo{display:none;}
     #hud{min-width:0; max-width:calc(100vw - 24px); font-size:12px;}
@@ -110,6 +110,50 @@
     width:min(720px, calc(100vw - 24px)); background:rgba(10,12,18,.88); border:1px solid var(--line);
     border-radius:8px; padding:10px 14px; text-align:center; font-size:15px; line-height:1.45; pointer-events:none; }
   #caption .capk { display:block; color:var(--acc); font-size:11px; text-transform:uppercase; letter-spacing:.6px; margin-bottom:2px; }
+  /* Guided tours + anatomical region sections */
+  #tours h2, #regions h2 { font-size:1em; margin:2px 0 4px; }
+  .tourgroup { margin:10px 0 4px; color:var(--fg); font-weight:600; font-size:.92em; }
+  .tourgroup span { color:var(--dim); font-weight:400; }
+  .tourgrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .tourbtn { text-align:left; padding:7px 9px; line-height:1.3; min-height:54px; }
+  .tourbtn b { display:block; font-size:.98em; }
+  .tourbtn span { display:block; color:var(--dim); font-size:.85em; margin-top:1px; }
+  .tourbtn[aria-pressed="true"] { border-color:var(--acc); background:#1d2a44; color:#d7e7ff; }
+  .tourbtn[aria-pressed="true"] span { color:#a9c4ee; }
+  #tourInfo { margin-top:6px; line-height:1.5; }
+  #tourInfo a { color:var(--acc); }
+  #anyTour { margin-top:10px; padding-top:8px; border-top:1px solid var(--line); }
+  #anyTour select { max-width:100%; margin:4px 0; }
+  .regiongrid { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .regionbtn { padding:5px 9px; border-radius:999px; }
+  .regionbtn[aria-pressed="true"] { border-color:var(--acc); background:#1d2a44; color:#d7e7ff; }
+  #regionStatus { margin-top:6px; line-height:1.5; }
+  /* Walk / fly navigation */
+  .seg { display:flex; gap:6px; }
+  .seg button[aria-pressed="true"] { border-color:var(--acc); background:#1d2a44; color:#d7e7ff; }
+  #speedRow label { width:auto; }
+  #speedVal { color:var(--dim); min-width:64px; }
+  #minimapWrap { position:absolute; right:12px; top:122px; display:none; z-index:4; pointer-events:none;
+    background:rgba(20,24,33,.88); border:1px solid var(--line); border-radius:8px; padding:6px 6px 2px; text-align:center; }
+  #minimapWrap .mmk { color:var(--dim); font-size:10px; line-height:1.3; }
+  #minimap { display:block; }
+  #joystick { position:absolute; left:16px; z-index:6; display:none; width:112px; height:112px; border-radius:50%;
+    bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:rgba(28,34,48,.55); border:1px solid var(--line); touch-action:none; }
+  #joyKnob { position:absolute; left:50%; top:50%; width:48px; height:48px; border-radius:50%;
+    transform:translate(-50%,-50%); background:rgba(110,168,255,.75); border:1px solid #bcd6ff; pointer-events:none; }
+  #joystick .joyk { position:absolute; left:0; right:0; bottom:-18px; text-align:center; color:var(--dim); font-size:11px; }
+  @media (hover:none) and (pointer:coarse) { #joystick.on { display:block; } }
+  #flypad .sprintbtn { grid-column:1 / -1; height:40px; }
+  #crosshair { width:22px; height:22px; border:1px solid rgba(255,255,255,.55); border-radius:50%;
+    line-height:20px; text-align:center; font-size:14px; background:rgba(10,12,18,.25); }
+  @media (max-width:760px){
+    #minimapWrap { top:56px; right:8px; padding:4px 4px 1px; }
+    #navreadout { max-width:calc(100vw - 128px); font-size:11px; padding:6px 8px; left:8px; top:8px; }
+    #joystick { bottom:calc(30px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #minimap { width:84px; height:106px; }
+    .tourgrid { grid-template-columns:1fr 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -129,8 +173,8 @@
         <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
         <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)" and "Synapse density (modeled)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
         <li>1 mm MRI cannot resolve cortical layers (including layer 5). The depth view is a coarse inner-to-outer coordinate.</li>
-        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine (Minecraft Java Edition is custom Java on LWJGL; Bedrock is custom C++ with the RenderDragon renderer). "Fly inside" puts the camera inside the tissue; a cutaway plane follows the camera and removes blocks behind and just ahead of it, and the readout shows camera position in MNI mm plus the nearest labeled structure. Double-click in fly mode for pointer-lock mouse look.</li>
-        <li><b>One-structure video:</b> the hippocampus tour plays a captioned camera path, can record the 3D canvas to a WebM video, and the narration script can be copied or downloaded. Connection statements in the script follow the Wikipedia hippocampus article; they are described, not drawn as tracts, because this atlas contains no axonal pathways. Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented here and are never drawn as if they were.</li>
+        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine. Minecraft Java Edition is a custom Java engine using LWJGL/OpenGL (its Blaze3D rendering layer); Bedrock Edition is custom C++ with the RenderDragon renderer. The voxel techniques worth borrowing are chunked meshing (Minecraft rebuilds 16 x 16 x 16 block sections), exposed-face culling (only faces touching air or a different visible region are drawn), and batched draw calls. This atlas is static, so instead of chunks the whole brain is meshed as one batched geometry with the same exposed-face culling, rebuilt only when visibility or coloring changes, which keeps 1.4 million blocks smooth. "Walk / fly inside" puts the camera inside the tissue with pointer-lock mouse look, WASD movement, sprint and a speed control; a cutaway plane follows the camera and opens a tunnel through solid tissue, and the readout and minimap show camera position in MNI mm, heading, and the nearest labeled structure. Optional solid-block collision slides the camera along labeled blocks instead of passing through them.</li>
+        <li><b>Guided tours:</b> seventeen curated captioned camera tours (hippocampus, amygdala, striatum, nucleus accumbens, thalamus, prefrontal cortex, motor cortex, visual cortex, cerebellum, brainstem, insula, cingulate cortex, parietal cortex, temporal cortex, pallidum, corpus callosum, and ventricles and CSF), plus a generated tour for any of the 112 labeled structures (left and right combined into 62 structure groups, each with function, connections, atlas neighbors and region context) isolate the labeled structures for each stop, can record the 3D canvas to a WebM video, and each narration script can be copied or downloaded. Function and connection statements follow the Wikipedia article linked for each tour; connections are described, not drawn as tracts, because this atlas contains no axonal pathways. Substructures the atlas does not separately segment (for example hippocampal subfields and fornix, amygdala and thalamic nuclei, accumbens core/shell, deep cerebellar nuclei, and midbrain/pons/medulla within the single Brain-Stem label) are named as described-not-drawn in each tour and are never drawn as if they were segmented. Cortical tours use Desikan-Killiany gyral parcels, so labels such as precentral or pericalcarine approximate primary motor and primary visual cortex rather than matching Brodmann areas exactly.</li>
         <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation.</li>
         <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
         <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only.</li>
@@ -139,26 +183,49 @@
         <li>Local connectivity shown here is the 6-face neighbor graph between blocks. That is the spatial backbone intended for later reaction-transport work such as amyloid-beta modeling.</li>
       </ul>
     </details>
+    <div class="block" id="tours">
+      <h2>Guided tours</h2>
+      <div class="small">Captioned camera tours of labeled structures, grouped by system. Pick a tour to play it; it isolates each stop and restores your view when it ends. Connections are described, not drawn: this atlas has no axonal tracts.</div>
+      <div id="tourGroups"></div>
+      <div id="anyTour">
+        <div class="tourgroup">Tour any structure <span>· every one of the 112 labeled structures, left and right combined into 62 structure groups</span></div>
+        <div class="small">Pick any labeled structure and a captioned tour is generated for it: where it sits, what it does, what it connects with, its spatial neighbors in this atlas, and the anatomical region it belongs to. It plays, records to WebM, and copies or downloads as a script, like the curated tours above.</div>
+        <div class="row wrap"><label for="structureTourSelect">Structure</label><select id="structureTourSelect" aria-label="Structure to tour"></select><button id="btnAnyTour">Play structure tour</button></div>
+        <div id="anyTourStatus" class="small" aria-live="polite"></div>
+      </div>
+      <div id="tourInfo" class="small" aria-live="polite"></div>
+      <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnTourPrev" disabled>Prev step</button><button id="btnTourNext" disabled>Next step</button></div>
+      <div class="row wrap"><button id="btnRecord">Record tour (WebM)</button><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
+      <div id="tourStatus" class="small" aria-live="polite"></div>
+    </div>
     <div class="block" id="explore">
       <h2>Navigation and layers</h2>
       <ul class="features">
-        <li><b>3D navigation inside</b> — fly-inside, camera cutaway, nearest-structure/MNI readout (Three.js, not Minecraft's engine)</li>
-        <li><b>One-structure video</b> — hippocampus tour, WebM recording, script</li>
+        <li><b>Walk / fly inside</b> — pointer-lock mouse look, WASD + sprint, camera cutaway tunnel, minimap, nearest-structure/MNI readout (Three.js/WebGL, not Minecraft's engine)</li>
+        <li><b>Guided tours</b> — seventeen curated tours above plus a generated tour for any labeled structure, with WebM recording and scripts</li>
         <li><b>Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
         <li><b>DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
         <li><b>Synapse density</b> — modeled region-level estimate only</li>
         <li><b>Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
       </ul>
-      <div class="row wrap"><button id="btnInside">Fly inside</button><button id="btnCutaway" aria-pressed="true">Cutaway follows camera</button></div>
-      <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnRecord">Record tour (WebM)</button></div>
-      <div class="row wrap"><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
-      <div class="small">Connections script sourced from <a href="https://en.wikipedia.org/wiki/Hippocampal" target="_blank" rel="noopener">Wikipedia: Hippocampus</a>. Fornix, mammillary bodies and hippocampal subfields are not separately segmented in this atlas, so the tour describes them without drawing them.</div>
-      <div id="tourStatus" class="small" aria-live="polite"></div>
+      <div class="row wrap"><button id="btnInside">Walk / fly inside</button>
+        <span class="seg" role="group" aria-label="Movement mode"><button id="btnWalkMode" aria-pressed="false">Walk</button><button id="btnFlyMode" aria-pressed="true">Fly</button></span></div>
+      <div class="row wrap"><button id="btnMouseLook">Mouse look (pointer lock)</button><button id="btnCutaway" aria-pressed="true">Cutaway tunnel</button></div>
+      <div class="row wrap"><button id="btnCollision" aria-pressed="false">Solid blocks (collision)</button></div>
+      <div class="row" id="speedRow"><label for="flySpeed">Speed</label><input type="range" id="flySpeed" min="6" max="90" step="2" value="30"><span id="speedVal">30 mm/s</span></div>
+      <div class="small">Keys: W A S D move, Q/E or Space down/up, Shift sprint, arrow keys look, F enter/exit. Click the brain while navigating for pointer-lock mouse look (Esc releases it). On touch screens, drag to look and use the joystick and pad.</div>
+      <div id="navStatus" class="small" aria-live="polite"></div>
       <div class="row wrap"><button id="btnCSF" aria-pressed="false">Subarachnoid CSF shell</button></div>
       <div class="small" id="csfStatus">Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.</div>
       <div class="row wrap"><button id="btnDWI">DWI material (modeled)</button><button id="btnSynapse">Synapse density (modeled)</button></div>
       <div class="row wrap"><button id="btnSmooth" aria-pressed="false">Smoothed-edge overlay</button></div>
       <div class="small">Smoothing changes shading only. Blocks remain 1 mm voxels; true 0.5 mm would be about 11.4 million blocks (8x) and still atlas-limited.</div>
+    </div>
+    <div class="block" id="regions">
+      <h2>Anatomical regions</h2>
+      <div class="small">Isolate a system or lobe from the 112 labeled structures. The full structure list below stays available for fine control.</div>
+      <div class="regiongrid" id="regionGrid"></div>
+      <div id="regionStatus" class="small" aria-live="polite"></div>
     </div>
     <div class="block">
       <div class="row"><label>Color by</label>
@@ -166,13 +233,14 @@
           <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
           <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option></select></div>
       <div id="legend" aria-live="polite"></div>
-      <div class="row"><button id="btnFly">Fly mode (F)</button><button id="btnReset">Reset view</button></div>
+      <div class="row"><button id="btnFly" aria-pressed="false">Walk / fly (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
       <div class="row"><label style="width:auto"><input type="checkbox" id="chkConn" checked> Show 6-face connections for hovered / clicked block</label></div>
       <div class="small">Click a block to pin it. Its face neighbors are outlined and linked with lines.</div>
     </div>
     <div class="block" id="cuts"><div class="small" style="margin-bottom:2px">Dissect (remove blocks outside the range)</div></div>
     <div class="block">
+      <div class="small" style="margin-bottom:4px">All 112 structures, grouped by tissue</div>
       <input id="search" type="search" placeholder="Search structures (e.g. nucleus accumbens, hippocampus)">
       <div class="row" style="margin-top:6px"><button id="all">All</button><button id="none">None</button><button id="lh">Left only</button><button id="rh">Right only</button></div>
     </div>
@@ -185,12 +253,15 @@
     <div id="top"><a id="gh" href="https://github.com/amiralisbanani/minecraft-for-the-brain" target="_blank" rel="noopener" title="Open the public GitHub repository">GitHub repo</a></div>
     <div id="hud"><span class="k">Hover a block</span></div>
     <div id="navreadout" aria-live="off"></div>
+    <div id="minimapWrap" aria-hidden="true"><canvas id="minimap" width="118" height="150"></canvas><div class="mmk">axial map · A up · R right</div></div>
     <div id="crosshair" aria-hidden="true">+</div>
     <div id="caption" aria-live="polite"></div>
-    <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Fly: F, then drag to look (double-click for pointer lock), W A S D move, Q/E down/up, Shift faster</div>
+    <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Walk/fly: F, click brain for pointer-lock mouse look, W A S D move, Q/E/Space down/up, Shift sprint</div>
+    <div id="joystick" aria-label="Move joystick"><div id="joyKnob"></div><div class="joyk">move</div></div>
     <div id="flypad" aria-label="Fly movement pad">
       <button data-key="q" aria-label="Fly down">Down</button><button data-key="w" aria-label="Fly forward">Fwd</button><button data-key="e" aria-label="Fly up">Up</button>
       <button data-key="a" aria-label="Fly left">Left</button><button data-key="s" aria-label="Fly back">Back</button><button data-key="d" aria-label="Fly right">Right</button>
+      <button data-key="shift" class="sprintbtn" aria-label="Sprint">Sprint (hold)</button>
     </div>
     <div id="errbox" role="alert"></div>
     <div id="status">Loading real MRI segmentation…</div>
@@ -6480,32 +6551,163 @@ canvas.addEventListener("click", (e) => {
     (nbrs.length ? `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>") : "") + voxelProps(reg);
 });
 
-// ---------- fly mode ----------
+// ---------- walk / fly mode ----------
+/* Game-style navigation inside the tissue, borrowing the feel of a voxel
+   game without its engine: pointer-lock mouse look, WASD movement with
+   smooth acceleration and damping, sprint, a speed control, an optional
+   solid-block collision that slides along labeled voxels, and a camera
+   cutaway tunnel (below) so solid tissue opens up ahead of the camera.
+   No geometry is rebuilt while moving, so 1.4M blocks stay smooth. */
 let fly = false; const keys = new Set(); let yaw = 0, pitch = 0, dragging = false;
+let navMode = "fly";               // "walk" = horizontal WASD + gentle bob; "fly" = W follows gaze
+let flySpeed = 30;                 // mm/s, slider-controlled; Shift sprints at 2.8x
+let collisionOn = false;
+const flyVel = new THREE.Vector3();
+const joy = { x: 0, y: 0 };        // touch joystick: x = strafe, y = forward
+let bobPhase = 0, lastBob = 0;
+function updateMinimapVisibility() {
+  const show = fly || (typeof tour !== "undefined" && tour.active);
+  const el = $("#minimapWrap"); if (el) el.style.display = show ? "block" : "none";
+  const help = $("#help"); if (help) help.style.display = show ? "none" : "";
+  const hud = $("#hud"); if (hud && !fly) hud.style.display = show ? "none" : "";
+  if (show && typeof drawMinimap === "function") drawMinimap();
+}
 function setFly(on) {
   fly = on; controls.enabled = !on;
-  if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(d.y, d.x); pitch = Math.asin(d.z); }
-  else { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).addScaledVector(d, 120); controls.update(); }
-  $("#btnFly").style.borderColor = on ? "#6ea8ff" : ""; $("#flypad").style.display = on ? "grid" : "none";
+  if (on) { const d = new THREE.Vector3(); camera.getWorldDirection(d); yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z))); flyVel.set(0, 0, 0); }
+  else { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).addScaledVector(d, 120); controls.update(); flyVel.set(0, 0, 0); keys.clear(); joy.x = 0; joy.y = 0; }
+  const bf = $("#btnFly"); bf.style.borderColor = on ? "#6ea8ff" : ""; bf.setAttribute("aria-pressed", String(on));
+  bf.textContent = on ? "Exit walk / fly (F)" : "Walk / fly (F)";
+  $("#flypad").style.display = on ? "grid" : "none";
+  $("#joystick").classList.toggle("on", on);
   $("#navreadout").style.display = on ? "block" : "none";
   $("#crosshair").style.display = on ? "block" : "none";
+  $("#hud").style.display = on ? "none" : "";
   if (!on && document.pointerLockElement === canvas) document.exitPointerLock();
+  updateMinimapVisibility();
 }
-$("#btnFly").onclick = () => setFly(!fly);
-addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" && e.target.type === "search") return;
-  if (e.key.toLowerCase() === "f") setFly(!fly); keys.add(e.key.toLowerCase()); });
-addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
-canvas.addEventListener("pointerdown", () => { dragging = true; });
-addEventListener("pointerup", () => { dragging = false; });
-addEventListener("pointermove", (e) => { if (fly && (dragging || document.pointerLockElement === canvas)) { yaw -= e.movementX * 0.004; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.004)); } });
+function setNavMode(mode) {
+  navMode = mode;
+  $("#btnWalkMode").setAttribute("aria-pressed", String(mode === "walk"));
+  $("#btnFlyMode").setAttribute("aria-pressed", String(mode === "fly"));
+  $("#navStatus").textContent = mode === "walk"
+    ? "Walk mode: W A S D move horizontally, Space/Q rise and sink, Shift sprints."
+    : "Fly mode: W moves where you look, Q/E or Space sink and rise, Shift sprints.";
+}
+$("#btnWalkMode").onclick = () => setNavMode("walk");
+$("#btnFlyMode").onclick = () => setNavMode("fly");
+$("#btnFly").onclick = () => { if (typeof tour !== "undefined" && tour.active) { $("#tourStatus").textContent = "Stop the tour first, then walk / fly."; return; } setFly(!fly); };
+$("#btnMouseLook").onclick = () => {
+  if (typeof tour !== "undefined" && tour.active) { $("#tourStatus").textContent = "Stop the tour first, then use mouse look."; return; }
+  if (!fly) setFly(true);
+  if (canvas.requestPointerLock) canvas.requestPointerLock();
+  $("#navStatus").textContent = "Mouse look on: move the mouse to look, W A S D to move, Shift to sprint, Esc to release the mouse, F to exit navigation.";
+};
+$("#btnCollision").onclick = (e) => {
+  collisionOn = !collisionOn;
+  e.currentTarget.setAttribute("aria-pressed", String(collisionOn));
+  $("#navStatus").textContent = collisionOn
+    ? "Solid blocks on: the camera slides along labeled blocks and cannot enter them from open space. Turn it off (or keep the cutaway tunnel on) to pass through solid tissue."
+    : "Solid blocks off: the camera can pass through tissue; the cutaway tunnel clears the view ahead.";
+};
+$("#flySpeed").oninput = (e) => { flySpeed = +e.target.value; $("#speedVal").textContent = flySpeed + " mm/s"; };
+addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+  const k = e.key.toLowerCase();
+  if (k === "f" && !(typeof tour !== "undefined" && tour.active)) setFly(!fly);
+  if (fly && (k === " " || k.startsWith("arrow"))) e.preventDefault();
+  keys.add(k === " " ? "space" : k);
+});
+addEventListener("keyup", (e) => keys.delete(e.key === " " ? "space" : e.key.toLowerCase()));
+addEventListener("blur", () => { keys.clear(); joy.x = 0; joy.y = 0; });
+let lookLast = null, lookMoved = 0, lookPointerType = "mouse";
+canvas.addEventListener("pointerdown", (e) => { dragging = true; lookLast = { x: e.clientX, y: e.clientY }; lookMoved = 0; lookPointerType = e.pointerType || "mouse"; });
+addEventListener("pointerup", () => {
+  const wasDragging = dragging; dragging = false; lookLast = null;
+  // A plain click on the brain while navigating grabs pointer-lock mouse look.
+  if (wasDragging && fly && lookPointerType === "mouse" && lookMoved < 5 &&
+      document.pointerLockElement !== canvas && canvas.requestPointerLock) canvas.requestPointerLock();
+});
+addEventListener("pointermove", (e) => {
+  if (!fly) return;
+  if (document.pointerLockElement === canvas) {
+    yaw -= e.movementX * 0.0026; pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.0026));
+  } else if (dragging && lookLast) {
+    const dx = e.clientX - lookLast.x, dy = e.clientY - lookLast.y;
+    lookMoved += Math.abs(dx) + Math.abs(dy);
+    yaw -= dx * 0.005; pitch = Math.max(-1.5, Math.min(1.5, pitch - dy * 0.005));
+    lookLast = { x: e.clientX, y: e.clientY };
+  }
+});
 canvas.addEventListener("dblclick", () => { if (fly && canvas.requestPointerLock) canvas.requestPointerLock(); });
+/* Touch joystick: planar movement while the other thumb drags to look. */
+(function () {
+  const base = $("#joystick"), knob = $("#joyKnob"); let activeId = null;
+  const setKnob = (dx, dy) => { knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; };
+  const update = (e) => {
+    const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let dx = e.clientX - cx, dy = e.clientY - cy;
+    const len = Math.hypot(dx, dy), max = 34;
+    if (len > max) { dx *= max / len; dy *= max / len; }
+    joy.x = dx / max; joy.y = -dy / max; setKnob(dx, dy);
+  };
+  base.addEventListener("pointerdown", (e) => { e.preventDefault(); activeId = e.pointerId; base.setPointerCapture(e.pointerId); update(e); });
+  base.addEventListener("pointermove", (e) => { if (e.pointerId === activeId) update(e); });
+  const end = (e) => { if (e.pointerId === activeId) { activeId = null; joy.x = 0; joy.y = 0; setKnob(0, 0); } };
+  base.addEventListener("pointerup", end); base.addEventListener("pointercancel", end);
+})();
+function voxelSolidAt(pos) {
+  const i = Math.round((pos.x - vol.ox) / vol.sx), j = Math.round((pos.y - vol.oy) / vol.sy), k = Math.round((pos.z - vol.oz) / vol.sz);
+  if (i < 0 || j < 0 || k < 0 || i >= vol.X || j >= vol.Y || k >= vol.Z) return false;
+  const reg = vol.region[(i * vol.Y + j) * vol.Z + k];
+  return !!reg && !!visible[reg];
+}
 function flyStep(dt) {
+  if (keys.has("arrowleft")) yaw += 1.9 * dt;
+  if (keys.has("arrowright")) yaw -= 1.9 * dt;
+  if (keys.has("arrowup")) pitch = Math.min(1.5, pitch + 1.4 * dt);
+  if (keys.has("arrowdown")) pitch = Math.max(-1.5, pitch - 1.4 * dt);
   const dir = new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch));
+  camera.up.set(0, 0, 1);
   camera.lookAt(camera.position.clone().add(dir));
-  const sp = (keys.has("shift") ? 90 : 30) * dt, right = new THREE.Vector3().crossVectors(dir, camera.up).normalize();
-  if (keys.has("w")) camera.position.addScaledVector(dir, sp); if (keys.has("s")) camera.position.addScaledVector(dir, -sp);
-  if (keys.has("d")) camera.position.addScaledVector(right, sp); if (keys.has("a")) camera.position.addScaledVector(right, -sp);
-  if (keys.has("e")) camera.position.z += sp; if (keys.has("q")) camera.position.z -= sp;
+  const flat = new THREE.Vector3(Math.cos(yaw), Math.sin(yaw), 0);
+  const right = new THREE.Vector3().crossVectors(flat, camera.up).normalize();
+  const fwdIn = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0) + joy.y;
+  const sideIn = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0) + joy.x;
+  const upIn = ((keys.has("e") || keys.has("space")) ? 1 : 0) - (keys.has("q") ? 1 : 0);
+  const sprint = keys.has("shift") ? 2.8 : 1;
+  const want = new THREE.Vector3();
+  want.addScaledVector(navMode === "fly" ? dir : flat, fwdIn);
+  want.addScaledVector(right, sideIn);
+  want.z += upIn;
+  if (want.lengthSq() > 1) want.normalize();
+  want.multiplyScalar(flySpeed * sprint);
+  // Smooth acceleration / damping toward the wanted velocity.
+  flyVel.lerp(want, 1 - Math.exp(-dt * 7));
+  if (flyVel.lengthSq() < 0.01 && want.lengthSq() === 0) flyVel.set(0, 0, 0);
+  const step = flyVel.clone().multiplyScalar(dt);
+  if (collisionOn) {
+    // Axis-separated movement: a blocked axis stops, the others slide.
+    const curSolid = voxelSolidAt(camera.position);
+    for (const ax of ["x", "y", "z"]) {
+      const cand = camera.position.clone(); cand[ax] += step[ax];
+      if (curSolid || !voxelSolidAt(cand)) camera.position[ax] = cand[ax];
+      else flyVel[ax] = 0;
+    }
+  } else {
+    camera.position.add(step);
+  }
+  camera.position.x = Math.max(-230, Math.min(230, camera.position.x));
+  camera.position.y = Math.max(-250, Math.min(230, camera.position.y));
+  camera.position.z = Math.max(-190, Math.min(230, camera.position.z));
+  // Gentle head bob in walk mode, scaled by actual planar speed.
+  let bob = 0;
+  if (navMode === "walk") {
+    const planar = Math.hypot(flyVel.x, flyVel.y);
+    if (planar > 3) { bobPhase += dt * planar * 0.28; bob = Math.sin(bobPhase) * 0.35; }
+  }
+  camera.position.z += bob - lastBob; lastBob = bob;
 }
 
 // ---------- Navigation, tour, and modeled layers ----------
@@ -6527,6 +6729,7 @@ function nearestStructure() {
   const ci = Math.round((camera.position.x - vol.ox) / vol.sx);
   const cj = Math.round((camera.position.y - vol.oy) / vol.sy);
   const ck = Math.round((camera.position.z - vol.oz) / vol.sz);
+  if (ci < -40 || cj < -40 || ck < -40 || ci >= vol.X + 40 || cj >= vol.Y + 40 || ck >= vol.Z + 40) return null;
   for (let r = 0; r <= 40; r++) {
     let best = null, bestD = Infinity;
     for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) for (let dk = -r; dk <= r; dk++) {
@@ -6542,26 +6745,73 @@ function nearestStructure() {
   }
   return null;
 }
+/* Axial minimap: brain silhouette (any labeled voxel in the column),
+   camera dot and heading arrow. Anterior up, right side of the brain on
+   the right of the map. Drawn on a throttled timer, never per frame. */
+let minimapBase = null;
+function buildMinimapBase() {
+  const cv = document.createElement("canvas"); cv.width = vol.X; cv.height = vol.Y;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(vol.X, vol.Y);
+  for (let i = 0; i < vol.X; i++) for (let j = 0; j < vol.Y; j++) {
+    let any = 0;
+    for (let k = 0; k < vol.Z; k++) if (vol.region[(i * vol.Y + j) * vol.Z + k]) { any = 1; break; }
+    if (!any) continue;
+    const px = (j * vol.X + i) * 4;   // row j from posterior; flipped when drawn
+    img.data[px] = 86; img.data[px + 1] = 112; img.data[px + 2] = 158; img.data[px + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); minimapBase = cv;
+}
+function drawMinimap() {
+  const cv = $("#minimap"); if (!cv) return;
+  if (!minimapBase) buildMinimapBase();
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#10141d"; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(0, H); ctx.scale(1, -1);   // anterior (+y) up
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(minimapBase, 0, 0, W, H);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath();
+  ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+  const i = (camera.position.x - vol.ox) / vol.sx, j = (camera.position.y - vol.oy) / vol.sy;
+  const cx = Math.max(4, Math.min(W - 4, i / vol.X * W)), cy = Math.max(4, Math.min(H - 4, H - j / vol.Y * H));
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  const hx = cx + d.x * 16, hy = cy - d.y * 16;
+  ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.fillStyle = "#ffd166"; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#8b93a5"; ctx.font = "10px system-ui"; ctx.fillText("A", W / 2 - 3, 11);
+  ctx.fillText("P", W / 2 - 3, H - 3); ctx.fillText("L", 3, H / 2); ctx.fillText("R", W - 11, H / 2);
+}
+function compassLabel() {
+  const names = ["right (R)", "anterior-right", "anterior (A)", "anterior-left", "left (L)", "posterior-left", "posterior (P)", "posterior-right"];
+  const idx = ((Math.round(yaw / (Math.PI / 4)) % 8) + 8) % 8;
+  return names[idx];
+}
 let lastNav = 0;
 function updateNavReadout(now) {
   if (!fly || now - lastNav < 180) return;
   lastNav = now;
   const p = camera.position, near = nearestStructure();
+  const speed = flyVel.length();
   $("#navreadout").innerHTML =
-    `<span class="k">camera (MNI mm)</span> (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})<br>` +
+    `<span class="k">${navMode === "walk" ? "walking" : "flying"} · camera (MNI mm)</span> (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})<br>` +
+    `<span class="k">heading</span> ${compassLabel()} · <span class="k">speed</span> ${speed.toFixed(0)} mm/s${keys.has("shift") ? " (sprint)" : ""}<br>` +
     (near ? `<span class="k">nearest structure</span> <b>${displayName(near.reg)}</b>` +
       (near.distMm < 0.5 ? " <span class=\"k\">(you are inside it)</span>" : ` <span class="k">${near.distMm.toFixed(0)} mm away</span>`)
       : `<span class="k">nearest structure</span> none within 40 mm`) +
-    `<br><span class="k">W A S D move · Q/E down/up · drag or double-click to look · F exits</span>`;
+    `<br><span class="k">W A S D move · Q/E/Space down/up · Shift sprint · click brain for mouse look · F exits</span>`;
+  drawMinimap();
 }
 $("#btnInside").onclick = () => {
+  if (typeof tour !== "undefined" && tour.active) endTour();
   const hip = regions.find(r => r.name === "Left-Hippocampus");
   const target = new THREE.Vector3(...hip.centroid_mm);
   camera.up.set(0, 0, 1);
   camera.position.copy(target).add(new THREE.Vector3(-34, 22, 16));
   camera.lookAt(target); controls.target.copy(target);
   if (!fly) setFly(true);
-  $("#tourStatus").textContent = "Inside the left temporal lobe, looking at the hippocampus. Fly with W A S D; the cutaway clears tissue around the camera.";
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z)));
+  $("#navStatus").textContent = "Inside the left temporal lobe, looking at the hippocampus. Click the brain for pointer-lock mouse look, move with W A S D, sprint with Shift; the cutaway tunnel clears tissue ahead of the camera.";
 };
 $("#btnCutaway").onclick = (e) => {
   cutawayOn = !cutawayOn;
@@ -6631,11 +6881,20 @@ $("#btnSmooth").onclick = (e) => {
   queue();
 };
 
-/* One-structure video tour. A captioned hippocampus tour with a narration
-   script whose connection statements follow the Wikipedia hippocampus
-   article. Connections are described, never drawn: this atlas has no tracts,
-   and fornix / mammillary bodies / CA subfields are not separately segmented. */
-const TOUR = [
+/* Guided tours. Each tour isolates only structures labeled in this
+   112-structure atlas and flies a captioned camera path between them.
+   Function and connection statements follow the Wikipedia article linked
+   for each tour. Connections are described, never drawn: this atlas
+   contains no axonal tracts, and substructures it does not separately
+   segment are named in each tour's limits instead of being faked. */
+const WHOLE = { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0] };
+const TOURS = [
+{ id: "hippocampus", title: "Hippocampus", short: "Memory consolidation and spatial navigation",
+  group: "Memory and emotion", groupNote: "medial temporal lobe and limbic structures",
+  sourceLabel: "Wikipedia: Hippocampus", sourceUrl: "https://en.wikipedia.org/wiki/Hippocampal",
+  atlas: "Left and Right Hippocampus, with entorhinal and parahippocampal cortex, amygdala, thalamus and prefrontal parcels at circuit stops.",
+  limits: "Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented in this atlas and are described, not drawn.",
+  steps: [
   { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
     cap: "One average human brain, built from 1,423,745 one-millimeter blocks.",
     say: "This is one average human brain from a real MRI segmentation: 1,423,745 blocks, each one cubic millimeter, labeled into 112 anatomical structures. Boundaries are atlas estimates, not a measurement of any individual. We are going to follow one structure: the hippocampus." },
@@ -6657,42 +6916,467 @@ const TOUR = [
   { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
     cap: "Every block stays wired to its six face neighbors: the spatial backbone, not the axonal wiring.",
     say: "Every block in this model stays wired to its six face neighbors. That grid is the spatial backbone for later reaction and transport modeling; it is not the brain's axonal wiring, which this dataset does not contain. The hippocampus tour ends where it began: one structure, understood through its connections." },
+  ] },
+{ id: "amygdala", title: "Amygdala", short: "Emotion, salience and emotional learning",
+  group: "Memory and emotion", groupNote: "medial temporal lobe and limbic structures",
+  sourceLabel: "Wikipedia: Amygdala", sourceUrl: "https://en.wikipedia.org/wiki/Amygdala",
+  atlas: "Left and Right Amygdala, with hippocampus, temporal pole, insula, orbitofrontal and cingulate parcels, nucleus accumbens and brainstem at circuit stops.",
+  limits: "Amygdala nuclei (basolateral complex, central, cortical and medial nuclei) are not separately segmented here; the hypothalamus lies inside the VentralDC label and is not drawn separately.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The amygdala: a small paired complex with an outsized role in emotion.",
+    say: "This tour follows the amygdala, a paired nuclear complex deep in each medial temporal lobe. It has a primary role in processing memory, decision-making and emotional responses, including fear, anxiety and aggression. In this atlas each amygdala is one labeled structure of roughly two thousand one-millimeter blocks." },
+  { dur: 6, show: ["Amygdala", "Hippocampus", "temporalpole", "entorhinal"], pos: [-140, 70, 10], target: [-12, -8, -18],
+    cap: "In front of the hippocampal head, beside the temporal pole and entorhinal cortex.",
+    say: "The amygdala sits just in front of the head of the hippocampus. That neighborhood matters: interactions between amygdala and hippocampus help mark emotionally arousing experiences for stronger memory storage, while the hippocampus supplies the context of where and when they happened." },
+  { dur: 6, show: ["Left-Amygdala"], pos: [-85, 35, 5], target: [-23, -5, -20],
+    cap: "One label, many nuclei: basolateral, central, cortical and medial (not separately segmented here).",
+    say: "Inside that single label are many nuclei with distinct connections. The basolateral complex receives sensory and cortical input and connects extensively with prefrontal, temporal and insular cortex and the hippocampus. The central nucleus is a major output hub to the brainstem. This 1 millimeter atlas does not separate those nuclei, so they are described rather than drawn." },
+  { dur: 6, show: ["Amygdala", "insula", "medialorbitofrontal", "rostralanteriorcingulate", "superiortemporal"], pos: [-170, 90, 50], target: [-10, 0, -8],
+    cap: "Cortical partners: insula, orbitofrontal and cingulate cortex evaluate and regulate.",
+    say: "The amygdala does not act alone. It exchanges signals with the insula, which tracks bodily state, and with orbitofrontal and anterior cingulate cortex, which evaluate value and help regulate emotional responses. Sensory information also reaches it through cortical routes, so what the amygdala flags as important is shaped by the rest of the brain." },
+  { dur: 6, show: ["Amygdala", "Accumbens", "VentralDC", "Brain-Stem", "Thalamus"], pos: [-130, 60, 40], target: [-6, -8, -14],
+    cap: "Outputs to nucleus accumbens, hypothalamic area, thalamus and brainstem drive responses.",
+    say: "Amygdala outputs reach the nucleus accumbens, where basolateral projections influence motivational salience, and reach the hypothalamus, dorsomedial thalamus and brainstem nuclei that drive autonomic and defensive responses such as changes in heart rate and stress-hormone release. The hypothalamus is inside the ventral diencephalon label here, so you see its labeled neighborhood, not a separate hypothalamus." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Small structure, wide network: salience first, then memory and action follow.",
+    say: "The amygdala tour ends back at the whole brain. A structure of a few thousand blocks helps decide what is salient, what gets remembered, and how the body responds, through connections this model describes but does not draw as tracts." },
+  ] },
+{ id: "striatum", title: "Striatum", short: "Caudate and putamen: action selection and habits",
+  group: "Reward and movement", groupNote: "basal ganglia",
+  sourceLabel: "Wikipedia: Striatum", sourceUrl: "https://en.wikipedia.org/wiki/Striatum",
+  atlas: "Left and Right Caudate and Putamen (dorsal striatum), with pallidum, thalamus, nucleus accumbens, cortex and brainstem at circuit stops.",
+  limits: "The internal capsule that divides caudate from putamen is part of the cerebral white-matter label, not a separate tract; substantia nigra and subthalamic nucleus are not separately segmented (they lie in the Brain-Stem and VentralDC labels).",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The striatum: the basal ganglia's main input structure.",
+    say: "This tour follows the dorsal striatum, the caudate nucleus and putamen. The striatum is the largest structure of the subcortical basal ganglia, a critical component of the motor and reward systems, and the primary input to the rest of the basal ganglia." },
+  { dur: 6, show: ["Caudate", "Putamen"], pos: [-150, 80, 60], target: [-8, 0, 2],
+    cap: "Caudate curves around the ventricle; putamen sits lateral, beside the pallidum.",
+    say: "On each side, the caudate curves in a C shape while the putamen forms a rounded mass further out. They contain the same types of neurons and circuits and are treated as one working structure, appearing split because the internal capsule fiber tract passes between them. That tract is part of the white-matter label in this atlas, not drawn separately." },
+  { dur: 6, show: ["Left-Caudate", "Left-Putamen", "lh-precentral", "lh-rostralmiddlefrontal", "lh-postcentral"], pos: [-180, 60, 90], target: [-22, 0, 12],
+    cap: "Cortex drives the striatum: sensorimotor areas to putamen, association areas to caudate.",
+    say: "The largest input comes from the cerebral cortex. Sensorimotor cortex feeds mainly into the putamen, supporting movement preparation, execution and habit learning, while prefrontal and association cortex feed mainly into the caudate, supporting goal-directed behavior, working memory and associative learning. These cortical signals are glutamatergic and excitatory." },
+  { dur: 6, show: ["Caudate", "Putamen", "Pallidum", "Thalamus", "Accumbens"], pos: [-140, 90, 70], target: [-6, -4, 0],
+    cap: "Output through the pallidum to thalamus, then back to cortex: the basal ganglia loop.",
+    say: "Striatal output neurons are inhibitory and project to the globus pallidus, labeled here as pallidum, and to the substantia nigra. From there, basal ganglia output reaches the thalamus and returns to cortex. That cortico-basal ganglia-thalamo-cortical loop helps select wanted actions and suppress competing ones." },
+  { dur: 6, show: ["Caudate", "Putamen", "Brain-Stem", "VentralDC", "Accumbens"], pos: [-120, 40, 30], target: [-8, -8, -6],
+    cap: "Dopamine from the midbrain tunes the striatum (substantia nigra not separately segmented here).",
+    say: "Dopamine tunes how the striatum responds. Dopaminergic neurons of the substantia nigra pars compacta project to the dorsal striatum in the nigrostriatal pathway, which is crucial for motor control. The substantia nigra is not separately segmented in this atlas; it lies inside the brainstem label shown here." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "From intention to action: cortex in, selection in the striatum, movement out.",
+    say: "Back at the whole brain: the striatum converts cortical intentions into selected actions and learned habits, in loops through pallidum, thalamus and cortex that this model describes without drawing the axons." },
+  ] },
+{ id: "accumbens", title: "Nucleus accumbens", short: "Ventral striatum: reward and motivation",
+  group: "Reward and movement", groupNote: "basal ganglia",
+  sourceLabel: "Wikipedia: Striatum (ventral striatum)", sourceUrl: "https://en.wikipedia.org/wiki/Striatum",
+  atlas: "Left Nucleus accumbens (Accumbens-area, 894 blocks) and Right (1,139 blocks), with caudate, putamen, amygdala, hippocampus and prefrontal parcels at circuit stops.",
+  limits: "Accumbens core and shell are not separately segmented; the ventral tegmental area and ventral pallidum are not separate labels (they lie in the Brain-Stem / VentralDC and pallidum neighborhoods).",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The nucleus accumbens: where motivation meets action.",
+    say: "This tour follows the nucleus accumbens, a small region in the basal forebrain. Together with the olfactory tubercle it forms the ventral striatum, and it has a significant role in motivation, reward, reinforcement learning and aversion." },
+  { dur: 6, show: ["Accumbens", "Caudate", "Putamen"], pos: [-110, 80, 40], target: [-8, 8, -2],
+    cap: "At the ventral junction of caudate head and putamen, one per hemisphere.",
+    say: "Each hemisphere has its own nucleus accumbens, sitting where the head of the caudate and the putamen meet ventrally. In this atlas it is labeled Accumbens-area: 894 blocks on the left and 1,139 on the right. Its core and shell subregions have different connections and functions, but they are not separately segmented here." },
+  { dur: 6, show: ["Accumbens", "Amygdala", "Hippocampus", "medialorbitofrontal", "rostralanteriorcingulate", "frontalpole"], pos: [-150, 110, 40], target: [-10, 6, -10],
+    cap: "Limbic and prefrontal inputs: amygdala, hippocampus and prefrontal cortex converge here.",
+    say: "Major glutamatergic inputs arrive from prefrontal cortex, the basolateral amygdala and the ventral hippocampus, with further input from thalamic nuclei. That convergence lets context, emotion and goals meet in one place, which is why the accumbens is often described as an interface between the limbic system and the motor system." },
+  { dur: 6, show: ["Accumbens", "Brain-Stem", "VentralDC", "Pallidum", "Thalamus"], pos: [-120, 50, 30], target: [-6, -2, -8],
+    cap: "Dopamine arrives from the ventral tegmental area (not separately segmented here).",
+    say: "Dopaminergic neurons of the mesolimbic pathway project from the ventral tegmental area onto the accumbens' GABAergic medium spiny neurons, modulating incentive salience and reinforcement. The ventral tegmental area is not separately segmented in this atlas; it lies within the brainstem and ventral diencephalon labels shown here." },
+  { dur: 6, show: ["Accumbens", "Pallidum", "Thalamus", "rostralmiddlefrontal", "precentral"], pos: [-160, 90, 70], target: [-8, 2, 2],
+    cap: "Output through pallidal and thalamic relays returns to frontal cortex.",
+    say: "Accumbens output neurons project to the ventral pallidum and other basal ganglia targets, then through thalamic relays back to frontal cortex, as part of a cortico-basal ganglia-thalamo-cortical loop. The ventral pallidum is not a separate label here, so the tour shows the pallidum and thalamus that carry that loop onward." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A few hundred blocks per side, central to wanting, learning and habit.",
+    say: "Back at the whole brain: a structure of about a thousand blocks per side helps turn reward signals into motivated action and learned behavior, through connections described here rather than drawn." },
+  ] },
+{ id: "thalamus", title: "Thalamus", short: "Sensory and motor relay, sleep and alertness",
+  group: "Relay and arousal", groupNote: "diencephalon",
+  sourceLabel: "Wikipedia: Thalamus", sourceUrl: "https://en.wikipedia.org/wiki/Thalamus",
+  atlas: "Left and Right Thalamus-Proper, with third ventricle, ventral diencephalon, sensory and motor cortical parcels, hippocampus and brainstem at circuit stops.",
+  limits: "Thalamic nuclei (lateral and medial geniculate, ventral posterior, mediodorsal, anterior, pulvinar and others) are not separately segmented; the whole thalamus is one label per side.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The thalamus: hub between body, brainstem and cortex.",
+    say: "This tour follows the thalamus, a paired ovoid mass of gray matter near the center of the brain. Nerve fibers project from it to the cerebral cortex in all directions, the thalamocortical radiations, allowing hub-like exchanges of information. It relays sensory and motor signals and helps regulate consciousness, sleep and alertness." },
+  { dur: 6, show: ["Thalamus", "3rd-Ventricle", "VentralDC", "Brain-Stem"], pos: [-120, 40, 50], target: [0, -16, -2],
+    cap: "One on each side of the third ventricle, above the brainstem.",
+    say: "The two thalami flank the third ventricle, above the midbrain. In this atlas each is a single Thalamus-Proper label of about eleven thousand blocks. Inside are many nuclei with different jobs, but they are not separately segmented at 1 millimeter here, so the tour describes them while showing the whole structure." },
+  { dur: 6, show: ["Thalamus", "pericalcarine", "transversetemporal", "postcentral", "Optic-Chiasm"], pos: [-190, -40, 90], target: [-10, -30, 8],
+    cap: "Sensory relays: vision, hearing and touch each pass through dedicated nuclei.",
+    say: "For vision, retinal input reaches the lateral geniculate nucleus, which projects to visual cortex in the occipital lobe; the optic chiasm, where the optic nerves partly cross, is labeled in this atlas. The medial geniculate nucleus relays hearing to auditory cortex, and the ventral posterior nucleus relays touch and proprioception to somatosensory cortex. Smell is the exception: its first cortical stop does not relay through the thalamus." },
+  { dur: 6, show: ["Thalamus", "precentral", "postcentral", "Cerebellum-Cortex", "Putamen", "Pallidum"], pos: [-180, 20, 100], target: [-14, -24, 10],
+    cap: "Motor relay: cerebellar and basal ganglia output return to motor cortex via thalamus.",
+    say: "The thalamus also relays motor signals. Output from the cerebellum and basal ganglia reaches motor areas of cortex through thalamic nuclei, closing loops that plan, time and correct movement. Strong feedback from cortex back to thalamus means it processes and gates signals rather than simply passing them along." },
+  { dur: 6, show: ["Thalamus", "Hippocampus", "posteriorcingulate", "rostralmiddlefrontal", "rostralanteriorcingulate"], pos: [-170, 80, 80], target: [-8, -8, 8],
+    cap: "Memory and executive loops: anterior and mediodorsal nuclei link hippocampus and prefrontal cortex.",
+    say: "Other thalamic nuclei serve cognition. Anterior nuclei connect with the hippocampus through the mammillothalamic tract and project to cingulate cortex in the Papez memory circuit, while the mediodorsal nucleus forms reciprocal loops with prefrontal cortex supporting working memory and executive control. Intralaminar nuclei help regulate arousal, sleep and alertness." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Almost everything cortex knows about the body passes this hub first.",
+    say: "Back at the whole brain: the thalamus is the hub through which sensory, motor, memory and arousal signals reach cortex, in radiations this model describes but does not draw." },
+  ] },
+{ id: "prefrontal", title: "Prefrontal cortex", short: "Planning, working memory and decisions",
+  group: "Cerebral cortex", groupNote: "frontal, motor and occipital cortex",
+  sourceLabel: "Wikipedia: Prefrontal cortex", sourceUrl: "https://en.wikipedia.org/wiki/Pre-frontal_cortex",
+  atlas: "Frontal pole, rostral middle frontal, superior frontal, medial and lateral orbitofrontal, and pars orbitalis/triangularis parcels, with caudate, thalamus, amygdala and hippocampus at circuit stops.",
+  limits: "Desikan-Killiany parcels are gyral, not Brodmann areas, so this is an atlas approximation of prefrontal cortex; the superior frontal parcel also includes more posterior frontal cortex.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Prefrontal cortex: the front of the frontal lobe, orchestrating goals.",
+    say: "This tour follows the prefrontal cortex, the association cortex covering the front part of the frontal lobe. It is involved in planning, decision-making, working memory, moderating social behavior and aspects of speech and language: orchestrating thoughts and actions in accordance with internal goals." },
+  { dur: 6, show: ["frontalpole", "rostralmiddlefrontal", "superiorfrontal", "medialorbitofrontal", "lateralorbitofrontal", "parsorbitalis", "parstriangularis"], pos: [-150, 190, 90], target: [0, 38, 12],
+    cap: "Shown with frontal gyral parcels: an approximation, not Brodmann borders.",
+    say: "Here the prefrontal cortex is shown with frontal pole, rostral middle frontal, superior frontal, orbitofrontal and inferior frontal parcels. These are gyral labels from the atlas, not cytoarchitectonic Brodmann areas, so treat the boundary as approximate: the superior frontal parcel, for example, extends further back than prefrontal cortex proper." },
+  { dur: 6, show: ["lh-rostralmiddlefrontal", "lh-superiorfrontal", "lh-caudalmiddlefrontal", "lh-parsopercularis", "lh-parstriangularis"], pos: [-190, 110, 90], target: [-30, 34, 24],
+    cap: "Dorsal and lateral prefrontal areas support working memory and cognitive control.",
+    say: "Dorsal prefrontal cortex is especially interconnected with regions involved in attention, cognition and action. Dorsolateral prefrontal areas support working memory, cognitive flexibility, planning and inhibition, while ventrolateral areas, including parts of the inferior frontal gyrus, contribute to speech production and language comprehension." },
+  { dur: 6, show: ["medialorbitofrontal", "lateralorbitofrontal", "rostralanteriorcingulate", "Amygdala", "Accumbens", "insula"], pos: [-150, 140, 10], target: [-8, 24, -8],
+    cap: "Ventral and orbitofrontal areas connect with emotion and reward circuits.",
+    say: "Ventral prefrontal cortex interconnects with regions involved in emotion. Orbitofrontal and ventromedial areas, with the anterior cingulate, amygdala, insula and nucleus accumbens, help evaluate reward value, regulate emotional responses and guide social and motivated behavior." },
+  { dur: 6, show: ["rostralmiddlefrontal", "superiorfrontal", "Caudate", "Thalamus", "Hippocampus"], pos: [-180, 130, 100], target: [-12, 18, 10],
+    cap: "Loops through caudate and thalamus, and links with hippocampus, support executive function.",
+    say: "Prefrontal cortex is highly interconnected with much of the brain: cortical, subcortical and brainstem sites, plus arousal systems that set its neurochemical environment. Frontostriatal loops through the caudate and thalamus support executive function, and hippocampal links tie memory to decision-making." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Goals at the front, implemented by networks across the whole brain.",
+    say: "Back at the whole brain: prefrontal cortex does not think alone. It coordinates posterior cortex, basal ganglia, thalamus and limbic structures, in connections this tour describes rather than draws." },
+  ] },
+{ id: "motor", title: "Motor cortex", short: "Precentral gyrus: voluntary movement commands",
+  group: "Cerebral cortex", groupNote: "frontal, motor and occipital cortex",
+  sourceLabel: "Wikipedia: Primary motor cortex", sourceUrl: "https://en.wikipedia.org/wiki/Primary_motor_cortex",
+  atlas: "Left and Right precentral and paracentral parcels, with postcentral, caudal middle frontal, putamen, thalamus, cerebellum and brainstem at circuit stops.",
+  limits: "The precentral parcel approximates primary motor cortex (Brodmann area 4) but is a gyral label; premotor and supplementary motor areas are not separately segmented, and the corticospinal tract is not drawn.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Motor cortex: where voluntary movement commands are issued.",
+    say: "This tour follows the motor cortex on the posterior frontal lobe. The primary motor cortex, Brodmann area 4, works with premotor, supplementary motor, posterior parietal and subcortical regions to plan and execute voluntary movements." },
+  { dur: 6, show: ["precentral", "paracentral"], pos: [-190, 30, 120], target: [-16, -16, 44],
+    cap: "Precentral gyrus on each side, wrapping medially into the paracentral lobule.",
+    say: "Primary motor cortex lies in and around the precentral gyrus, extending medially into the paracentral lobule for leg and foot representation. In this atlas those gyral parcels approximate area 4. Motor representation is orderly, from toe at the top of the hemisphere to mouth lower down, with hand and mouth given disproportionately large territory for fine control." },
+  { dur: 6, show: ["lh-precentral", "lh-postcentral", "lh-caudalmiddlefrontal", "lh-superiorparietal"], pos: [-210, -10, 110], target: [-38, -16, 42],
+    cap: "Sensory feedback and premotor planning shape the command before it leaves.",
+    say: "Just behind the central sulcus, somatosensory cortex in the postcentral gyrus reports touch and body position, while premotor areas in front help prepare and select actions from sensory cues and internal rules. The caudal middle frontal parcel shown here includes premotor and frontal-eye-field territory, which this atlas does not separate from neighboring frontal cortex." },
+  { dur: 6, show: ["precentral", "Brain-Stem", "Cerebellum-Cortex"], pos: [-170, -60, 70], target: [-10, -24, 6],
+    cap: "Descending axons form the corticospinal tract through brainstem to spinal cord (not drawn).",
+    say: "Large pyramidal neurons, including Betz cells in layer five, send long axons down through the internal capsule and brainstem. Most cross in the medulla and continue as the lateral corticospinal tract to spinal interneurons and alpha motor neurons that drive muscle. That tract is described here; this atlas contains no axonal pathways to draw." },
+  { dur: 6, show: ["precentral", "Putamen", "Caudate", "Thalamus", "Cerebellum-Cortex", "Cerebellum-White-Matter"], pos: [-190, 10, 90], target: [-18, -18, 16],
+    cap: "Basal ganglia select, cerebellum calibrates, thalamus relays back to motor cortex.",
+    say: "Motor cortex is one node in two great loops. The basal ganglia, through putamen, pallidum and thalamus, help select actions; the cerebellum compares intended with actual movement and returns timing and error corrections through the thalamus. Both loops refine the commands motor cortex issues." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A strip of cortex, wired to body, basal ganglia and cerebellum.",
+    say: "Back at the whole brain: voluntary movement emerges from motor cortex working with sensory cortex, basal ganglia, cerebellum, brainstem and spinal cord, in pathways this model describes without drawing." },
+  ] },
+{ id: "visual", title: "Visual cortex", short: "Occipital lobe: from retina to recognition",
+  group: "Cerebral cortex", groupNote: "frontal, motor and occipital cortex",
+  sourceLabel: "Wikipedia: Occipital lobe", sourceUrl: "https://en.wikipedia.org/wiki/Occipital_cortex",
+  atlas: "Pericalcarine, cuneus, lingual and lateral occipital parcels, with optic chiasm, thalamus, fusiform, inferior temporal and parietal parcels at stream stops.",
+  limits: "Pericalcarine cortex approximates primary visual cortex (V1); V2 to V5 are not separately segmented, the lateral geniculate nucleus is inside the thalamus label, and optic nerve, tract and radiations are not drawn.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Visual cortex: the occipital lobe builds the seen world.",
+    say: "This tour follows visual cortex in the occipital lobe, the visual processing center of the mammalian brain. The primary visual cortex, V1 or Brodmann area 17, lies on the medial occipital lobe within the calcarine sulcus, with extrastriate areas around it specialized for tasks such as visuospatial processing, color and motion." },
+  { dur: 6, show: ["Optic-Chiasm", "Thalamus", "pericalcarine"], pos: [-150, -30, 60], target: [-8, -52, -2],
+    cap: "Retina to optic chiasm to thalamic relay to V1 (pathway described, not drawn).",
+    say: "Sensory input from the eyes travels through the optic chiasm, labeled here at the base of the brain, then through the lateral geniculate nucleus of the thalamus to primary visual cortex. Each hemisphere's V1 receives the opposite visual field, in a retinotopic map where neighboring cells represent neighboring parts of the visual world. The geniculate nucleus is inside the thalamus label, and the optic radiations are not drawn." },
+  { dur: 6, show: ["pericalcarine", "-cuneus", "lingual", "lateraloccipital"], pos: [-120, -190, 60], target: [0, -82, 4],
+    cap: "Pericalcarine cortex approximates V1; cuneus above, lingual gyrus below the calcarine sulcus.",
+    say: "In this atlas, pericalcarine cortex approximates V1, with cuneus above the calcarine sulcus and lingual gyrus below it, and lateral occipital cortex on the outer surface. V1 encodes local orientation, spatial frequency and color within small receptive fields, the first cortical description of the scene." },
+  { dur: 6, show: ["pericalcarine", "lateraloccipital", "fusiform", "inferiortemporal", "middletemporal"], pos: [-190, -120, 30], target: [-24, -62, -8],
+    cap: "Ventral stream toward temporal cortex: what is it?",
+    say: "From V1, the ventral stream passes through extrastriate areas toward inferior temporal cortex, processing form, color and identity: the what pathway for recognizing objects and faces. The fusiform and inferior temporal parcels shown here carry that stream forward, though the intermediate visual areas are not separately segmented." },
+  { dur: 6, show: ["pericalcarine", "lateraloccipital", "superiorparietal", "inferiorparietal", "precuneus"], pos: [-170, -140, 110], target: [-14, -70, 24],
+    cap: "Dorsal stream toward parietal cortex: where is it, and how do I act on it?",
+    say: "The dorsal stream heads toward posterior parietal cortex, processing motion, spatial layout and visually guided action: the where and how pathway. Together the streams turn retinal signals into perception and movement, with feedback at every stage." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "From a stripe of cortex at the back, two streams to recognition and action.",
+    say: "Back at the whole brain: vision is built in stages from V1 through ventral and dorsal streams, in connections this tour describes while showing only the labeled cortical parcels." },
+  ] },
+{ id: "cerebellum", title: "Cerebellum", short: "Coordination, timing, balance and learning",
+  group: "Hindbrain", groupNote: "cerebellum and brainstem",
+  sourceLabel: "Wikipedia: Cerebellum", sourceUrl: "https://en.wikipedia.org/wiki/Cerebellum",
+  atlas: "Left and Right Cerebellum-Cortex and Cerebellum-White-Matter, with brainstem, thalamus and precentral parcels at circuit stops.",
+  limits: "Deep cerebellar nuclei, vermis subdivisions and cerebellar peduncles are not separately segmented; cortex and white matter are the two labels per side.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The cerebellum: the little brain that calibrates movement.",
+    say: "This tour follows the cerebellum, Latin for little brain, a major feature of the hindbrain. It does not initiate movement, but contributes to motor coordination, precision and accurate timing, integrating sensory input from the spinal cord and other parts of the brain to fine-tune motor activity." },
+  { dur: 6, show: ["Cerebellum-Cortex", "Cerebellum-White-Matter"], pos: [-90, -210, 30], target: [0, -58, -36],
+    cap: "Tightly folded cortex over white matter, beneath the cerebral hemispheres.",
+    say: "The cerebellar cortex is a thin, continuous layer tightly folded in accordion style, concealing most of its surface in parallel grooves. Within it, Purkinje cells and vast numbers of granule cells form a highly regular circuit. In this atlas each side is labeled as cerebellar cortex, about sixty-five thousand blocks, over cerebellar white matter." },
+  { dur: 6, show: ["Cerebellum-Cortex", "Cerebellum-White-Matter", "Brain-Stem", "4th-Ventricle"], pos: [-150, -130, 10], target: [0, -48, -34],
+    cap: "In front: fourth ventricle, pons and medulla; all connections pass through the brainstem.",
+    say: "The fourth ventricle, pons and medulla lie in front of the cerebellum, and all its connections with the rest of the brain travel through cerebellar peduncles into the brainstem. The inferior peduncle brings vestibular and spinal proprioceptive input for balance and posture; those peduncles are not separately segmented here." },
+  { dur: 6, show: ["Left-Cerebellum-Cortex", "Left-Cerebellum-White-Matter"], pos: [-120, -150, 20], target: [-22, -58, -36],
+    cap: "Output leaves through deep nuclei in the white matter (not separately segmented here).",
+    say: "Almost all output from cerebellar cortex passes through small deep nuclei embedded in the white matter, the largest being the dentate nucleus. Purkinje cells inhibit those nuclei, sculpting their output. The deep nuclei are not separate labels in this atlas, so the tour shows the white matter that contains them." },
+  { dur: 6, show: ["Cerebellum-Cortex", "Thalamus", "precentral", "rostralmiddlefrontal", "superiorparietal"], pos: [-190, -80, 90], target: [-10, -40, 0],
+    cap: "Cerebellar output reaches motor and association cortex through the thalamus.",
+    say: "Deep-nuclear output crosses to the opposite thalamus and on to motor cortex, shaping commands for smooth, accurately timed movement. Lateral cerebellar hemispheres also connect with prefrontal and parietal association cortex, contributing to attention, language, executive function and emotional regulation, not movement alone." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Prediction and correction: the cerebellum learns from movement error.",
+    say: "Back at the whole brain: the cerebellum compares planned movement with sensory feedback and uses error signals, including climbing-fiber input, to calibrate future movements. That learning machinery sits in a folded sheet this model shows as blocks, with its circuits described rather than drawn." },
+  ] },
+{ id: "brainstem", title: "Brainstem", short: "Midbrain, pons and medulla: vital relays",
+  group: "Hindbrain", groupNote: "cerebellum and brainstem",
+  sourceLabel: "Wikipedia: Brainstem", sourceUrl: "https://en.wikipedia.org/wiki/Brain_stem",
+  atlas: "The single Brain-Stem label, with cerebellum, thalamus, ventral diencephalon and cortical parcels at pathway stops.",
+  limits: "Midbrain, pons and medulla are not separately segmented, and neither are cranial-nerve nuclei, reticular formation, substantia nigra or ventral tegmental area; the whole brainstem is one label.",
+  steps: [
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The brainstem: the stalk connecting cerebrum and spinal cord.",
+    say: "This tour follows the brainstem, the posterior stalk-like part of the brain connecting the cerebrum with the spinal cord. It is small, around two to three percent of the brain's weight, but it regulates heart and respiratory function, carries cranial nerves, and conveys motor and sensory pathways between brain and body." },
+  { dur: 6, show: ["Brain-Stem"], pos: [-110, -90, 20], target: [0, -30, -32],
+    cap: "One label here for midbrain, pons and medulla together.",
+    say: "In this atlas the brainstem is a single label of about twenty-eight thousand blocks. Anatomically it is composed of midbrain above, pons in the middle and medulla oblongata below, continuing into the spinal cord. Those divisions, and the nuclei inside them, are not separately segmented, so the tour describes them while showing the whole structure." },
+  { dur: 6, show: ["Brain-Stem", "Cerebellum-Cortex", "Cerebellum-White-Matter", "4th-Ventricle"], pos: [-160, -120, 30], target: [0, -46, -34],
+    cap: "Pons and medulla in front of the cerebellum, around the fourth ventricle.",
+    say: "The pons contains tracts carrying signals from cerebrum to medulla and cerebellum, and sensory tracts toward the thalamus; it also houses respiratory centers and coordinates cerebellar hemispheres. The medulla contains centers regulating breathing, heart rate and blood pressure. Ten pairs of cranial nerves arise from brainstem nuclei, supplying much of the face and neck." },
+  { dur: 6, show: ["Brain-Stem", "Thalamus", "VentralDC", "precentral", "postcentral"], pos: [-170, -30, 70], target: [-6, -24, -8],
+    cap: "Long tracts pass through: corticospinal down, sensory pathways up (described, not drawn).",
+    say: "The brainstem is the corridor for the long pathways: the corticospinal tract carrying motor commands down, the dorsal column and medial lemniscus pathway carrying fine touch, vibration and proprioception up, and the spinothalamic tract carrying pain, temperature, itch and crude touch. None of those tracts is drawn in this atlas; the labeled cortex, thalamus and brainstem mark their route." },
+  { dur: 6, show: ["Brain-Stem", "Thalamus", "Accumbens", "Caudate", "Putamen", "superiorfrontal"], pos: [-160, 30, 60], target: [-8, -16, -10],
+    cap: "Arousal and dopamine systems in the midbrain modulate cortex and striatum.",
+    say: "Midbrain systems set the brain's state. The reticular formation contributes to arousal, consciousness, sleep and attention, while dopaminergic neurons of the substantia nigra and ventral tegmental area modulate striatum, nucleus accumbens and prefrontal cortex. Those nuclei are inside the brainstem label here, not drawn separately." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Small stalk, vital traffic: breathing, arousal, sensation and movement pass here.",
+    say: "Back at the whole brain: nearly every signal between cortex and body, plus the control of breathing, heart rate, sleep and arousal, passes through this one labeled structure, whose internal nuclei and tracts this tour describes rather than draws." },
+  ] },
+  { id: "insula", title: "Insula", group: "Salience and body awareness", groupNote: "interoception, salience and self-monitoring",
+    short: "Body awareness, taste, salience",
+    atlas: "Left and Right insula parcels, with amygdala, cingulate, orbitofrontal, temporal and thalamic labels at circuit stops.",
+    limits: "Anterior and posterior insula are one parcel per hemisphere here; insular subfields are not separately segmented.",
+    sourceLabel: "Wikipedia: Insular cortex", sourceUrl: "https://en.wikipedia.org/wiki/Insular_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The insula is cortex folded deep inside the lateral sulcus, hidden from the surface.",
+    say: "The insular cortex, or insula, is folded deep within the lateral sulcus between the temporal lobe below and the frontal and parietal lobes above, so you cannot see it on the surface of the intact brain. This tour isolates it." },
+  { dur: 7, show: ["insula"], pos: [-190, 40, 30], target: [-35, 0, -2],
+    cap: "Left and right insula: interoception, taste, pain, emotion and self-awareness.",
+    say: "Here are the left and right insula parcels. The insula is involved in interoception, sensing the internal state of the body, and in taste, pain, emotion, self-awareness and awareness of homeostatic feelings such as hunger, fatigue and the urge to breathe." },
+  { dur: 7, show: ["insula", "Amygdala", "cingulate", "orbitofrontal"], pos: [-170, 90, 60], target: [-20, 5, -5],
+    cap: "Anterior insula and anterior cingulate form the salience network's core.",
+    say: "The anterior insula, together with the dorsal anterior cingulate cortex, anchors the salience network, which detects behaviorally important stimuli and helps switch between other large-scale networks. The anterior insula is also reciprocally connected with the amygdala and orbitofrontal cortex. Those connections are described here, not drawn." },
+  { dur: 7, show: ["insula", "Thalamus", "postcentral", "superiortemporal"], pos: [-190, -40, 70], target: [-30, -8, 5],
+    cap: "Posterior insula receives body-state signals relayed through the thalamus.",
+    say: "The posterior insula receives homeostatic information such as pain, temperature, itch and local oxygen status, relayed through thalamic nuclei, and connects with somatosensory cortex. Thalamic nuclei are inside the single thalamus label here, not drawn separately." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A hidden lobe that reports how the body feels from the inside.",
+    say: "Back at the whole brain: this hidden strip of cortex helps turn body signals into feelings and flags what deserves attention, linking sensation, emotion and control." },
+  ] },
+  { id: "cingulate", title: "Cingulate cortex", group: "Salience and body awareness", groupNote: "interoception, salience and self-monitoring",
+    short: "Conflict, motivation, memory",
+    atlas: "Rostral and caudal anterior cingulate, posterior cingulate and isthmus cingulate parcels, left and right, with corpus callosum, hippocampus, thalamus and prefrontal parcels at circuit stops.",
+    limits: "Cingulate parcels are gyral approximations; the cingulum bundle and retrosplenial subdivisions are not separately segmented.",
+    sourceLabel: "Wikipedia: Cingulate cortex", sourceUrl: "https://en.wikipedia.org/wiki/Cingulate_gyrus",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The cingulate cortex wraps the corpus callosum on the medial surface.",
+    say: "The cingulate cortex lies on the medial surface of each hemisphere, in the cingulate gyrus immediately above the corpus callosum. It is usually considered part of the limbic lobe." },
+  { dur: 7, show: ["cingulate"], pos: [-170, 30, 90], target: [0, -2, 22],
+    cap: "Anterior cingulate: error and conflict detection, motivation, pain affect.",
+    say: "These are the cingulate parcels. The anterior cingulate is involved in attention allocation, reward anticipation, decision-making, impulse control, performance monitoring and error detection, and in the emotional response to pain." },
+  { dur: 7, show: ["cingulate", "CC_", "Hippocampus", "Thalamus"], pos: [-180, -30, 80], target: [0, -15, 15],
+    cap: "It receives thalamic input and projects via the cingulum toward entorhinal cortex.",
+    say: "The cingulate receives inputs from the thalamus and neocortex and projects to entorhinal cortex via the cingulum bundle, linking motivational outcomes to behavior and supporting learning and memory. The cingulum itself is not a separate label in this atlas." },
+  { dur: 7, show: ["posteriorcingulate", "isthmuscingulate", "precuneus", "Hippocampus"], pos: [-160, -110, 90], target: [0, -40, 25],
+    cap: "Posterior cingulate is a hub of the default mode network and episodic retrieval.",
+    say: "The posterior cingulate, shown with the precuneus and hippocampus, is a central node of the default mode network and is implicated in episodic memory retrieval and awareness. It is densely connected with the hippocampal formation and medial temporal lobe, connections described rather than drawn here." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "One medial strip linking emotion, control and memory.",
+    say: "Back at the whole brain: from conflict monitoring in front to memory and self-referential processing behind, the cingulate links emotion, control and memory along the midline." },
+  ] },
+  { id: "parietal", title: "Parietal cortex", group: "Parietal and temporal cortex", groupNote: "space, touch, hearing and meaning",
+    short: "Touch, space, attention, number",
+    atlas: "Superior and inferior parietal, supramarginal, precuneus, postcentral and paracentral parcels, left and right, with thalamus and visual parcels at circuit stops.",
+    limits: "Parietal parcels are gyral approximations; intraparietal sulcus areas and Brodmann subdivisions are not separately segmented.",
+    sourceLabel: "Wikipedia: Parietal lobe", sourceUrl: "https://en.wikipedia.org/wiki/Parietal_lobe",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The parietal lobe integrates touch, body position and visual space.",
+    say: "The parietal lobe integrates sensory information across modalities, including spatial sense and navigation, proprioception, touch, and the dorsal stream of the visual system, the where and how pathway." },
+  { dur: 7, show: ["postcentral", "paracentral"], pos: [-190, -20, 120], target: [-25, -25, 50],
+    cap: "Postcentral gyrus: primary somatosensory cortex, a map of the opposite body side.",
+    say: "Immediately behind the central sulcus, the postcentral gyrus contains primary somatosensory cortex. Major sensory inputs from the skin, touch, temperature and pain, relay through the thalamus to this map of the opposite side of the body." },
+  { dur: 7, show: ["superiorparietal", "inferiorparietal", "supramarginal", "precuneus"], pos: [-180, -90, 130], target: [-15, -55, 40],
+    cap: "Posterior parietal cortex: spatial awareness, attention, object manipulation, number.",
+    say: "The superior and inferior parietal lobules are primary areas of body and spatial awareness. Posterior parietal cortex also supports attention, manipulation of objects, knowledge of numbers and their relations, and guidance of limb and eye movements." },
+  { dur: 7, show: ["superiorparietal", "inferiorparietal", "lateraloccipital", "Thalamus", "precentral"], pos: [-200, -60, 110], target: [-20, -45, 30],
+    cap: "Dorsal-stream visual input meets somatosensation to guide reaching and grasping.",
+    say: "Posterior parietal cortex receives somatosensory and visual input and, through motor signals, helps control movement of the arm, hand and eyes. The tracts carrying those signals are described here, not drawn." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Where the body is, where things are, and what to attend to.",
+    say: "Back at the whole brain: parietal cortex builds the spatial frame that sensation, attention and action all share." },
+  ] },
+  { id: "temporal", title: "Temporal cortex", group: "Parietal and temporal cortex", groupNote: "space, touch, hearing and meaning",
+    short: "Hearing, language, objects, faces",
+    atlas: "Superior, middle and inferior temporal, transverse temporal, banks of the superior temporal sulcus, temporal pole and fusiform parcels, left and right, with amygdala, hippocampus and orbitofrontal parcels at circuit stops.",
+    limits: "Temporal parcels are gyral approximations; primary auditory cortex, Wernicke's area and face-selective patches are not separately segmented.",
+    sourceLabel: "Wikipedia: Auditory cortex", sourceUrl: "https://en.wikipedia.org/wiki/Auditory_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The temporal lobe turns sensation into meaning: sounds, words, objects, faces.",
+    say: "The temporal lobe is involved in processing sensory input into derived meanings, for retention of visual memory, language comprehension and emotion association." },
+  { dur: 7, show: ["transversetemporal", "superiortemporal"], pos: [-200, -10, 40], target: [-45, -15, 0],
+    cap: "Transverse temporal and superior temporal cortex: hearing and speech sounds.",
+    say: "The auditory cortex, in the transverse temporal gyri and superior temporal gyrus, performs spectrotemporal analysis of input from the ear, preserving a tonotopic map of frequency. Nearby areas pass information to the streams of speech processing; in most people, posterior superior temporal cortex on the left supports language comprehension." },
+  { dur: 7, show: ["middletemporal", "inferiortemporal", "bankssts", "fusiform"], pos: [-200, -50, -10], target: [-45, -35, -18],
+    cap: "Ventral visual stream: object and face recognition along inferior temporal cortex.",
+    say: "Middle and inferior temporal cortex and the fusiform gyrus form much of the ventral visual stream, recognizing objects and faces and attaching meaning to what is seen. The banks of the superior temporal sulcus parcel sits along the sulcus between superior and middle temporal cortex." },
+  { dur: 7, show: ["temporalpole", "Amygdala", "Hippocampus", "orbitofrontal"], pos: [-170, 70, -30], target: [-25, 5, -28],
+    cap: "Temporal pole links semantic knowledge with amygdala, hippocampus and orbitofrontal cortex.",
+    say: "At the front, the temporal pole connects semantic and social knowledge with the amygdala, hippocampus and orbitofrontal cortex, tying meaning to emotion and memory. Those pathways are described, not drawn, in this atlas." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Hearing, language, recognition and meaning in one lobe.",
+    say: "Back at the whole brain: temporal cortex is where sounds become speech and sights become recognizable things with names and histories." },
+  ] },
+  { id: "pallidum", title: "Pallidum", group: "Movement circuits", groupNote: "basal ganglia output and interhemispheric fibers",
+    short: "Basal ganglia output gate",
+    atlas: "Left and Right Pallidum, with caudate, putamen, nucleus accumbens, thalamus and brainstem at circuit stops.",
+    limits: "External and internal pallidal segments are one label per hemisphere; substantia nigra and subthalamic nucleus are not separately segmented.",
+    sourceLabel: "Wikipedia: Basal ganglia", sourceUrl: "https://en.wikipedia.org/wiki/Basal_ganglia",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The pallidum is the basal ganglia's main output gate for movement.",
+    say: "The globus pallidus, labeled pallidum here, is a major component of the subcortical basal ganglia, the circuits that regulate voluntary movement, procedural learning, habits, cognition and emotion." },
+  { dur: 7, show: ["Pallidum"], pos: [-150, 30, 30], target: [-20, -4, -1],
+    cap: "Left and right pallidum, medial to the putamen.",
+    say: "Here are the left and right pallidum, sitting medial to the putamen. Its pale appearance comes from the many myelinated axons passing through it. External and internal segments are combined in this single label." },
+  { dur: 7, show: ["Pallidum", "Caudate", "Putamen", "Accumbens"], pos: [-170, 60, 60], target: [-18, 0, 2],
+    cap: "It receives its principal input from the striatum: caudate, putamen, accumbens.",
+    say: "The pallidum receives principal inputs from the striatum, the caudate, putamen and nucleus accumbens, largely inhibitory GABAergic projections, and dopaminergic input from the substantia nigra, which is not separately segmented here." },
+  { dur: 7, show: ["Pallidum", "Thalamus", "Brain-Stem"], pos: [-160, -40, 50], target: [-12, -12, 0],
+    cap: "Pallidal output inhibits thalamus and brainstem targets; releasing it permits movement.",
+    say: "Pallidal output is inhibitory, tonically restraining thalamic and brainstem targets. When striatal input pauses that inhibition, the thalamus is released and movement is facilitated. The basal ganglia thus act by releasing a brake, and the pallidum is that brake." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Small, pale, and decisive: the gate every movement passes.",
+    say: "Back at the whole brain: smooth voluntary movement depends on this small output nucleus letting the right thalamic channels through at the right time." },
+  ] },
+  { id: "corpus-callosum", title: "Corpus callosum", group: "Movement circuits", groupNote: "basal ganglia output and interhemispheric fibers",
+    short: "The bridge between hemispheres",
+    atlas: "The five corpus callosum segments (anterior, mid-anterior, central, mid-posterior, posterior), with cerebral white matter and cingulate parcels at circuit stops.",
+    limits: "Segments are atlas subdivisions of one tract; individual callosal fiber bundles and the anterior commissure are not separately segmented.",
+    sourceLabel: "Wikipedia: Commissural fiber", sourceUrl: "https://en.wikipedia.org/wiki/Commissural_fiber",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "The corpus callosum is the largest white-matter tract, joining the hemispheres.",
+    say: "The corpus callosum is a wide, thick bundle of commissural fibers beneath the cortex, the largest white matter structure in the human brain, connecting the left and right cerebral hemispheres and enabling communication between them." },
+  { dur: 7, show: ["CC_"], pos: [-170, 20, 70], target: [0, -2, 17],
+    cap: "Five labeled segments, front to back: anterior to posterior.",
+    say: "This atlas labels five segments along its length. Different subregions connect different parts of the hemispheres: thinner, slower fibers link association and prefrontal areas, while thicker, fast-conducting fibers connect visual and motor areas." },
+  { dur: 7, show: ["CC_Anterior", "CC_Mid_Anterior", "superiorfrontal", "rostralmiddlefrontal"], pos: [-160, 110, 60], target: [0, 25, 12],
+    cap: "Anterior fibers link prefrontal cortex across the midline.",
+    say: "The front part, toward the frontal lobes, carries fibers interconnecting prefrontal and premotor areas of the two hemispheres, coordinating planning and executive control across sides." },
+  { dur: 7, show: ["CC_Central", "CC_Mid_Posterior", "CC_Posterior", "precentral", "postcentral", "pericalcarine"], pos: [-170, -60, 80], target: [0, -20, 18],
+    cap: "Central and posterior fibers link motor, somatosensory and visual cortex.",
+    say: "Fibers through the trunk interconnect motor cortex, and the posterior splenium communicates somatosensory information between parietal lobes and visual information between occipital lobes. The individual bundles are described here; only the five segments are drawn." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Two hemispheres, one coordinated brain.",
+    say: "Back at the whole brain: perception, movement and cognition stay unified across the hemispheres largely because of this one great bridge of fibers." },
+  ] },
+  { id: "ventricles", title: "Ventricles & CSF", group: "Fluid spaces", groupNote: "cerebrospinal fluid production and flow",
+    short: "CSF spaces and choroid plexus",
+    atlas: "Lateral ventricles and inferior lateral ventricle, third and fourth ventricles, labeled CSF and choroid plexus, with hippocampus, thalamus, cerebellum and brainstem at circuit stops.",
+    limits: "The cerebral aqueduct, foramina and subarachnoid space are not separately labeled; the CSF shell layer elsewhere in this viewer is a modeled approximation.",
+    sourceLabel: "Wikipedia: Ventricular system", sourceUrl: "https://en.wikipedia.org/wiki/Ventricular_system",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Inside the brain is a connected system of fluid-filled cavities: the ventricles.",
+    say: "The ventricular system is a set of four interconnected cavities in the brain. Within each ventricle, choroid plexus produces the circulating cerebrospinal fluid, or CSF, that bathes and cushions the brain and spinal cord." },
+  { dur: 7, show: ["Lateral-Ventricle", "Inf-Lat-Vent", "choroid-plexus"], pos: [-180, 30, 70], target: [-12, -14, 8],
+    cap: "Lateral ventricles curve through each hemisphere; choroid plexus makes most CSF.",
+    say: "The two lateral ventricles curve through the cerebral hemispheres, with an inferior horn reaching into the temporal lobe. Most CSF is produced by the choroid plexus within them, shown here alongside." },
+  { dur: 7, show: ["3rd-Ventricle", "Thalamus", "VentralDC"], pos: [-150, 20, 40], target: [0, -12, -2],
+    cap: "CSF flows from the lateral ventricles into the midline third ventricle.",
+    say: "CSF passes through the interventricular foramina into the third ventricle, a midline slit between the two thalami, above the ventral diencephalon. The foramina themselves are not separate labels here." },
+  { dur: 7, show: ["4th-Ventricle", "Brain-Stem", "Cerebellum"], pos: [-160, -90, 30], target: [0, -45, -32],
+    cap: "Then via the cerebral aqueduct to the fourth ventricle, between brainstem and cerebellum.",
+    say: "From the third ventricle, CSF flows through the narrow cerebral aqueduct in the midbrain to the fourth ventricle, between the brainstem in front and the cerebellum behind, then out into the subarachnoid space around the brain and spinal cord. The aqueduct is described, not separately drawn." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Buoyancy, protection and waste clearance in one circulating fluid.",
+    say: "Back at the whole brain: roughly 125 to 150 milliliters of CSF circulate through these spaces, cushioning the brain and helping clear metabolic waste." },
+  ] },
 ];
-function tourScript() {
-  let t = 0; const lines = ["Minecraft for the Brain: hippocampus video script", ""];
-  for (const s of TOUR) {
+
+const tourById = Object.fromEntries(TOURS.map(t => [t.id, t]));
+let selectedTour = tourById.hippocampus;
+const tour = { active: false, def: null, step: 0, t: 0, mapT: 0, fromPos: null, fromTarget: null, savedVisible: null, recorder: null, chunks: [] };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function tourScript(def) {
+  let t = 0; const lines = [`Minecraft for the Brain: ${def.title.toLowerCase()} video script`, ""];
+  for (const step of def.steps) {
     const mm = String(Math.floor(t / 60)), ss = String(Math.floor(t % 60)).padStart(2, "0");
-    lines.push(`[${mm}:${ss}] ${s.say}`, "");
-    t += s.dur;
+    lines.push(`[${mm}:${ss}] ${step.say}`, "");
+    t += step.dur;
   }
-  lines.push("Sources and limits: connection statements follow the Wikipedia hippocampus article (https://en.wikipedia.org/wiki/Hippocampal).",
+  lines.push(`Sources and limits: function and connection statements follow ${def.sourceLabel} (${def.sourceUrl}).`,
     "Structure geometry: FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain, 1 mm blocks, 112 labeled structures.",
-    "Dentate gyrus / CA subfields, fornix, septal nuclei and mammillary bodies are not separately segmented in this atlas and are described, not drawn.",
+    `Shown in this tour: ${def.atlas}`,
+    def.limits,
+    "Connections are described, not drawn as tracts: this atlas contains no axonal pathways.",
     "The 6-face neighbor graph is spatial adjacency, not axonal connectivity.");
   return lines.join("\n");
 }
-const tour = { active: false, step: 0, t: 0, fromPos: null, fromTarget: null, savedVisible: null, recorder: null, chunks: [] };
+function renderTourInfo() {
+  const def = selectedTour;
+  const total = def.steps.reduce((a, x) => a + x.dur, 0);
+  $("#tourInfo").innerHTML =
+    `<b>${def.title}</b> · ${def.steps.length} stops · about ${total} seconds<br>` +
+    `<span>Shown: ${def.atlas}</span><br><span>${def.limits}</span><br>` +
+    `<span>Function and connections: <a href="${def.sourceUrl}" target="_blank" rel="noopener">${def.sourceLabel}</a>, described not drawn.</span>`;
+  $("#btnTour").textContent = tour.active && tour.def === def ? `Stop ${def.title.toLowerCase()} tour` : `Play ${def.title.toLowerCase()} tour`;
+  document.querySelectorAll(".tourbtn").forEach(b => {
+    const on = tour.active && tour.def && b.dataset.tour === tour.def.id;
+    b.setAttribute("aria-pressed", String(!!on));
+  });
+  $("#btnTourPrev").disabled = !tour.active;
+  $("#btnTourNext").disabled = !tour.active;
+}
+function renderTourButtons() {
+  const host = $("#tourGroups"); host.innerHTML = "";
+  let lastGroup = null, grid = null;
+  for (const def of TOURS) {
+    if (def.group !== lastGroup) {
+      lastGroup = def.group;
+      const h = document.createElement("div"); h.className = "tourgroup";
+      h.innerHTML = `${def.group} <span>· ${def.groupNote}</span>`;
+      host.appendChild(h);
+      grid = document.createElement("div"); grid.className = "tourgrid"; host.appendChild(grid);
+    }
+    const b = document.createElement("button");
+    b.className = "tourbtn"; b.dataset.tour = def.id; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<b>${def.title}</b><span>${def.short}</span>`;
+    b.onclick = () => {
+      if (tour.active && tour.def === def) { endTour(); return; }
+      selectedTour = def; startTour(def, false);
+    };
+    grid.appendChild(b);
+  }
+  renderTourInfo();
+}
 function applyTourStep(i) {
-  const s = TOUR[i];
+  const def = tour.def, step = def.steps[i];
   tour.fromPos = camera.position.clone();
   tour.fromTarget = controls.target.clone();
-  if (s.show === null) regions.forEach(r => visible[r.index] = 1);
+  if (step.show === null) regions.forEach(r => visible[r.index] = 1);
   else {
     visible.fill(0);
-    regions.forEach(r => { if (s.show.some(q => r.name.includes(q))) visible[r.index] = 1; });
+    regions.forEach(r => { if (step.show.some(q => q.startsWith("=") ? r.name === q.slice(1) : r.name.includes(q))) visible[r.index] = 1; });
   }
   syncChecks(); rebuild();
   const cap = $("#caption");
-  cap.innerHTML = `<span class="capk">Hippocampus tour · ${i + 1} of ${TOUR.length}</span>${s.cap}`;
+  cap.innerHTML = `<span class="capk">${def.title} tour · ${i + 1} of ${def.steps.length}</span>${step.cap}`;
   cap.style.display = "block";
+  drawMinimap();
 }
-function startTour(record) {
-  if (tour.active) return;
+function startTour(def, record) {
+  if (tour.active) endTour();
   if (fly) setFly(false);
-  tour.active = true; tour.step = 0; tour.t = 0;
+  selectedTour = def;
+  tour.active = true; tour.def = def; tour.step = 0; tour.t = 0;
   tour.savedVisible = visible.slice();
   controls.enabled = false;
-  $("#btnTour").textContent = "Stop tour";
   if (record) {
     if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
       $("#tourStatus").textContent = "Video recording is not supported in this browser; the tour will play without recording. The script can still be copied or downloaded.";
@@ -6700,18 +7384,20 @@ function startTour(record) {
       tour.chunks = [];
       const mime = ["video/webm;codecs=vp9", "video/webm", ""].find(m => !m || MediaRecorder.isTypeSupported(m));
       tour.recorder = new MediaRecorder(canvas.captureStream(30), mime ? { mimeType: mime } : undefined);
+      const file = `${def.id}-tour.webm`;
       tour.recorder.ondataavailable = (e) => { if (e.data.size) tour.chunks.push(e.data); };
       tour.recorder.onstop = () => {
         const url = URL.createObjectURL(new Blob(tour.chunks, { type: "video/webm" }));
-        $("#tourStatus").innerHTML = `Recording ready: <a href="${url}" download="hippocampus-tour.webm">download hippocampus-tour.webm</a> (3D canvas only; captions are in the script).`;
+        $("#tourStatus").innerHTML = `Recording ready: <a href="${url}" download="${file}">download ${file}</a> (3D canvas only; captions are in the script).`;
         tour.recorder = null;
       };
       tour.recorder.start(250);
-      $("#tourStatus").textContent = "Recording the tour canvas to WebM...";
+      $("#tourStatus").textContent = `Recording the ${def.title.toLowerCase()} tour canvas to WebM...`;
     }
   } else {
-    $("#tourStatus").textContent = "Playing hippocampus tour. Narration script is under Copy video script.";
+    $("#tourStatus").textContent = `Playing ${def.title.toLowerCase()} tour. Narration script is under Copy video script; Prev/Next step jumps between stops.`;
   }
+  renderTourInfo(); updateMinimapVisibility();
   applyTourStep(0);
 }
 function endTour() {
@@ -6719,43 +7405,347 @@ function endTour() {
   tour.active = false;
   if (tour.savedVisible) { visible.set(tour.savedVisible); syncChecks(); rebuild(); tour.savedVisible = null; }
   $("#caption").style.display = "none";
-  $("#btnTour").textContent = "Play hippocampus tour";
   controls.enabled = true; controls.update();
   if (tour.recorder && tour.recorder.state !== "inactive") tour.recorder.stop();
+  tour.def = null;
+  renderTourInfo(); updateMinimapVisibility();
+}
+function jumpTourStep(delta) {
+  if (!tour.active) return;
+  const next = tour.step + delta;
+  if (next < 0) return;
+  if (next >= tour.def.steps.length) { endTour(); return; }
+  tour.step = next; tour.t = 0; applyTourStep(next);
 }
 function tourStep(dt) {
   if (!tour.active) return;
-  const s = TOUR[tour.step];
+  const step = tour.def.steps[tour.step];
   tour.t += dt;
-  const f = Math.min(1, tour.t / (s.dur * 0.6));
+  const f = reduceMotion ? 1 : Math.min(1, tour.t / (step.dur * 0.6));
   const e = f * f * (3 - 2 * f); // smoothstep travel, then hold
-  camera.position.lerpVectors(tour.fromPos, new THREE.Vector3(...s.pos), e);
-  controls.target.lerpVectors(tour.fromTarget, new THREE.Vector3(...s.target), e);
+  camera.position.lerpVectors(tour.fromPos, new THREE.Vector3(...step.pos), e);
+  controls.target.lerpVectors(tour.fromTarget, new THREE.Vector3(...step.target), e);
   camera.up.set(0, 0, 1);
   camera.lookAt(controls.target);
-  if (tour.t >= s.dur) {
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z)));
+  tour.mapT += dt; if (tour.mapT > 0.4) { tour.mapT = 0; drawMinimap(); }
+  if (tour.t >= step.dur) {
     tour.step++; tour.t = 0;
-    if (tour.step >= TOUR.length) endTour();
+    if (tour.step >= tour.def.steps.length) endTour();
     else applyTourStep(tour.step);
   }
 }
-$("#btnTour").onclick = () => tour.active ? endTour() : startTour(false);
-$("#btnRecord").onclick = () => { if (!tour.active) startTour(true); };
+renderTourButtons();
+$("#btnTour").onclick = () => (tour.active && tour.def === selectedTour) ? endTour() : startTour(selectedTour, false);
+$("#btnTourPrev").onclick = () => jumpTourStep(-1);
+$("#btnTourNext").onclick = () => jumpTourStep(1);
+$("#btnRecord").onclick = () => startTour(selectedTour, true);
 $("#btnScriptCopy").onclick = async () => {
-  const text = tourScript();
-  try { await navigator.clipboard.writeText(text); $("#tourStatus").textContent = "Hippocampus video script copied."; }
+  const text = tourScript(selectedTour);
+  try { await navigator.clipboard.writeText(text); }
   catch (err) {
     const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
     ta.select(); document.execCommand("copy"); ta.remove();
-    $("#tourStatus").textContent = "Hippocampus video script copied.";
   }
+  $("#tourStatus").textContent = `${selectedTour.title} video script copied.`;
 };
 $("#btnScriptDl").onclick = () => {
-  const url = URL.createObjectURL(new Blob([tourScript()], { type: "text/plain" }));
-  const a = document.createElement("a"); a.href = url; a.download = "hippocampus-video-script.txt";
+  const url = URL.createObjectURL(new Blob([tourScript(selectedTour)], { type: "text/plain" }));
+  const a = document.createElement("a"); a.href = url; a.download = `${selectedTour.id}-video-script.txt`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 };
+
+/* Anatomical region sections: isolate a system or lobe from the labeled
+   structures. Patterns match atlas region names; nothing is added that
+   the segmentation does not contain. */
+const REGION_SETS = [
+  { id: "all", label: "Whole brain", show: null,
+    note: "All 112 labeled structures." },
+  { id: "medial-temporal", label: "Medial temporal & limbic",
+    show: ["Hippocampus", "Amygdala", "entorhinal", "parahippocampal", "temporalpole", "fusiform"],
+    note: "Hippocampus, amygdala, entorhinal and parahippocampal cortex, temporal pole and fusiform gyrus." },
+  { id: "basal-ganglia", label: "Basal ganglia",
+    show: ["Caudate", "Putamen", "Pallidum", "Accumbens"],
+    note: "Caudate, putamen, pallidum and nucleus accumbens, left and right." },
+  { id: "diencephalon", label: "Diencephalon",
+    show: ["Thalamus", "VentralDC", "3rd-Ventricle"],
+    note: "Thalamus and ventral diencephalon (which contains hypothalamic and subthalamic territory, not separately labeled) around the third ventricle." },
+  { id: "frontal", label: "Frontal & prefrontal cortex",
+    show: ["frontalpole", "rostralmiddlefrontal", "caudalmiddlefrontal", "superiorfrontal", "medialorbitofrontal", "lateralorbitofrontal", "parsopercularis", "parsorbitalis", "parstriangularis"],
+    note: "Frontal gyral parcels, including prefrontal, orbitofrontal and inferior frontal cortex." },
+  { id: "sensorimotor", label: "Motor & somatosensory strip",
+    show: ["precentral", "postcentral", "paracentral"],
+    note: "Precentral (motor), postcentral (somatosensory) and paracentral parcels." },
+  { id: "parietal", label: "Parietal cortex",
+    show: ["superiorparietal", "inferiorparietal", "supramarginal", "precuneus", "postcentral", "paracentral"],
+    note: "Superior and inferior parietal, supramarginal, precuneus, postcentral and paracentral parcels." },
+  { id: "temporal", label: "Temporal cortex",
+    show: ["superiortemporal", "middletemporal", "inferiortemporal", "transversetemporal", "bankssts", "temporalpole", "fusiform", "entorhinal", "parahippocampal"],
+    note: "Superior, middle and inferior temporal, transverse temporal (auditory), banks of the superior temporal sulcus, temporal pole, fusiform, entorhinal and parahippocampal parcels." },
+  { id: "occipital", label: "Occipital & visual cortex",
+    show: ["pericalcarine", "-cuneus", "lingual", "lateraloccipital", "Optic-Chiasm"],
+    note: "Pericalcarine (approximating V1), cuneus, lingual and lateral occipital parcels, plus the optic chiasm." },
+  { id: "cingulate-insula", label: "Cingulate & insula",
+    show: ["caudalanteriorcingulate", "rostralanteriorcingulate", "posteriorcingulate", "isthmuscingulate", "insula"],
+    note: "Anterior and posterior cingulate, isthmus cingulate and insula, left and right." },
+  { id: "hindbrain", label: "Cerebellum & brainstem",
+    show: ["Cerebellum", "Brain-Stem", "4th-Ventricle"],
+    note: "Cerebellar cortex and white matter, the single Brain-Stem label, and the fourth ventricle." },
+  { id: "white-matter", label: "White matter & corpus callosum",
+    show: ["Cerebral-White-Matter", "Cerebellum-White-Matter", "=WM-hypointensities", "CC_"],
+    note: "Cerebral and cerebellar white matter and the five corpus callosum segments. Individual tracts are not separately labeled." },
+  { id: "ventricles", label: "Ventricles & CSF",
+    show: ["Ventricle", "Inf-Lat-Vent", "CSF", "choroid-plexus"],
+    note: "Lateral, third and fourth ventricles, labeled CSF and choroid plexus." },
+];
+function renderRegionButtons() {
+  const host = $("#regionGrid"); host.innerHTML = "";
+  for (const set of REGION_SETS) {
+    const b = document.createElement("button");
+    b.className = "regionbtn"; b.dataset.region = set.id; b.setAttribute("aria-pressed", "false");
+    b.textContent = set.label;
+    b.onclick = () => {
+      if (tour.active) endTour();
+      if (set.show === null) regions.forEach(r => visible[r.index] = 1);
+      else {
+        visible.fill(0);
+        regions.forEach(r => { if (set.show.some(q => q.startsWith("=") ? r.name === q.slice(1) : r.name.includes(q))) visible[r.index] = 1; });
+      }
+      syncChecks(); queue();
+      const n = regions.filter(r => visible[r.index]).length;
+      const blocks = regions.filter(r => visible[r.index]).reduce((a, r) => a + r.n_blocks, 0);
+      document.querySelectorAll(".regionbtn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      $("#regionStatus").textContent = `${set.label}: ${n} labeled structures, ${blocks.toLocaleString()} blocks. ${set.note}`;
+    };
+    host.appendChild(b);
+  }
+}
+renderRegionButtons();
+
+/* Tour any structure: a data-driven tour for every labeled structure.
+   Left/right labels are combined into 62 structure groups covering all
+   112 structures. Function and connection summaries follow the linked
+   Wikipedia article; geometry, block counts, centroids and spatial
+   neighbors are computed from this atlas. Face adjacency is spatial
+   neighborhood, not axonal connectivity, and connections are described,
+   not drawn. */
+const TOUR_SOURCES = {
+  lobes: ["Wikipedia: Lobes of the brain", "https://en.wikipedia.org/wiki/Lobes_of_the_brain"],
+  human: ["Wikipedia: Human brain", "https://en.wikipedia.org/wiki/Human_brain"],
+  insula: ["Wikipedia: Insular cortex", "https://en.wikipedia.org/wiki/Insular_cortex"],
+  cingulate: ["Wikipedia: Cingulate cortex", "https://en.wikipedia.org/wiki/Cingulate_gyrus"],
+  parietal: ["Wikipedia: Parietal lobe", "https://en.wikipedia.org/wiki/Parietal_lobe"],
+  auditory: ["Wikipedia: Auditory cortex", "https://en.wikipedia.org/wiki/Auditory_cortex"],
+  stg: ["Wikipedia: Superior temporal gyrus", "https://en.wikipedia.org/wiki/Superior_temporal_gyrus"],
+  commissural: ["Wikipedia: Commissural fiber", "https://en.wikipedia.org/wiki/Commissural_fiber"],
+  basalganglia: ["Wikipedia: Basal ganglia", "https://en.wikipedia.org/wiki/Basal_ganglia"],
+  striatum: ["Wikipedia: Striatum", "https://en.wikipedia.org/wiki/Striatum"],
+  thalamus: ["Wikipedia: Thalamus", "https://en.wikipedia.org/wiki/Thalamus"],
+  hippocampus: ["Wikipedia: Hippocampus", "https://en.wikipedia.org/wiki/Hippocampal"],
+  amygdala: ["Wikipedia: Amygdala", "https://en.wikipedia.org/wiki/Amygdala"],
+  pfc: ["Wikipedia: Prefrontal cortex", "https://en.wikipedia.org/wiki/Pre-frontal_cortex"],
+  motor: ["Wikipedia: Primary motor cortex", "https://en.wikipedia.org/wiki/Primary_motor_cortex"],
+  occipital: ["Wikipedia: Occipital cortex", "https://en.wikipedia.org/wiki/Occipital_cortex"],
+  cerebellum: ["Wikipedia: Cerebellum", "https://en.wikipedia.org/wiki/Cerebellum"],
+  brainstem: ["Wikipedia: Brain stem", "https://en.wikipedia.org/wiki/Brain_stem"],
+  ventricles: ["Wikipedia: Ventricular system", "https://en.wikipedia.org/wiki/Ventricular_system"],
+  csf: ["Wikipedia: Cerebrospinal fluid", "https://en.wikipedia.org/wiki/Cerebrospinal_fluid"],
+  choroid: ["Wikipedia: Choroid plexus", "https://en.wikipedia.org/wiki/Choroid_plexus"],
+};
+/* key: [label, function, connections, source] */
+const STRUCTURE_INFO = {
+  "Cerebral-White-Matter": ["Cerebral white matter", "Myelinated axons carrying signals between cortical areas and between cortex and subcortical structures; conduction speed depends on myelination.", "Contains projection, association and commissural fibers linking cortex with thalamus, basal ganglia, brainstem and the opposite hemisphere; individual tracts are not separately labeled here.", "human"],
+  "Lateral-Ventricle": ["Lateral ventricle", "CSF-filled cavity curving through each cerebral hemisphere; part of the system that cushions the brain and circulates cerebrospinal fluid.", "CSF produced by choroid plexus here flows through the interventricular foramina to the third ventricle.", "ventricles"],
+  "Inf-Lat-Vent": ["Inferior lateral ventricle", "The inferior (temporal) horn of the lateral ventricle, reaching into the temporal lobe beside the hippocampus.", "Continuous with the body of the lateral ventricle; its choroid plexus contributes to CSF production.", "ventricles"],
+  "Cerebellum-White-Matter": ["Cerebellar white matter", "Myelinated fibers connecting cerebellar cortex with the deep cerebellar nuclei and, through the peduncles, with brainstem, thalamus and cortex.", "Carries mossy and climbing fiber input into cerebellar cortex and Purkinje-cell output toward deep nuclei, which are not separately segmented here.", "cerebellum"],
+  "Cerebellum-Cortex": ["Cerebellar cortex", "The folded cortical sheet of the cerebellum, central to motor coordination, timing, error correction and aspects of cognition and affect.", "Receives input from cortex via pontine nuclei and from spinal cord and vestibular system, and projects through deep nuclei to thalamus, red nucleus and brainstem.", "cerebellum"],
+  "Thalamus-Proper": ["Thalamus", "Relay and gating hub for sensory, motor and limbic information reaching cortex, and a contributor to arousal, attention and sleep rhythms.", "Receives retinal, auditory, somatosensory, cerebellar and basal-ganglia input and projects topographically to cortex, with strong corticothalamic feedback; individual nuclei are not separately segmented.", "thalamus"],
+  "Caudate": ["Caudate nucleus", "Dorsal striatal structure supporting goal-directed action, procedural learning, cognition and eye movements.", "Receives widespread cortical input, especially prefrontal and association cortex, plus dopaminergic input from substantia nigra, and projects to pallidum and substantia nigra pars reticulata.", "striatum"],
+  "Putamen": ["Putamen", "Dorsal striatal structure central to habitual and sensorimotor action selection and motor learning.", "Receives sensorimotor cortical input and dopaminergic input from substantia nigra, and projects to pallidum and substantia nigra pars reticulata.", "striatum"],
+  "Pallidum": ["Pallidum (globus pallidus)", "Main output nucleus of the basal ganglia; its tonic inhibition gates thalamic and brainstem targets and permits selected movements.", "Receives principal input from striatum and projects inhibitory output to thalamus, substantia nigra and pedunculopontine region; external and internal segments are one label here.", "basalganglia"],
+  "Hippocampus": ["Hippocampus", "Medial temporal structure essential for forming new episodic and spatial memories and for navigation.", "Receives highly processed cortical input via entorhinal cortex and returns output through subiculum and fornix to diencephalon, septal nuclei and cortex; subfields and fornix are not separately segmented.", "hippocampus"],
+  "Amygdala": ["Amygdala", "Medial temporal complex involved in emotion, salience, threat and reward learning, and social cognition.", "Receives sensory and cortical input and projects to hypothalamus, brainstem, nucleus accumbens, hippocampus and prefrontal cortex; its nuclei are not separately segmented.", "amygdala"],
+  "Accumbens-area": ["Nucleus accumbens", "Ventral striatal hub for reward, motivation and reinforcement learning.", "Receives dopaminergic input from ventral tegmental area and glutamatergic input from prefrontal cortex, amygdala and hippocampus, and projects to ventral pallidum and midbrain; core and shell are not separately segmented.", "striatum"],
+  "VentralDC": ["Ventral diencephalon", "A composite label containing hypothalamic and subthalamic territory below the thalamus, involved in homeostasis, autonomic and endocrine control, sleep and movement regulation.", "Hypothalamic parts link limbic input to pituitary and brainstem autonomic output; subthalamic parts connect with pallidum in the indirect basal-ganglia pathway. Neither is separately segmented here.", "human"],
+  "vessel": ["Vessel", "A small segmentation label for blood-vessel voxels, not a neural structure; no specific neural function is assigned to it.", "Cerebral vessels supply oxygen and nutrients and clear waste; individual arteries and veins are not identified in this label.", "human"],
+  "choroid-plexus": ["Choroid plexus", "Secretory tissue inside the ventricles that produces most cerebrospinal fluid and forms the blood-CSF barrier.", "Filters blood plasma through epithelial cells into the ventricles and secretes growth factors and other molecules into CSF.", "choroid"],
+  "3rd-Ventricle": ["Third ventricle", "Midline CSF cavity between the two thalami, above the hypothalamus.", "Receives CSF from both lateral ventricles through the interventricular foramina and drains through the cerebral aqueduct to the fourth ventricle.", "ventricles"],
+  "4th-Ventricle": ["Fourth ventricle", "CSF cavity between the brainstem in front and the cerebellum behind.", "Receives CSF from the cerebral aqueduct and drains through its apertures into the subarachnoid space and central canal.", "ventricles"],
+  "Brain-Stem": ["Brainstem", "Midbrain, pons and medulla combined: relays nearly all traffic between cortex and body and controls breathing, heart rate, arousal, sleep and cranial-nerve functions.", "Connects cortex, cerebellum, spinal cord and cranial nerves, and houses reticular, dopaminergic, noradrenergic and serotonergic systems; its subdivisions and nuclei are not separately segmented.", "brainstem"],
+  "CSF": ["Labeled CSF", "Voxels the segmentation assigns to cerebrospinal fluid outside the named ventricles; CSF cushions the brain and helps clear metabolic waste.", "Continuous with ventricular and subarachnoid CSF spaces, which are not fully labeled in this atlas.", "csf"],
+  "WM-hypointensities": ["WM hypointensities", "White-matter voxels that appear abnormally dark on T1-weighted MRI in the average template; an imaging-appearance label, not a named anatomical structure.", "No specific connection pattern is assigned; such signal change is associated in individuals with altered white-matter microstructure.", "human"],
+  "non-WM-hypointensities": ["Non-WM hypointensities", "A tiny set of hypointense voxels outside white matter in the average template; an imaging-appearance label, not a named anatomical structure.", "No specific function or connection pattern is assigned to this label.", "human"],
+  "Optic-Chiasm": ["Optic chiasm", "Where the optic nerves partially cross, so each hemisphere receives the opposite visual hemifield.", "Retinal ganglion-cell axons from the nasal retina cross here and continue in the optic tracts toward the lateral geniculate nucleus, which is inside the thalamus label.", "human"],
+  "CC_Posterior": ["Corpus callosum, posterior segment", "Posterior callosal fibers, including splenial fibers linking parietal, temporal and occipital cortex across hemispheres.", "Communicates somatosensory and visual information between the hemispheres.", "commissural"],
+  "CC_Mid_Posterior": ["Corpus callosum, mid-posterior segment", "Mid-posterior callosal fibers linking parietal and posterior temporal association cortex across hemispheres.", "Supports interhemispheric integration of spatial, sensory and association processing.", "commissural"],
+  "CC_Central": ["Corpus callosum, central segment", "Central callosal fibers linking motor and somatosensory cortex across hemispheres.", "Coordinates bimanual movement and interhemispheric sensorimotor integration; thicker fast fibers serve motor and visual areas.", "commissural"],
+  "CC_Mid_Anterior": ["Corpus callosum, mid-anterior segment", "Mid-anterior callosal fibers linking premotor and prefrontal cortex across hemispheres.", "Supports interhemispheric coordination of planning and executive control.", "commissural"],
+  "CC_Anterior": ["Corpus callosum, anterior segment", "Anterior callosal fibers, including genu fibers linking prefrontal and orbitofrontal cortex across hemispheres.", "Thinner, slower fibers connect association and prefrontal areas of the two hemispheres.", "commissural"],
+  "unknown": ["Cortical unknown parcel", "Cortical voxels the parcellation does not assign to a named Desikan-Killiany parcel; no specific function is assigned.", "No specific connection pattern is assigned to this residual label.", "lobes"],
+  "bankssts": ["Banks of the superior temporal sulcus", "Cortex along the banks of the superior temporal sulcus, involved in multisensory, social and biological-motion processing.", "Integrates auditory, visual and somatosensory input and connects with temporal, parietal and prefrontal association cortex.", "lobes"],
+  "caudalanteriorcingulate": ["Caudal anterior cingulate cortex", "Dorsal anterior cingulate territory involved in conflict and error monitoring, attention and cognitive control.", "Connected with prefrontal and parietal cortex, motor system and frontal eye fields, forming a central station for top-down and bottom-up control.", "cingulate"],
+  "caudalmiddlefrontal": ["Caudal middle frontal cortex", "Posterior middle frontal cortex overlapping premotor and frontal-eye-field territory, involved in movement selection and gaze control.", "Connects with prefrontal, parietal and motor cortex and with striatum and thalamus in frontal control circuits.", "lobes"],
+  "cuneus": ["Cuneus", "Medial occipital cortex above the calcarine sulcus, part of visual cortex representing the lower visual field.", "Receives visual input via the optic radiations from lateral geniculate nucleus and projects to extrastriate visual areas.", "occipital"],
+  "entorhinal": ["Entorhinal cortex", "Medial temporal gateway cortex, central to memory formation and spatial coding, including grid-cell circuits.", "Collects neocortical input and provides the main cortical input to hippocampus, and receives hippocampal output back.", "hippocampus"],
+  "fusiform": ["Fusiform gyrus", "Ventral temporal cortex involved in high-level visual recognition, including faces, objects, words and places.", "Part of the ventral visual stream, connected with occipital visual areas, inferior temporal cortex, amygdala and prefrontal cortex.", "lobes"],
+  "inferiorparietal": ["Inferior parietal cortex", "Association cortex supporting spatial attention, number processing, language-related and social cognition, overlapping angular and supramarginal territory.", "Integrates visual, somatosensory and auditory input and connects with prefrontal, temporal and cingulate cortex.", "parietal"],
+  "inferiortemporal": ["Inferior temporal cortex", "Ventral-stream cortex for object recognition and visual categorization.", "Receives input from occipital visual areas and projects to prefrontal cortex, amygdala, hippocampus and striatum.", "lobes"],
+  "isthmuscingulate": ["Isthmus cingulate cortex", "Posterior cingulate isthmus, transitional cortex between posterior cingulate and parahippocampal gyrus, involved in memory and default-mode processing.", "Connected with hippocampal formation, posterior cingulate, precuneus and medial temporal cortex.", "cingulate"],
+  "lateraloccipital": ["Lateral occipital cortex", "Extrastriate visual cortex involved in object shape and visual form processing.", "Receives input from primary visual cortex and feeds both ventral object and dorsal spatial streams.", "occipital"],
+  "lateralorbitofrontal": ["Lateral orbitofrontal cortex", "Orbitofrontal territory involved in reward evaluation, punishment and reversal learning, and impulse control.", "Connected with amygdala, nucleus accumbens, insula, temporal cortex and medial prefrontal cortex.", "pfc"],
+  "lingual": ["Lingual gyrus", "Medial occipital-temporal cortex below the calcarine sulcus, part of visual cortex representing the upper visual field and involved in visual memory.", "Receives visual input via optic radiations and connects with fusiform and parahippocampal cortex.", "occipital"],
+  "medialorbitofrontal": ["Medial orbitofrontal cortex", "Medial prefrontal-orbitofrontal territory involved in reward value, decision-making and emotion regulation.", "Connected with amygdala, nucleus accumbens, hypothalamus, hippocampus and anterior cingulate.", "pfc"],
+  "middletemporal": ["Middle temporal cortex", "Lateral temporal association cortex involved in semantic processing, motion perception and language comprehension.", "Connected with superior and inferior temporal cortex, parietal and prefrontal cortex, and medial temporal memory structures.", "lobes"],
+  "parahippocampal": ["Parahippocampal cortex", "Medial temporal cortex involved in scene recognition, context and episodic memory encoding.", "Feeds spatial and contextual information through entorhinal cortex to hippocampus and receives hippocampal output.", "hippocampus"],
+  "paracentral": ["Paracentral lobule", "Medial sensorimotor cortex around the central sulcus, representing the leg and foot and contributing to micturition control.", "Contains medial primary motor and somatosensory cortex, connected with thalamus, striatum, cerebellum and spinal cord.", "motor"],
+  "parsopercularis": ["Pars opercularis (inferior frontal)", "Posterior inferior frontal gyrus, part of Broca's area in the dominant hemisphere, involved in speech production and syntax.", "Connected via the arcuate fasciculus with posterior temporal language cortex, and with premotor and prefrontal cortex; the tract is not separately labeled.", "lobes"],
+  "parsorbitalis": ["Pars orbitalis (inferior frontal)", "Anterior inferior frontal gyrus involved in semantic retrieval and controlled language processing.", "Connected with temporal semantic cortex, orbitofrontal cortex and prefrontal control areas.", "lobes"],
+  "parstriangularis": ["Pars triangularis (inferior frontal)", "Middle inferior frontal gyrus, part of Broca's region in the dominant hemisphere, involved in language production and selection.", "Connected with posterior temporal cortex via frontal-temporal pathways and with prefrontal and premotor cortex.", "lobes"],
+  "pericalcarine": ["Pericalcarine cortex", "Cortex around the calcarine sulcus approximating primary visual cortex, V1, the first cortical stage of vision.", "Receives retinotopic input from the lateral geniculate nucleus via optic radiations and projects to extrastriate visual areas; this parcel approximates rather than exactly matching V1.", "occipital"],
+  "postcentral": ["Postcentral gyrus", "Primary somatosensory cortex, mapping touch, proprioception, temperature and pain from the opposite side of the body.", "Receives thalamic somatosensory relay input and projects to posterior parietal, motor and secondary somatosensory cortex.", "parietal"],
+  "posteriorcingulate": ["Posterior cingulate cortex", "Posteromedial hub of the default mode network, implicated in episodic memory retrieval, awareness and pain.", "Densely connected with hippocampal formation, parahippocampal cortex, ventromedial prefrontal cortex, precuneus and thalamus.", "cingulate"],
+  "precentral": ["Precentral gyrus", "Primary motor cortex, executing voluntary movement with a somatotopic map of the opposite body side.", "Receives premotor, parietal, thalamic and cerebellar-loop input and sends corticospinal output to brainstem and spinal cord; that tract is not separately labeled.", "motor"],
+  "precuneus": ["Precuneus", "Medial parietal association cortex involved in visuospatial imagery, episodic memory, self-referential processing and consciousness.", "A default-mode hub connected with posterior cingulate, prefrontal, parietal and medial temporal cortex.", "parietal"],
+  "rostralanteriorcingulate": ["Rostral anterior cingulate cortex", "Ventral anterior cingulate territory involved in emotion, motivation, reward and autonomic regulation.", "Connected with amygdala, nucleus accumbens, hypothalamus, hippocampus and anterior insula.", "cingulate"],
+  "rostralmiddlefrontal": ["Rostral middle frontal cortex", "Dorsolateral prefrontal territory central to working memory, executive control and abstract reasoning.", "Connected with parietal, temporal and cingulate association cortex and with striatum and thalamus in prefrontal circuits.", "pfc"],
+  "superiorfrontal": ["Superior frontal cortex", "Dorsomedial and dorsolateral frontal cortex involved in executive control, working memory and, posteriorly, supplementary motor function.", "Connected with prefrontal, cingulate, parietal and motor cortex and with basal-ganglia and thalamic loops.", "pfc"],
+  "superiorparietal": ["Superior parietal cortex", "Dorsal parietal cortex for spatial awareness, visually guided action, attention and body schema.", "Integrates visual and proprioceptive input and connects with frontal eye fields, premotor cortex and precuneus.", "parietal"],
+  "superiortemporal": ["Superior temporal cortex", "Upper temporal cortex for auditory processing, speech comprehension and social perception; posterior parts overlap Wernicke's area in the dominant hemisphere.", "Receives auditory input from transverse temporal cortex and connects with inferior parietal, prefrontal and medial temporal cortex.", "stg"],
+  "supramarginal": ["Supramarginal gyrus", "Inferior parietal cortex involved in phonological processing, tactile recognition, spatial attention and tool use.", "Connected with superior temporal, inferior parietal, frontal language and premotor areas.", "parietal"],
+  "frontalpole": ["Frontal pole", "Frontmost prefrontal cortex, involved in prospective memory, multitasking and abstract, future-oriented thought.", "Connected with dorsolateral and medial prefrontal cortex, cingulate and parietal association cortex.", "pfc"],
+  "temporalpole": ["Temporal pole", "Anterior temporal cortex linking semantic, social and emotional knowledge.", "Connected with amygdala, orbitofrontal cortex, insula and medial temporal memory structures.", "lobes"],
+  "transversetemporal": ["Transverse temporal cortex", "Heschl's gyrus territory containing primary auditory cortex, the first cortical stage of hearing with a tonotopic frequency map.", "Receives input from the medial geniculate nucleus of thalamus and projects to superior temporal association cortex.", "auditory"],
+  "insula": ["Insula", "Cortex folded in the lateral sulcus, involved in interoception, taste, pain, emotion, salience and self-awareness.", "Anterior insula connects with anterior cingulate, amygdala and orbitofrontal cortex; posterior insula receives thalamic homeostatic input and connects with somatosensory cortex.", "insula"],
+};
+const structureBase = (name) => name.replace(/^ctx-[lr]h-/, "").replace(/^(Left|Right)-/, "");
+const structureGroups = (() => {
+  const map = new Map();
+  for (const r of regions) {
+    const key = structureBase(r.name);
+    if (!map.has(key)) map.set(key, { key, members: [], blocks: 0, tissue: r.tissue, centroid: [0, 0, 0] });
+    const g = map.get(key);
+    g.members.push(r); g.blocks += r.n_blocks;
+    for (let a = 0; a < 3; a++) g.centroid[a] += r.centroid_mm[a] * r.n_blocks;
+  }
+  for (const g of map.values()) {
+    g.centroid = g.centroid.map(v => v / g.blocks);
+    const info = STRUCTURE_INFO[g.key];
+    g.label = info ? info[0] : g.key.replace(/-/g, " ");
+    g.fn = info ? info[1] : "A labeled structure in this atlas.";
+    g.conn = info ? info[2] : "Connections are described in general terms only for this label.";
+    const src = TOUR_SOURCES[info ? info[3] : "human"];
+    g.sourceLabel = src[0]; g.sourceUrl = src[1];
+  }
+  return [...map.values()];
+})();
+const neighborCache = new Map();
+function structureNeighbors(g) {
+  if (neighborCache.has(g.key)) return neighborCache.get(g.key);
+  const mine = new Set(g.members.map(r => r.index));
+  const counts = new Map();
+  const { X, Y, Z, region } = vol;
+  for (let i = 0; i < X; i++) for (let j = 0; j < Y; j++) {
+    const base = (i * Y + j) * Z;
+    for (let k = 0; k < Z; k++) {
+      if (!mine.has(region[base + k])) continue;
+      const offs = [[i > 0, -Y * Z], [i < X - 1, Y * Z], [j > 0, -Z], [j < Y - 1, Z], [k > 0, -1], [k < Z - 1, 1]];
+      for (const [ok, off] of offs) {
+        if (!ok) continue;
+        const n = region[base + k + off];
+        if (n && !mine.has(n)) counts.set(n, (counts.get(n) || 0) + 1);
+      }
+    }
+  }
+  const byIndex = Object.fromEntries(regions.map(r => [r.index, r]));
+  const out = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+    .map(([idx, faces]) => ({ region: byIndex[idx], faces }));
+  neighborCache.set(g.key, out);
+  return out;
+}
+function makeStructureTour(g) {
+  const c = g.centroid;
+  const dist = Math.max(85, Math.min(250, 60 + Math.sqrt(g.blocks) * 1.15));
+  const dir = [c[0] >= 0 ? 0.85 : -0.85, 0.55, 0.5];
+  const dl = Math.hypot(...dir);
+  const frame = (d) => c.map((v, a) => Math.round(v + dir[a] / dl * d));
+  const exact = g.members.map(r => "=" + r.name);
+  const memberNames = g.members.map(r => r.name).join(" and ");
+  const neighbors = structureNeighbors(g);
+  const neighborNames = neighbors.map(n => {
+    const side = n.region.name.startsWith("Left") || n.region.name.startsWith("ctx-lh") ? "left " :
+      n.region.name.startsWith("Right") || n.region.name.startsWith("ctx-rh") ? "right " : "";
+    const info = STRUCTURE_INFO[structureBase(n.region.name)];
+    return side + (info ? info[0].toLowerCase() : n.region.name);
+  });
+  const regionSet = REGION_SETS.find(s => s.show && g.members.some(r =>
+    s.show.some(q => q.startsWith("=") ? r.name === q.slice(1) : r.name.includes(q))));
+  const contextShow = regionSet ? regionSet.show
+    : regions.filter(r => r.tissue === g.tissue).map(r => "=" + r.name);
+  const contextLabel = regionSet ? regionSet.label : "same tissue group";
+  const contextNote = regionSet ? regionSet.note
+    : "Shown with every other structure of the same tissue class in this atlas.";
+  return {
+    id: "structure-" + g.key.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    title: g.label, group: "Any structure", groupNote: "generated from the atlas labels",
+    short: "Generated structure tour",
+    atlas: `${memberNames} (${g.blocks.toLocaleString()} blocks), with spatial neighbors and the ${contextLabel} region at context stops.`,
+    limits: "Generated from the atlas labels: substructures inside this label are not separately segmented unless the label itself names them. Connections are described, not drawn; spatial neighbors share block faces in the atlas, which is adjacency, not synaptic connectivity.",
+    sourceLabel: g.sourceLabel, sourceUrl: g.sourceUrl,
+    steps: [
+      { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+        cap: `Touring the ${g.label.toLowerCase()}: ${g.fn}`,
+        say: `This tour focuses on one structure: the ${g.label.toLowerCase()}. ${g.fn}` },
+      { dur: 7, show: exact, pos: frame(dist), target: c.map(Math.round),
+        cap: `${g.label} isolated: ${g.blocks.toLocaleString()} one-millimeter blocks.`,
+        say: `Isolated here ${g.members.length === 2 ? "are the left and right labels" : "is the midline label"}, ${memberNames}, totaling ${g.blocks.toLocaleString()} one-millimeter blocks, about ${(g.blocks / 1000).toFixed(1)} milliliters in this average brain, centered near MNI coordinates ${c.map(v => Math.round(v)).join(", ")}.` },
+      { dur: 8, show: exact.concat(neighbors.slice(0, 4).map(n => "=" + n.region.name)), pos: frame(dist * 1.4), target: c.map(Math.round),
+        cap: `Connections: ${g.conn}`,
+        say: `How it connects: ${g.conn} In this atlas it physically borders ${neighborNames.slice(0, 4).join(", ")}, shown with it here. Sharing block faces is spatial adjacency in the segmentation, not proof of synaptic connection, and the axonal pathways themselves are described, not drawn.` },
+      { dur: 7, show: contextShow, pos: [-210, 80, 115], target: [0, -12, 8],
+        cap: `Region context: ${contextLabel}. ${contextNote}`,
+        say: `In regional context, the ${g.label.toLowerCase()} belongs with the ${contextLabel.toLowerCase()} set. ${contextNote} Seeing the whole set shows how this one structure sits inside its anatomical system.` },
+      { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+        cap: `${g.label}: one labeled part of a connected whole.`,
+        say: `Back at the whole brain. The ${g.label.toLowerCase()} is one of 112 labeled structures here, and its role only makes sense through its connections with the rest of the brain, which this tour describes rather than draws.` },
+    ],
+  };
+}
+(function renderStructureTourPicker() {
+  const sel = $("#structureTourSelect");
+  const cats = [["cortex_gm", "Cerebral cortex"], ["subcortical_gm", "Subcortical gray matter"],
+    ["cerebellar_gm", "Cerebellum"], ["brainstem", "Brainstem"], ["wm", "White matter"],
+    ["csf", "Ventricles & CSF"], ["choroid_plexus", "Choroid plexus"], ["vessel", "Vessels"], ["other", "Other labels"]];
+  let covered = 0;
+  for (const [tissue, label] of cats) {
+    const gs = structureGroups.filter(g => g.tissue === tissue).sort((a, b) => a.label.localeCompare(b.label));
+    if (!gs.length) continue;
+    const og = document.createElement("optgroup"); og.label = label;
+    for (const g of gs) {
+      covered += g.members.length;
+      const o = document.createElement("option"); o.value = g.key;
+      o.textContent = `${g.label} (${g.members.length === 2 ? "left + right" : "midline"}, ${g.blocks.toLocaleString()} blocks)`;
+      og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  $("#anyTourStatus").textContent =
+    `${structureGroups.length} structure groups covering all ${covered} labeled structures. Pick one, then play, record, or copy its script below.`;
+  const pick = () => {
+    const g = structureGroups.find(x => x.key === sel.value);
+    if (!g) return null;
+    selectedTour = makeStructureTour(g);
+    renderTourInfo();
+    return selectedTour;
+  };
+  sel.value = "Hippocampus";
+  sel.onchange = () => { const def = pick(); if (def) $("#tourStatus").textContent = `${def.title} structure tour ready. Press Play, Record, or Copy video script.`; };
+  $("#btnAnyTour").onclick = () => {
+    if (tour.active && tour.def && tour.def.id.startsWith("structure-")) { endTour(); return; }
+    const def = pick(); if (def) startTour(def, false);
+  };
+})();
 
 // ---------- shareable view via URL hash: #color=depth&x=0-70&y=..&z=..&only=hippocampus&view=right ----------
 const H = new URLSearchParams(location.hash.slice(1));
