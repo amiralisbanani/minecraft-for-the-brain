@@ -155,6 +155,37 @@
   #flypad .sprintbtn { grid-column:1 / -1; height:40px; }
   #crosshair { width:22px; height:22px; border:1px solid rgba(255,255,255,.55); border-radius:50%;
     line-height:20px; text-align:center; font-size:14px; background:rgba(10,12,18,.25); }
+  /* Solute transport lab */
+  #transport h2 { font-size:1em; margin:2px 0 4px; }
+  #transport .eq { font-family:Georgia,serif; font-size:1.05em; color:var(--fg); margin:6px 0; }
+  #transport a { color:var(--acc); }
+  .flow { display:grid; grid-template-columns:1fr; gap:2px; margin:8px 0; }
+  .flow .fc { border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#10141d; }
+  .flow .fc b { display:block; font-size:.92em; }
+  .flow .fc span { color:var(--dim); font-size:.85em; line-height:1.35; display:block; }
+  .flow .fa { justify-self:center; color:var(--acc); font-weight:700; transform:rotate(90deg); line-height:1; }
+  .simread { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin:8px 0; }
+  .simread div { background:#10141d; border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  .simread .k { color:var(--dim); display:block; font-size:.82em; }
+  .simread .v { font-weight:600; font-size:1.02em; }
+  .simslider { margin:7px 0; }
+  .simslider .row label { width:auto; flex:1; color:var(--fg); }
+  .simslider .val { color:var(--acc); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .simslider input[type=range] { width:100%; }
+  .simslider .basis { color:var(--dim); font-size:.82em; line-height:1.35; }
+  #matTable, #compareTable { width:100%; border-collapse:collapse; font-size:.85em; margin:6px 0; }
+  #matTable th, #matTable td, #compareTable th, #compareTable td { border-bottom:1px solid var(--line); padding:4px 4px; text-align:left; vertical-align:top; }
+  #matTable th, #compareTable th { color:var(--dim); font-weight:600; }
+  #simChart { width:100%; height:150px; display:block; background:#0d1017; border:1px solid var(--line); border-radius:8px; margin-top:6px; }
+  #simChartLegend { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; }
+  #simChartLegend .lrow { display:flex; align-items:center; gap:5px; }
+  .heatbar { height:10px; border-radius:3px; margin:4px 0 2px;
+    background:linear-gradient(90deg,#232a3d,#14506e,#14919b,#f2d13d,#e65032); }
+  #transport details { margin-top:8px; }
+  #transport details summary { cursor:pointer; color:var(--acc); }
+  #transport details li { margin:5px 0; color:var(--dim); line-height:1.5; }
+  #transport details b { color:var(--fg); }
+  #transport select { max-width:100%; }
   @media (max-width:760px){
     #minimapWrap { top:56px; right:8px; padding:4px 4px 1px; }
     #navreadout { max-width:calc(100vw - 128px); font-size:11px; padding:6px 8px; left:8px; top:8px; }
@@ -168,7 +199,7 @@
 <div id="app">
   <div id="side">
     <h1>Minecraft for the Brain</h1>
-    <div class="sub">Every block is a 1 mm voxel of a real MRI segmentation, wired to its 6 face neighbors.</div>
+    <div class="sub">Every block is a 1 mm voxel of a real MRI segmentation, wired to its 6 face neighbors: the same stencil that runs the solute-transport solver below.</div>
     <div id="credit">Made by Amirali Banani, Neuroscience Student at the University of Washington</div>
     <div id="stats">Loading block count and source...</div>
     <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button><span class="small">Drag the divider to resize this panel</span></div>
@@ -179,18 +210,96 @@
         <li><b>Nucleus accumbens:</b> present, as Left Nucleus accumbens (Accumbens-area, 894 blocks) and Right (1,139 blocks). Search "nucleus accumbens" to find it.</li>
         <li><b>Dopaminergic structures:</b> they are part of the normal structure list, not a separate model: nucleus accumbens, caudate, putamen and pallidum (left/right), Brain-Stem and VentralDC (ventral diencephalon, left/right), and medial orbitofrontal cortex and rostral anterior cingulate (left/right). Use the search box or the "only" button on any of them to isolate it.</li>
         <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
-        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)" and "Synapse density (modeled)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
-        <li>1 mm MRI cannot resolve cortical layers (including layer 5). The depth view is a coarse inner-to-outer coordinate.</li>
+        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)", "Synapse density (modeled)" and "Transport concentration (simulated)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
+        <li>1 mm MRI cannot resolve cortical layers (including layer 5), synapses, or the perivascular network. The depth view is a coarse inner-to-outer coordinate, and the transport solver handles the unresolved scales the way macroscopic transport modeling does: a single effective diffusivity (Deff) per compartment lumps diffusion, dispersion and perivascular convection below grid scale into one measurable coefficient (Ray et al. 2021). The limit becomes the model form, not a missing mesh.</li>
         <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine. Minecraft Java Edition is a custom Java engine using LWJGL/OpenGL (its Blaze3D rendering layer); Bedrock Edition is custom C++ with the RenderDragon renderer. The voxel techniques worth borrowing are chunked meshing (Minecraft rebuilds 16 x 16 x 16 block sections), exposed-face culling (only faces touching air or a different visible region are drawn), and batched draw calls. This atlas is static, so instead of chunks the whole brain is meshed as one batched geometry with the same exposed-face culling, rebuilt only when visibility or coloring changes, which keeps 1.4 million blocks smooth. "Walk / fly inside" puts the camera inside the tissue with pointer-lock mouse look, WASD movement, sprint and a speed control; a cutaway plane follows the camera and opens a tunnel through solid tissue, and the readout and minimap show camera position in MNI mm, heading, and the nearest labeled structure. Optional solid-block collision slides the camera along labeled blocks instead of passing through them.</li>
         <li><b>Guided tours:</b> seventeen curated captioned camera tours (hippocampus, amygdala, striatum, nucleus accumbens, thalamus, prefrontal cortex, motor cortex, visual cortex, cerebellum, brainstem, insula, cingulate cortex, parietal cortex, temporal cortex, pallidum, corpus callosum, and ventricles and CSF), plus a generated tour for any of the 112 labeled structures (left and right combined into 62 structure groups, each with function, connections, atlas neighbors and region context) isolate the labeled structures for each stop, can record the 3D canvas to a WebM video, and each narration script can be copied or downloaded. Function and connection statements follow the Wikipedia article linked for each tour; connections are described, not drawn as tracts, because this atlas contains no axonal pathways. Substructures the atlas does not separately segment (for example hippocampal subfields and fornix, amygdala and thalamic nuclei, accumbens core/shell, deep cerebellar nuclei, and midbrain/pons/medulla within the single Brain-Stem label) are named as described-not-drawn in each tour and are never drawn as if they were segmented. Cortical tours use Desikan-Killiany gyral parcels, so labels such as precentral or pericalcarine approximate primary motor and primary visual cortex rather than matching Brodmann areas exactly.</li>
-        <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation.</li>
-        <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
-        <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only.</li>
+        <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation. In the transport lab the shell and the ventricles become explicit transport compartments (influx and efflux), with the shell standing in for the subarachnoid plus surface periarterial space; it is still a mask-boundary proxy, not a segmented perivascular network.</li>
+        <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown, so transport uses an isotropic Deff per tissue compartment; the DWI class now sets each compartment's material preset (Deff, porosity, tortuosity) in the transport lab and in the hover readout, and those parameters export as JSON/CSV. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
+        <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only. In the transport lab that same index weights the illustrative amyloid-beta-style production term, so the modeled layer does work in the simulation while staying labeled as modeled.</li>
         <li><b>Smaller voxels / smoothed edges:</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
-        <li>Long-range axonal connections, perfusion and pressure waves are not in this demo. They are plug-in points for cited external data, not faked values.</li>
-        <li>Local connectivity shown here is the 6-face neighbor graph between blocks. That is the spatial backbone intended for later reaction-transport work such as amyloid-beta modeling.</li>
+        <li><b>Solute transport (new):</b> a finite-difference solver runs on the block grid itself: each solver cell exchanges solute with its 6 face neighbors through harmonic-mean face coefficients, exactly the neighbor graph the blocks already carry, so no finite-element mesh is needed. It solves dc/dt = div(Deff grad c) + source - clearance, with implicit (backward-Euler) or explicit stepping, a shown explicit stability limit, mass-balance readouts, region concentration curves and CSV/JSON export. Default Deff values follow Ray et al., Fluids and Barriers of the CNS 2021 (doi:10.1186/s12987-021-00290-z): mouse DCE-MRI gadoteridol, surface periarterial 95, branching periarterial 60, brain tissue 0.10 mm2/min, against apparent diffusivity Dapp = 0.005 mm2/min. Those are mouse, tracer-specific values applied to a human average geometry for illustration and method development, not human measurements. Transport can be solved at true 1 mm (every block a solver cell) or on 2-4 mm cells aggregated from the 1 mm atlas for interactive speed, painted back onto the 1 mm blocks either way; 3 mm is the default.</li>
+        <li>Long-range axonal connections, perfusion and pressure fields are still not in this model. Glymphatic influx/efflux particles and arrows are a schematic of the compartment flow (subarachnoid/periarterial shell to interstitium to perivenous/CSF efflux), not a simulated velocity or pressure field, and tracts remain described in tours, never drawn.</li>
+        <li>Local connectivity is the 6-face neighbor graph between blocks, and it is now the working backbone of the reaction-transport solver above, including an illustrative amyloid-beta-style production/clearance scenario (production weighted by the modeled synapse index, clearance into the CSF compartments). That scenario is a sandbox for exploring transport behavior, not a validated disease model and not a clinical prediction.</li>
       </ul>
     </details>
+    <div class="block" id="transport">
+      <h2>Solute transport lab</h2>
+      <div class="small">Finite-difference transport on the block grid's own 6-face stencil. Each solver cell exchanges solute with its
+      6 face neighbors, the same wiring every block already has, so no finite-element mesh is needed. Solve at true 1 mm
+      (every block a solver cell, heavy) or on 2-4 mm cells aggregated from the atlas for interactive speed. What 1 mm MRI
+      cannot resolve (perivascular spaces, synapses, cortical layers) is carried as sub-grid material properties:
+      one effective diffusivity per compartment lumps diffusion, dispersion and perivascular convection, following
+      <a href="https://doi.org/10.1186/s12987-021-00290-z" target="_blank" rel="noopener">Ray et al. 2021, Quantitative analysis of macroscopic solute transport in the murine brain</a>
+      (mouse DCE-MRI, gadoteridol). Mouse tracer values on a human average geometry: a method sandbox, not a human measurement.</div>
+      <div class="eq">&part;c/&part;t = &nabla;&middot;(D<sub>eff</sub>&nabla;c) + source &minus; clearance</div>
+      <div class="flow" aria-label="Glymphatic compartment flow">
+        <div class="fc"><b>Subarachnoid + periarterial shell</b><span>influx compartment, D<sub>eff</sub> 95 mm&sup2;/min (surface periarterial, Ray et al.)</span></div>
+        <div class="fa" aria-hidden="true">&rarr;</div>
+        <div class="fc"><b>Brain interstitium</b><span>exchange through tissue, D<sub>eff</sub> 0.10 mm&sup2;/min, 10&ndash;25&times; D<sub>app</sub></span></div>
+        <div class="fa" aria-hidden="true">&rarr;</div>
+        <div class="fc"><b>Perivenous / CSF efflux</b><span>clearance sink in shell + ventricles, rate set below</span></div>
+      </div>
+      <div class="row wrap"><button id="btnPresetRay">Preset: effective transport (Ray et al.)</button><button id="btnPresetDiff">Preset: diffusion only (D<sub>app</sub>)</button></div>
+      <div class="row wrap"><button id="btnPresetAmyloid">Preset: amyloid-&beta;-style production / clearance (illustrative)</button></div>
+      <div id="simModeStatus" class="small" aria-live="polite"></div>
+      <div class="row wrap"><label for="simScenario" style="width:auto">Scenario</label>
+        <select id="simScenario">
+          <option value="tracer">Tracer bolus (inject once, watch it spread)</option>
+          <option value="infusion">Continuous infusion into compartment</option>
+          <option value="amyloid">Production in tissue + clearance to CSF</option>
+        </select></div>
+      <div class="row wrap"><label for="simInject" style="width:auto">Inject into</label>
+        <select id="simInject">
+          <option value="shell">Subarachnoid / periarterial shell</option>
+          <option value="ventricles">Ventricles (labeled CSF)</option>
+          <option value="hippocampus">Hippocampus (left + right)</option>
+          <option value="cortex">Cortex (gray matter)</option>
+          <option value="structure">Selected structure (below)</option>
+        </select>
+        <button id="btnInjectMode" aria-pressed="false">Click a block to inject there</button></div>
+      <div class="row wrap">
+        <button id="btnSimPlay" aria-pressed="false">Play</button>
+        <button id="btnSimStep">Step +1 min</button>
+        <button id="btnSimFF">Fast-forward +10 min</button>
+        <button id="btnSimReset">Reset + inject</button>
+      </div>
+      <div class="row wrap"><label for="simSpeed" style="width:auto">Speed</label>
+        <select id="simSpeed"><option value="0.5">0.5 min/s</option><option value="1" selected>1 min/s</option><option value="2">2 min/s</option><option value="4">4 min/s</option></select>
+        <label for="simRes" style="width:auto">Solver cell</label>
+        <select id="simRes"><option value="1">1 mm (true voxel grid, heavy)</option><option value="2">2 mm (fine, slower)</option><option value="3" selected>3 mm</option><option value="4">4 mm (fast)</option></select>
+        <label for="simMethod" style="width:auto">Method</label>
+        <select id="simMethod"><option value="implicit" selected>Implicit finite differences</option><option value="explicit">Explicit (sub-stepped)</option></select></div>
+      <div class="simread" id="simReadout" aria-live="polite"></div>
+      <div class="row wrap"><button id="btnHeat" aria-pressed="false">Concentration heatmap</button>
+        <button id="btnParticles" aria-pressed="false">Glymphatic flow particles + arrows</button></div>
+      <div class="small">Concentration (sqrt scale, auto-ranged to the current maximum; dark = none). The shell turns on with the heatmap so shell concentration is visible.</div>
+      <div class="heatbar" aria-hidden="true"></div>
+      <div class="row" style="justify-content:space-between"><span class="small">0</span><span class="small" id="heatMax">max c = 1.00</span></div>
+      <div id="simSliders"></div>
+      <div class="small" style="margin-top:8px"><b style="color:var(--fg)">Per-voxel material properties</b> (modeled, editable above; hover any block to see its values)</div>
+      <table id="matTable" aria-label="Material properties by compartment"></table>
+      <div class="row wrap"><button id="btnExportParamsJson">Export parameters (JSON)</button><button id="btnExportParamsCsv">Export parameters (CSV)</button></div>
+      <div class="row wrap"><label for="simRegion" style="width:auto">Track structure</label><select id="simRegion" aria-label="Structure to track in the concentration chart"></select></div>
+      <canvas id="simChart" width="560" height="300" aria-label="Region concentration over time chart"></canvas>
+      <div id="simChartLegend" class="small"></div>
+      <div class="row wrap"><button id="btnExportCurves">Export time curves (CSV)</button><button id="btnSimSaveA">Save current run as A (compare)</button></div>
+      <div id="simCompare" class="small" aria-live="polite"></div>
+      <div id="simStatus" class="small" aria-live="polite"></div>
+      <details>
+        <summary>How each limitation became a feature, and what stays approximate</summary>
+        <ul>
+          <li><b>Perivascular network not resolved at 1 mm</b> &rarr; sub-grid D<sub>eff</sub> per compartment lumps diffusion + dispersion + perivascular convection (Ray et al. Pe &gt; 1000 in periarterial space, so convection dominates there). <i>Stays approximate:</i> no vessel geometry or flow direction; the shell is a proxy compartment and the values are mouse gadoteridol, not human.</li>
+          <li><b>Cortical layers and synapses not resolved</b> &rarr; every voxel carries modeled material properties (D<sub>eff</sub>, porosity, tortuosity, DWI class, synapse index), and the synapse index weights amyloid-style production. <i>Stays approximate:</i> region-level modeled values, never measurements.</li>
+          <li><b>CSF shell is a mask dilation</b> &rarr; it becomes the influx/efflux transport compartment, with schematic glymphatic particles. <i>Stays approximate:</i> 2 mm display thickness, fills sulci, no meninges or vessels.</li>
+          <li><b>No measured DWI</b> &rarr; the modeled DWI class sets each compartment's material preset and exports with the parameters. <i>Stays approximate:</i> no FA/MD, no fiber direction, so D<sub>eff</sub> is isotropic per compartment.</li>
+          <li><b>One average brain</b> &rarr; a fixed, reproducible reference geometry: run diffusion-only vs effective transport on identical anatomy, save run A, compare, and export everything. <i>Stays approximate:</i> not any individual's brain.</li>
+          <li><b>Smaller voxels would explode the block count</b> &rarr; transport offers true 1 mm solving (every block a cell, heavy) plus 2&ndash;4 mm aggregated cells for interactive speed, painted back onto the 1 mm blocks, with sub-grid physics in D<sub>eff</sub>. <i>Stays approximate:</i> at aggregated resolutions transport detail is coarser than anatomy, and even at 1 mm the perivascular scale stays sub-grid.</li>
+          <li><b>No perfusion or pressure field</b> &rarr; source, sink and clearance terms plus compartment flow schematic. <i>Stays approximate:</i> no pressure solve, no tracts drawn.</li>
+          <li><b>Finite elements</b> &rarr; not needed: the 6-face neighbor graph is the finite-difference stencil, with harmonic-mean face coefficients, a shown explicit stability limit, implicit stepping for the stiff periarterial coefficient, and mass-balance diagnostics every step.</li>
+        </ul>
+      </details>
+    </div>
     <div class="block" id="tours">
       <h2>Guided tours</h2>
       <div class="small">Captioned camera tours of labeled structures, grouped by system. Pick a tour to play it; it isolates each stop and restores your view when it ends. Connections are described, not drawn: this atlas has no axonal tracts.</div>
@@ -216,6 +325,7 @@
         <li><b>DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
         <li><b>Synapse density</b> — modeled region-level estimate only</li>
         <li><b>Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
+        <li><b>Solute transport</b> — finite-difference solver on the 6-face grid above, with material properties, glymphatic compartments and region curves</li>
       </ul>
       <div class="row wrap"><button id="btnInside">Walk / fly inside</button>
         <span class="seg" role="group" aria-label="Movement mode"><button id="btnWalkMode" aria-pressed="false">Walk</button><button id="btnFlyMode" aria-pressed="true">Fly</button></span></div>
@@ -240,7 +350,7 @@
       <div class="row"><label>Color by</label>
         <select id="colorMode"><option value="region">Anatomical region</option><option value="tissue">Tissue class</option>
           <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
-          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option></select></div>
+          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option><option value="transport">Transport concentration (simulated)</option></select></div>
       <div id="legend" aria-live="polite"></div>
       <div class="row"><button id="btnFly" aria-pressed="false">Walk / fly (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
@@ -6273,6 +6383,28 @@ const synRamp = (t) => { // dark blue -> teal -> yellow -> red for modeled index
   const a = [[25, 30, 90], [20, 140, 160], [240, 220, 70], [230, 80, 50]];
   const x = Math.min(0.999, Math.max(0, t)) * 3, i = Math.floor(x), f = x - i;
   return a[i].map((c, k) => c + (a[i + 1][k] - c) * f); };
+/* Per-voxel material properties for transport. Deff defaults follow
+   Ray et al. 2021 (mouse DCE-MRI gadoteridol): surface periarterial 95,
+   branching periarterial 60, brain tissue 0.10 mm2/min; Dapp = 0.005.
+   The shell compartment stands in for subarachnoid + surface periarterial
+   space and the ventricles for labeled CSF; neither is a segmented
+   perivascular network. Cortex/white-matter split brackets the Ray et al.
+   brain-tissue mean and is an illustrative refinement, editable in the
+   transport lab. Porosity ~0.2 and tortuosity ~1.6 are standard modeled
+   interstitial values (Ray et al. use lambda = 1.6-1.85 for Dapp). */
+const MAT = {
+  shell:     { label: "Subarachnoid / periarterial shell", deff: 95,   porosity: 1.0, tort: 1.0, dwi: "isotropic, free-water / CSF-like (modeled)", basis: "Ray et al. surface periarterial Deff 95 +/- 40" },
+  ventricle: { label: "Ventricles (labeled CSF)",          deff: 60,   porosity: 1.0, tort: 1.0, dwi: "isotropic, free-water / CSF-like (modeled)", basis: "Ray et al. branching periarterial Deff 60 +/- 20, used as fast CSF mixing proxy" },
+  cortex:    { label: "Cortex (gray matter)",              deff: 0.12, porosity: 0.2, tort: 1.6, dwi: "low-anisotropy, cortical gray-matter-like (modeled)", basis: "Ray et al. brain tissue 0.10 +/- 0.04, illustrative gray-matter split" },
+  wm:        { label: "White matter",                      deff: 0.08, porosity: 0.2, tort: 1.7, dwi: "anisotropic, white-matter-like (modeled)", basis: "Ray et al. brain tissue 0.10 +/- 0.04, illustrative white-matter split" },
+  deep:      { label: "Deep / cerebellar / brainstem tissue", deff: 0.10, porosity: 0.2, tort: 1.6, dwi: "low-anisotropy / mixed tracts (modeled)", basis: "Ray et al. brain tissue Deff 0.10 +/- 0.04" },
+};
+const COMP_KEYS = [null, "shell", "ventricle", "cortex", "wm", "deep"];
+function matKeyForTissue(tissue) {
+  return tissue === "csf" ? "ventricle" : tissue === "cortex_gm" ? "cortex" : tissue === "wm" ? "wm" : "deep";
+}
+/* Hooks assigned by the transport lab further down (same scope). */
+let transportRecolor = null, transportTick = null, transportClickHook = null, simConcAtVoxel = null;
 const colorFns = {
   region: (r) => hex(byIndex[r].color),
   tissue: (r) => TISSUE_COL[byIndex[r].tissue],
@@ -6280,13 +6412,21 @@ const colorFns = {
   depth: (r, d) => d === 0 ? [95, 95, 100] : ramp((d - 1) / 253),
   dwi: (r) => DWI_CLASS[byIndex[r].tissue].col,
   synapse: (r) => synRamp(synapseIndex(byIndex[r])),
+  transport: (r, d, i, j, k) => simHeatColor(i, j, k),
 };
 /* Per-voxel modeled properties shown in the hover / pinned readout. */
-function voxelProps(reg) {
+function voxelProps(reg, lin) {
   const idx = synapseIndex(reg);
   const approx = idx === 0 ? "≈0" : "≈" + Math.round(idx * 150) + " million";
-  return `<br><span class="k">DWI material (modeled, not measured FA/MD)</span> ${DWI_CLASS[reg.tissue].label}` +
-    `<br><span class="k">synapse density (modeled region-level estimate)</span> index ${idx.toFixed(2)} · ${approx} synapses/mm³ illustrative scale`;
+  const m = MAT[matKeyForTissue(reg.tissue)];
+  let out = `<br><span class="k">DWI material (modeled, not measured FA/MD)</span> ${DWI_CLASS[reg.tissue].label}` +
+    `<br><span class="k">synapse density (modeled region-level estimate)</span> index ${idx.toFixed(2)} · ${approx} synapses/mm³ illustrative scale` +
+    `<br><span class="k">transport material (modeled)</span> Deff ${m.deff} mm²/min · porosity ${m.porosity} · tortuosity ${m.tort}`;
+  if (simConcAtVoxel && lin !== undefined) {
+    const sc = simConcAtVoxel(lin);
+    if (sc) out += `<br><span class="k">simulated concentration</span> c = ${sc.c.toFixed(3)} at t = ${sc.t.toFixed(0)} min (solver cell ${sc.dx} mm)`;
+  }
+  return out;
 }
 const displayName = (r) => r.name.replace(/^(Left|Right)-Accumbens-area$/, "$1 Nucleus accumbens (Accumbens-area)");
 const searchText = (r) => (r.name + " " + displayName(r)).toLowerCase();
@@ -6394,6 +6534,7 @@ function rebuild() {
   mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh); quadVoxel = g.quadVoxel;
   $("#hud").dataset.quads = g.nQuads;
   if (csfOn) rebuildShell();
+  if (transportRecolor) transportRecolor();
 }
 let pending = false; const queue = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; rebuild(); }); } };
 
@@ -6458,6 +6599,8 @@ function renderLegend() {
     el.innerHTML = `<b>Modeled, not measured.</b> This dataset has no DWI, so no FA/MD values exist here. Each voxel is colored by a qualitative diffusion-behavior class assigned from its tissue label; fiber direction is unknown.` +
       Object.values(DWI_CLASS).map(c => sw(c.col, c.label)).join("") +
       `Measured version: register an open DWI template with FA/MD/eigenvector maps (e.g. IIT Human Brain Atlas DTI template, ICBM-152 space; redistribution license to confirm) onto this 1 mm grid.`;
+  } else if (colorMode === "transport") {
+    el.innerHTML = `<b>Simulated concentration</b> from the solute transport lab above (finite differences on the 6-face grid, Ray et al. 2021 Deff defaults). Dark = no solute; teal to yellow to red = rising concentration on a sqrt scale. Values are a modeled sandbox, not a measurement.`;
   } else if (colorMode === "synapse") {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${synRamp(t).map(Math.round).join(",")})`).join(",");
     el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative synapse-density index; every voxel in a structure shares that structure's value.` +
@@ -6542,7 +6685,7 @@ canvas.addEventListener("pointermove", (e) => {
     <span class="k">position</span> (${mm.map(v => v.toFixed(0)).join(", ")}) mm · <span class="k">voxel</span> [${h.i}, ${h.j}, ${h.k}]<br>
     <span class="k">face neighbors</span> ${neighborCount(vol, h.i, h.j, h.k)} / 6` +
     (dep > 0 ? `<br><span class="k">relative cortical depth</span> ${((dep - 1) / 253).toFixed(2)} <span class="small">(0 = white-matter edge, 1 = pial edge)</span>` : "") +
-    `<br><span class="small">structure volume ${(reg.volume_mm3 / 1000).toFixed(2)} mL · ${reg.n_blocks.toLocaleString()} blocks</span>` + voxelProps(reg);
+    `<br><span class="small">structure volume ${(reg.volume_mm3 / 1000).toFixed(2)} mL · ${reg.n_blocks.toLocaleString()} blocks</span>` + voxelProps(reg, h.lin);
   const nbrs = showConnections(h);
   if (nbrs.length) hud.innerHTML += `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>");
   hud.innerHTML += `<br><span class="small">Click to pin this block and its connections.</span>`;
@@ -6556,6 +6699,7 @@ canvas.addEventListener("click", (e) => {
   const o = ray.ray.origin, d = ray.ray.direction;
   const h = pick(vol, { visible, box }, [o.x, o.y, o.z], [d.x, d.y, d.z]);
   if (!h) return;
+  if (transportClickHook && transportClickHook(h)) return;
   pinned = h;
   const reg = byIndex[vol.region[h.lin]], mm = voxelToMm(vol, h.i, h.j, h.k);
   hl.position.set(...mm); hl.visible = true;
@@ -6563,7 +6707,7 @@ canvas.addEventListener("click", (e) => {
   $("#hud").innerHTML = `<b>${displayName(reg)}</b> <span class="small">(pinned, click again to release)</span><br>` +
     `<span class="k">position</span> (${mm.map(v => v.toFixed(0)).join(", ")}) mm · <span class="k">voxel</span> [${h.i}, ${h.j}, ${h.k}]<br>` +
     `<span class="k">face neighbors</span> ${nbrs.length} / 6` +
-    (nbrs.length ? `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>") : "") + voxelProps(reg);
+    (nbrs.length ? `<br><span class="k">connected to</span> ` + nbrs.map(n => `${n.lab}: ${n.name}`).join("<br>") : "") + voxelProps(reg, h.lin);
 });
 
 // ---------- walk / fly mode ----------
@@ -6837,7 +6981,7 @@ $("#btnCutaway").onclick = (e) => {
    2 mm into unlabeled space (BFS from every labeled voxel). This is a
    mask-boundary approximation, not segmented CSF: it fills sulci and the
    interhemispheric fissure and its thickness is a display choice. */
-let shellMask = null, shellMesh = null, shellCount = 0;
+let shellMask = null, shellMesh = null, shellCount = 0, shellQuadVoxel = null;
 const shellMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.32,
   depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [clipPlane] });
 function buildShellMask() {
@@ -6870,7 +7014,8 @@ function rebuildShell() {
   geo.setAttribute("color", new THREE.BufferAttribute(g.colors, 4, true));
   geo.setIndex(new THREE.BufferAttribute(g.indices, 1));
   if (shellMesh) { shellMesh.geometry.dispose(); scene.remove(shellMesh); }
-  shellMesh = new THREE.Mesh(geo, shellMat); shellMesh.frustumCulled = false; scene.add(shellMesh);
+  shellMesh = new THREE.Mesh(geo, shellMat); shellMesh.frustumCulled = false; scene.add(shellMesh); shellQuadVoxel = g.quadVoxel;
+  if (transportRecolor) transportRecolor();
   $("#csfStatus").textContent = `Shell on: ${shellCount.toLocaleString()} shell voxels (mask dilated 2 mm). Approximation, not segmented CSF; thickness is a display choice.`;
 }
 $("#btnCSF").onclick = (e) => {
@@ -6895,6 +7040,710 @@ $("#btnSmooth").onclick = (e) => {
   mat.flatShading = !smoothOn; mat.needsUpdate = true;
   queue();
 };
+
+/* ---------- Solute transport lab ----------
+   Finite differences on the 6-face neighbor graph. Solver cells aggregate
+   dx^3 of the 1 mm atlas voxels (dx = 1 mm true voxel grid, or 2, 3, 4 mm aggregated); each cell carries a
+   compartment (shell / ventricle / cortex / white matter / deep tissue),
+   an active-volume fraction, and modeled material properties from MAT.
+   Flux across a face uses the harmonic mean of the two cells' Deff, so a
+   fast periarterial compartment cannot flood tissue faster than the
+   tissue-side coefficient allows. Implicit backward-Euler stepping with
+   Jacobi-preconditioned conjugate gradients handles the stiff shell
+   coefficient (explicit dt would be under a second of simulated time);
+   explicit sub-stepping is available and its stability limit is shown.
+   Mass is tracked against initial + produced - cleared every step. */
+let sim = null;
+const simParams = { scenario: "tracer", inject: "shell", method: "implicit",
+  sourceRate: 0.02, clearance: 0, mode: "effective (Ray et al. Deff)" };
+let heatOn = false, particlesOn = false, injectMode = false;
+let simPlaying = false, simBusy = false, simToken = 0, simAcc = 0, savedA = null;
+let lastStepInfo = "no step yet";
+const synByRegion = new Float32Array(256), compByRegion = new Uint8Array(256);
+regions.forEach(r => { synByRegion[r.index] = synapseIndex(r);
+  compByRegion[r.index] = { ventricle: 2, cortex: 3, wm: 4, deep: 5 }[matKeyForTissue(r.tissue)]; });
+const regionCellCache = new Map();
+
+function buildSimGrid(dx) {
+  if (!shellMask) buildShellMask();
+  const CX = Math.ceil(vol.X / dx), CY = Math.ceil(vol.Y / dx), CZ = Math.ceil(vol.Z / dx), N = CX * CY * CZ;
+  const counts = new Uint16Array(N * 6), synSum = new Float32Array(N), labCount = new Uint32Array(N);
+  for (let i = 0; i < vol.X; i++) { const ci = (i / dx) | 0;
+    for (let j = 0; j < vol.Y; j++) { const cj = (j / dx) | 0, rowBase = (ci * CY + cj) * CZ;
+      const linBase = (i * vol.Y + j) * vol.Z;
+      for (let k = 0; k < vol.Z; k++) {
+        const lin = linBase + k, reg = vol.region[lin];
+        const comp = reg ? compByRegion[reg] : (shellMask[lin] ? 1 : 0);
+        if (!comp) continue;
+        const cell = rowBase + ((k / dx) | 0);
+        counts[cell * 6 + comp]++;
+        if (reg) { synSum[cell] += synByRegion[reg]; labCount[cell]++; }
+      } } }
+  const id = new Int32Array(N).fill(-1);
+  const compList = [], fracList = [], synList = [], cellLinList = [], csfFracList = [], tissueFracList = [];
+  const compCells = [[], [], [], [], [], []];
+  for (let ci = 0; ci < CX; ci++) for (let cj = 0; cj < CY; cj++) for (let ck = 0; ck < CZ; ck++) {
+    const cell = (ci * CY + cj) * CZ + ck;
+    let tot = 0, best = 0, bv = 0;
+    for (let c = 1; c < 6; c++) { const v = counts[cell * 6 + c]; tot += v; if (v > bv) { bv = v; best = c; } }
+    if (!tot) continue;
+    /* Pathway preservation: a cell that is substantially shell or ventricle
+       keeps that compartment so the fast pathways stay connected at coarse
+       resolution; capacity weighting below corrects the volume. */
+    if (counts[cell * 6 + 1] / tot >= 0.3) best = 1;
+    else if (counts[cell * 6 + 2] / tot >= 0.3) best = 2;
+    const idx = compList.length;
+    id[cell] = idx; compList.push(best); compCells[best].push(idx);
+    fracList.push(tot / (dx * dx * dx));
+    csfFracList.push((counts[cell * 6 + 1] + counts[cell * 6 + 2]) / (dx * dx * dx));
+    tissueFracList.push((counts[cell * 6 + 3] + counts[cell * 6 + 4] + counts[cell * 6 + 5]) / (dx * dx * dx));
+    synList.push(labCount[cell] ? synSum[cell] / labCount[cell] : 0);
+    cellLinList.push(cell);
+  }
+  const active = compList.length;
+  const eA = [], eB = [];
+  const stridesC = [CY * CZ, CZ, 1], dims = [CX, CY, CZ];
+  for (let ci = 0; ci < CX; ci++) for (let cj = 0; cj < CY; cj++) for (let ck = 0; ck < CZ; ck++) {
+    const cell = (ci * CY + cj) * CZ + ck, a = id[cell];
+    if (a < 0) continue;
+    const coords = [ci, cj, ck];
+    for (let ax = 0; ax < 3; ax++) {
+      if (coords[ax] + 1 >= dims[ax]) continue;
+      const b = id[cell + stridesC[ax]];
+      if (b >= 0) { eA.push(a); eB.push(b); }
+    }
+  }
+  sim = { dx, CX, CY, CZ, id, active,
+    comp: Uint8Array.from(compList), frac: Float32Array.from(fracList),
+    csfFrac: Float32Array.from(csfFracList), tissueFrac: Float32Array.from(tissueFracList),
+    syn: Float32Array.from(synList), cellLin: Int32Array.from(cellLinList),
+    compCells: compCells.map(a => Int32Array.from(a)),
+    eA: Int32Array.from(eA), eB: Int32Array.from(eB),
+    coeff: new Float32Array(eA.length), w: new Float64Array(active),
+    bufX: new Float64Array(active), bufR: new Float64Array(active), bufP: new Float64Array(active),
+    bufAp: new Float64Array(active), bufRhs: new Float64Array(active),
+    bufDiag: new Float32Array(active), bufSrc: new Float32Array(active), bufK: new Float32Array(active),
+    c: new Float64Array(active), time: 0, history: [],
+    initialMass: 0, produced: 0, cleared: 0, heatRef: 1, dtStable: 0, dmax: 0 };
+  regionCellCache.clear();
+  updateSimCoeffs();
+  return sim;
+}
+function updateSimCoeffs() {
+  if (!sim) return;
+  const D = COMP_KEYS.map(k => k ? MAT[k].deff : 0);
+  sim.dmax = Math.max(...D.slice(1));
+  for (let i = 0; i < sim.active; i++) sim.w[i] = sim.csfFrac[i] + sim.tissueFrac[i] * MAT.cortex.porosity;
+  const sumCoeff = new Float64Array(sim.active);
+  for (let e = 0; e < sim.eA.length; e++) {
+    const a = sim.eA[e], b = sim.eB[e], da = D[sim.comp[a]], db = D[sim.comp[b]];
+    const harm = (da > 0 && db > 0) ? 2 * da * db / (da + db) : 0;
+    sim.coeff[e] = harm / (sim.dx * sim.dx) * Math.sqrt(sim.frac[a] * sim.frac[b]);
+    sumCoeff[a] += sim.coeff[e]; sumCoeff[b] += sim.coeff[e];
+  }
+  let dtMin = Infinity;
+  for (let i = 0; i < sim.active; i++) {
+    const k = sim.comp[i] <= 2 ? simParams.clearance : 0;
+    const denom = sumCoeff[i] + sim.w[i] * k;
+    if (denom > 0) dtMin = Math.min(dtMin, sim.w[i] / denom);
+  }
+  sim.dtStable = dtMin;
+}
+function regionCellList(regionIndices) {
+  const key = regionIndices.join(",");
+  if (regionCellCache.has(key)) return regionCellCache.get(key);
+  const want = new Set(regionIndices), agg = new Map(), dx = sim.dx;
+  for (let i = 0; i < vol.X; i++) { const ci = (i / dx) | 0;
+    for (let j = 0; j < vol.Y; j++) { const cj = (j / dx) | 0, rowBase = (ci * sim.CY + cj) * sim.CZ;
+      const linBase = (i * vol.Y + j) * vol.Z;
+      for (let k = 0; k < vol.Z; k++) {
+        if (!want.has(vol.region[linBase + k])) continue;
+        const cell = rowBase + ((k / dx) | 0);
+        agg.set(cell, (agg.get(cell) || 0) + 1);
+      } } }
+  const cells = [], weights = [];
+  for (const [cell, n] of agg) { const idx = sim.id[cell]; if (idx >= 0) { cells.push(idx); weights.push(n / (dx * dx * dx)); } }
+  const out = { cells: Int32Array.from(cells), weights: Float32Array.from(weights) };
+  regionCellCache.set(key, out);
+  return out;
+}
+function hippocampusCells() {
+  return regionCellList(regions.filter(r => r.name.includes("Hippocampus")).map(r => r.index));
+}
+function selectedRegion() { return byIndex[+$("#simRegion").value] || regions[0]; }
+function injectCells() {
+  const kind = simParams.inject;
+  if (kind === "shell") return sim.compCells[1];
+  if (kind === "ventricles") return sim.compCells[2];
+  if (kind === "cortex") return sim.compCells[3];
+  const list = kind === "hippocampus" ? hippocampusCells() : regionCellList([selectedRegion().index]);
+  const out = [];
+  for (let n = 0; n < list.cells.length; n++) if (list.weights[n] >= 0.02) out.push(list.cells[n]);
+  return Int32Array.from(out.length ? out : Array.from(list.cells));
+}
+function weightedMean(cells, weights) {
+  let s = 0, w = 0;
+  if (weights) { for (let n = 0; n < cells.length; n++) { s += weights[n] * sim.c[cells[n]]; w += weights[n]; } }
+  else { for (let n = 0; n < cells.length; n++) { const i = cells[n]; s += sim.w[i] * sim.c[i]; w += sim.w[i]; } }
+  return w > 0 ? s / w : 0;
+}
+function simMetrics() {
+  let mass = 0, max = 0;
+  for (let i = 0; i < sim.active; i++) { mass += sim.w[i] * sim.c[i]; if (sim.c[i] > max) max = sim.c[i]; }
+  mass *= sim.dx * sim.dx * sim.dx;
+  let tissueVol = 0, above01 = 0, above001 = 0;
+  for (let comp = 3; comp < 6; comp++) for (const i of sim.compCells[comp]) {
+    tissueVol += sim.frac[i];
+    if (sim.c[i] > 0.1) above01 += sim.frac[i];
+    if (sim.c[i] > 0.01) above001 += sim.frac[i];
+  }
+  const tissueMean = (() => { let s = 0, w = 0;
+    for (let comp = 3; comp < 6; comp++) for (const i of sim.compCells[comp]) { s += sim.w[i] * sim.c[i]; w += sim.w[i]; }
+    return w > 0 ? s / w : 0; })();
+  return { time: sim.time, mass, max,
+    shell: weightedMean(sim.compCells[1]), ventricle: weightedMean(sim.compCells[2]),
+    cortex: weightedMean(sim.compCells[3]), wm: weightedMean(sim.compCells[4]),
+    tissue: tissueMean,
+    hippocampus: weightedMean(hippocampusCells().cells, hippocampusCells().weights),
+    selected: weightedMean(regionCellList([selectedRegion().index]).cells, regionCellList([selectedRegion().index]).weights),
+    fracAbove01: tissueVol ? above01 / tissueVol : 0,
+    fracAbove001: tissueVol ? above001 / tissueVol : 0 };
+}
+function recordHistory() {
+  const m = simMetrics();
+  sim.history.push({ t: sim.time, shell: m.shell, ventricle: m.ventricle, cortex: m.cortex,
+    wm: m.wm, hippocampus: m.hippocampus, selected: m.selected, tissue: m.tissue, mass: m.mass });
+  if (m.max > sim.heatRef) sim.heatRef = m.max;
+  return m;
+}
+function sourceAndClearance() {
+  const src = sim.bufSrc, k = sim.bufK; src.fill(0); k.fill(0);
+  for (let i = 0; i < sim.active; i++) {
+    const comp = sim.comp[i];
+    if (comp <= 2) k[i] = simParams.clearance;
+    if (simParams.scenario === "amyloid") {
+      if (comp >= 3) { src[i] = simParams.sourceRate * sim.syn[i] * sim.w[i]; k[i] = 0.001; }
+    }
+  }
+  if (simParams.scenario === "infusion") {
+    for (const i of injectCells()) src[i] += simParams.sourceRate * sim.w[i];
+  }
+  return { src, k };
+}
+const yieldFrame = () => new Promise(r => setTimeout(r, 0));
+async function stepSim(dtMin) {
+  if (!sim || simBusy) return false;
+  simBusy = true;
+  const token = simToken, { src, k } = sourceAndClearance();
+  const srcTotal = src.reduce((a, b) => a + b, 0);
+  let clearedStep = 0;
+  try {
+    if (simParams.method === "implicit") {
+      const n = sim.active, diag = sim.bufDiag, rhs = sim.bufRhs;
+      for (let i = 0; i < n; i++) { diag[i] = sim.w[i] * (1 + dtMin * k[i]); rhs[i] = sim.w[i] * sim.c[i] + dtMin * src[i]; }
+      for (let e = 0; e < sim.eA.length; e++) { const a = dtMin * sim.coeff[e]; diag[sim.eA[e]] += a; diag[sim.eB[e]] += a; }
+      const x = sim.bufX, r = sim.bufR, p = sim.bufP, Ap = sim.bufAp;
+      x.set(sim.c);
+      const matvec = (v, out) => {
+        for (let i = 0; i < n; i++) out[i] = sim.w[i] * (1 + dtMin * k[i]) * v[i];
+        for (let e = 0; e < sim.eA.length; e++) {
+          const a = dtMin * sim.coeff[e] * (v[sim.eA[e]] - v[sim.eB[e]]);
+          out[sim.eA[e]] += a; out[sim.eB[e]] -= a;
+        }
+      };
+      matvec(x, Ap);
+      let rs = 0, bn = 0;
+      for (let i = 0; i < n; i++) { r[i] = rhs[i] - Ap[i]; p[i] = r[i] / diag[i]; rs += r[i] * p[i]; bn += rhs[i] * rhs[i]; }
+      const tol = 1e-10 * Math.max(bn, 1e-30);
+      let iter = 0, sliceStart = performance.now();
+      while (rs > tol && iter < 600) {
+        matvec(p, Ap);
+        let pAp = 0; for (let i = 0; i < n; i++) pAp += p[i] * Ap[i];
+        const alpha = rs / pAp;
+        for (let i = 0; i < n; i++) { x[i] += alpha * p[i]; r[i] -= alpha * Ap[i]; }
+        let rs2 = 0; for (let i = 0; i < n; i++) { Ap[i] = r[i] / diag[i]; rs2 += r[i] * Ap[i]; }
+        const beta = rs2 / rs;
+        for (let i = 0; i < n; i++) p[i] = Ap[i] + beta * p[i];
+        rs = rs2; iter++;
+        if (performance.now() - sliceStart > 14) {
+          await yieldFrame(); sliceStart = performance.now();
+          if (token !== simToken) return false;
+        }
+      }
+      for (let i = 0; i < n; i++) { if (x[i] < 0 && x[i] > -1e-9) x[i] = 0; clearedStep += dtMin * k[i] * sim.w[i] * x[i]; }
+      sim.c.set(x);
+      lastStepInfo = `implicit, ${iter} CG iterations`;
+    } else {
+      const sub = Math.max(1, Math.ceil(dtMin / (0.9 * sim.dtStable)));
+      const h = dtMin / sub, cc = sim.bufX, dc = sim.bufR; cc.set(sim.c);
+      let sliceStart = performance.now();
+      for (let sStep = 0; sStep < sub; sStep++) {
+        dc.fill(0);
+        for (let e = 0; e < sim.eA.length; e++) {
+          const f = sim.coeff[e] * (cc[sim.eB[e]] - cc[sim.eA[e]]);
+          dc[sim.eA[e]] += f; dc[sim.eB[e]] -= f;
+        }
+        for (let i = 0; i < sim.active; i++) {
+          clearedStep += h * k[i] * sim.w[i] * cc[i];
+          cc[i] += h / sim.w[i] * (dc[i] + src[i] - k[i] * sim.w[i] * cc[i]);
+          if (cc[i] < 0 && cc[i] > -1e-9) cc[i] = 0;
+        }
+        if (performance.now() - sliceStart > 14) {
+          await yieldFrame(); sliceStart = performance.now();
+          if (token !== simToken) return false;
+        }
+      }
+      sim.c.set(cc);
+      lastStepInfo = `explicit, ${sub} sub-steps of ${(h * 60).toFixed(2)} s`;
+    }
+    if (token !== simToken) return false;
+    sim.time += dtMin;
+    sim.produced += dtMin * srcTotal * sim.dx * sim.dx * sim.dx;
+    sim.cleared += clearedStep * sim.dx * sim.dx * sim.dx;
+    const mNow = recordHistory();
+    updateSimReadout(mNow); drawSimChart(); renderCompare(mNow);
+    if (heatOn && transportRecolor) transportRecolor();
+    return true;
+  } finally { simBusy = false; }
+}
+function resetSim(note) {
+  simToken++; simPlaying = false; simAcc = 0;
+  const bp = $("#btnSimPlay"); bp.textContent = "Play"; bp.setAttribute("aria-pressed", "false");
+  sim.c.fill(0); sim.time = 0; sim.history = []; sim.produced = 0; sim.cleared = 0; sim.heatRef = 1;
+  if (simParams.scenario !== "amyloid") {
+    for (const i of injectCells()) sim.c[i] = 1;
+  }
+  const m = recordHistory();
+  sim.initialMass = m.mass;
+  lastStepInfo = "reset";
+  updateSimReadout(m); drawSimChart(); renderCompare(m);
+  if (heatOn && transportRecolor) transportRecolor();
+  if (note) $("#simStatus").textContent = note;
+}
+function updateSimReadout(mIn) {
+  const m = mIn || simMetrics();
+  const expected = sim.initialMass + sim.produced - sim.cleared;
+  const drift = expected > 1e-9 ? (m.mass - expected) / expected * 100 : 0;
+  const box = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  $("#simReadout").innerHTML =
+    box("Simulated time", `${sim.time.toFixed(0)} min`) +
+    box("Total solute (accessible vol.)", `${m.mass.toFixed(0)} c·mm³`) +
+    box("Brain tissue mean c", m.tissue.toFixed(3)) +
+    box("Shell mean c", m.shell.toFixed(3)) +
+    box("Tissue volume c > 0.1", `${(m.fracAbove01 * 100).toFixed(1)}%`) +
+    box("Max c", m.max.toFixed(3)) +
+    box("Solver grid", `${sim.dx} mm · ${sim.active.toLocaleString()} cells · ${sim.eA.length.toLocaleString()} faces`) +
+    box("Explicit stability limit", `dt ≤ ${(sim.dtStable * 60).toFixed(2)} s (Dmax ${sim.dmax} mm²/min)`) +
+    box("Last step", lastStepInfo) +
+    box("Mass balance drift", `${drift >= 0 ? "+" : ""}${drift.toFixed(3)}% vs initial + produced − cleared`);
+  $("#heatMax").textContent = `max c scale = ${sim.heatRef.toFixed(2)}`;
+}
+/* Concentration heatmap painted onto the 1 mm blocks */
+const HEAT_STOPS = [[35,42,61],[20,80,110],[20,145,155],[242,209,61],[230,80,50]];
+function heatRGB(c) {
+  const t = Math.sqrt(Math.min(1, Math.max(0, c / Math.max(sim ? sim.heatRef : 1, 1e-9)))) * (HEAT_STOPS.length - 1);
+  const i = Math.min(HEAT_STOPS.length - 2, Math.floor(t)), f = t - i;
+  return HEAT_STOPS[i].map((v, k) => Math.round(v + (HEAT_STOPS[i + 1][k] - v) * f));
+}
+function simHeatColor(i, j, k) {
+  if (!sim) return [70, 80, 95];
+  const idx = sim.id[(((i / sim.dx) | 0) * sim.CY + ((j / sim.dx) | 0)) * sim.CZ + ((k / sim.dx) | 0)];
+  return idx >= 0 ? heatRGB(sim.c[idx]) : [35, 42, 61];
+}
+let quadCellCache = { src: null, cells: null }, shellCellCache = { src: null, cells: null };
+function quadCells(quadVoxel, cache) {
+  if (cache.src === quadVoxel) return cache.cells;
+  const cells = new Int32Array(quadVoxel.length), YZ = vol.Y * vol.Z;
+  for (let q = 0; q < quadVoxel.length; q++) {
+    const lin = quadVoxel[q], i = Math.floor(lin / YZ), rem = lin - i * YZ,
+          j = Math.floor(rem / vol.Z), k = rem - j * vol.Z;
+    cells[q] = sim.id[(((i / sim.dx) | 0) * sim.CY + ((j / sim.dx) | 0)) * sim.CZ + ((k / sim.dx) | 0)];
+  }
+  cache.src = quadVoxel; cache.cells = cells;
+  return cells;
+}
+const HEAT_LUT = (() => { const lut = new Uint8Array(256 * 3);
+  for (let n = 0; n < 256; n++) { const t = n / 255 * (HEAT_STOPS.length - 1);
+    const i = Math.min(HEAT_STOPS.length - 2, Math.floor(t)), f = t - i;
+    for (let k = 0; k < 3; k++) lut[n * 3 + k] = Math.round(HEAT_STOPS[i][k] + (HEAT_STOPS[i + 1][k] - HEAT_STOPS[i][k]) * f); }
+  return lut; })();
+function recolorQuads(meshObj, quadVoxel, cache) {
+  if (!meshObj || !quadVoxel) return;
+  const attr = meshObj.geometry.getAttribute("color"), arr = attr.array;
+  const cells = quadCells(quadVoxel, cache), invRef = 1 / Math.max(sim.heatRef, 1e-9);
+  for (let q = 0; q < cells.length; q++) {
+    const c = cells[q] >= 0 ? sim.c[cells[q]] : 0;
+    const li = Math.min(255, Math.round(Math.sqrt(Math.min(1, Math.max(0, c * invRef))) * 255)) * 3;
+    const R = HEAT_LUT[li], G = HEAT_LUT[li + 1], B = HEAT_LUT[li + 2];
+    let o = q * 16;
+    for (let v = 0; v < 4; v++) { arr[o] = R; arr[o + 1] = G; arr[o + 2] = B; arr[o + 3] = 255; o += 4; }
+  }
+  attr.needsUpdate = true;
+}
+transportRecolor = function () {
+  if (!heatOn || !sim) return;
+  recolorQuads(mesh, quadVoxel, quadCellCache);
+  if (shellMesh) recolorQuads(shellMesh, shellQuadVoxel, shellCellCache);
+  $("#heatMax").textContent = `max c scale = ${sim.heatRef.toFixed(2)}`;
+};
+simConcAtVoxel = function (lin) {
+  if (!sim) return null;
+  const YZ = vol.Y * vol.Z, i = Math.floor(lin / YZ), rem = lin - i * YZ,
+        j = Math.floor(rem / vol.Z), k = rem - j * vol.Z;
+  const idx = sim.id[(((i / sim.dx) | 0) * sim.CY + ((j / sim.dx) | 0)) * sim.CZ + ((k / sim.dx) | 0)];
+  return idx >= 0 ? { c: sim.c[idx], t: sim.time, dx: sim.dx } : null;
+};
+function setHeat(on) {
+  heatOn = on;
+  $("#btnHeat").setAttribute("aria-pressed", String(on));
+  if (on) {
+    colorMode = "transport"; $("#colorMode").value = "transport"; renderLegend();
+    if (!csfOn) $("#btnCSF").click();       // shell rebuild recolors via hook
+    else if (transportRecolor) transportRecolor();
+  } else if (colorMode === "transport") {
+    colorMode = "region"; $("#colorMode").value = "region"; renderLegend(); queue();
+  }
+}
+/* Glymphatic particles + arrows: schematic compartment flow, not a
+   simulated velocity field. Cyan = influx shell -> tissue, orange =
+   efflux tissue -> shell/CSF. */
+let particleObj = null, arrowGroup = null, particleState = null;
+function buildParticles() {
+  if (particleObj) { scene.remove(particleObj); particleObj.geometry.dispose(); particleObj = null; }
+  if (arrowGroup) { scene.remove(arrowGroup); arrowGroup = null; }
+  const N_IN = 650, N_OUT = 450, N = N_IN + N_OUT;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  particleState = { pos, dir: new Float32Array(N * 3), speed: new Float32Array(N),
+    life: new Float32Array(N), kind: new Uint8Array(N) };
+  const spawn = (n, randomLife) => {
+    const kind = n < N_IN ? 0 : 1;
+    particleState.kind[n] = kind;
+    const pool = kind === 0 ? sim.compCells[1]
+      : sim.compCells[3 + ((Math.random() * 3) | 0)];
+    const cell = pool[(Math.random() * pool.length) | 0];
+    const cellLin = sim.cellLin[cell], ci = Math.floor(cellLin / (sim.CY * sim.CZ)),
+          crem = cellLin - ci * sim.CY * sim.CZ, cj = Math.floor(crem / sim.CZ), ck = crem - cj * sim.CZ;
+    const c = voxelToMm(vol, ci * sim.dx + sim.dx / 2 - 0.5, cj * sim.dx + sim.dx / 2 - 0.5, ck * sim.dx + sim.dx / 2 - 0.5);
+    pos[n * 3] = c[0] + (Math.random() - 0.5) * sim.dx;
+    pos[n * 3 + 1] = c[1] + (Math.random() - 0.5) * sim.dx;
+    pos[n * 3 + 2] = c[2] + (Math.random() - 0.5) * sim.dx;
+    let rx = pos[n * 3] - center.x, ry = pos[n * 3 + 1] - center.y, rz = pos[n * 3 + 2] - center.z;
+    const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+    const sgn = kind === 0 ? -1 : 1;
+    let dxv = sgn * rx + (Math.random() - 0.5) * 0.7,
+        dyv = sgn * ry + (Math.random() - 0.5) * 0.7,
+        dzv = sgn * rz + (Math.random() - 0.5) * 0.7;
+    const dl = Math.hypot(dxv, dyv, dzv) || 1;
+    particleState.dir[n * 3] = dxv / dl; particleState.dir[n * 3 + 1] = dyv / dl; particleState.dir[n * 3 + 2] = dzv / dl;
+    particleState.speed[n] = 7 + Math.random() * 9;
+    particleState.life[n] = randomLife ? Math.random() * 4 : 2.5 + Math.random() * 2.5;
+    const rgb = kind === 0 ? [0.35, 0.85, 1.0] : [1.0, 0.62, 0.3];
+    col[n * 3] = rgb[0]; col[n * 3 + 1] = rgb[1]; col[n * 3 + 2] = rgb[2];
+  };
+  particleState.spawn = spawn;
+  for (let n = 0; n < N; n++) spawn(n, true);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  particleObj = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.4, vertexColors: true,
+    transparent: true, opacity: 0.9, depthWrite: false, clippingPlanes: [clipPlane] }));
+  particleObj.frustumCulled = false; particleObj.visible = particlesOn;
+  scene.add(particleObj);
+  arrowGroup = new THREE.Group();
+  for (let a = 0; a < 10; a++) {
+    const th = a / 10 * Math.PI * 2, ph = 0.6 + (a % 3) * 0.55;
+    const dir = new THREE.Vector3(Math.cos(th) * Math.sin(ph), Math.sin(th) * Math.sin(ph), Math.cos(ph));
+    const pIn = center.clone().add(new THREE.Vector3(dir.x * 88, dir.y * 108, dir.z * 78));
+    arrowGroup.add(new THREE.ArrowHelper(dir.clone().negate(), pIn, 20, 0x59d8ff, 6, 3.5));
+    const th2 = th + 0.31;
+    const dir2 = new THREE.Vector3(Math.cos(th2) * Math.sin(ph), Math.sin(th2) * Math.sin(ph), Math.cos(ph));
+    const pOut = center.clone().add(new THREE.Vector3(dir2.x * 62, dir2.y * 78, dir2.z * 54));
+    arrowGroup.add(new THREE.ArrowHelper(dir2, pOut, 20, 0xff9e4d, 6, 3.5));
+  }
+  arrowGroup.visible = particlesOn;
+  scene.add(arrowGroup);
+}
+transportTick = function (dt) {
+  if (particlesOn && particleObj && particleState) {
+    const { pos, dir, speed, life, spawn } = particleState;
+    for (let n = 0; n < life.length; n++) {
+      life[n] -= dt;
+      if (life[n] <= 0) { spawn(n, false); continue; }
+      pos[n * 3] += dir[n * 3] * speed[n] * dt;
+      pos[n * 3 + 1] += dir[n * 3 + 1] * speed[n] * dt;
+      pos[n * 3 + 2] += dir[n * 3 + 2] * speed[n] * dt;
+    }
+    particleObj.geometry.getAttribute("position").needsUpdate = true;
+  }
+  if (simPlaying && !simBusy) {
+    simAcc += dt * (+$("#simSpeed").value);
+    if (simAcc >= 1) { simAcc = Math.min(simAcc - 1, 1); stepSim(1); }
+  }
+};
+/* Region concentration chart */
+const CHART_SERIES = [
+  ["shell", "Shell", "#59d8ff"], ["ventricle", "Ventricles", "#7ee2a8"],
+  ["cortex", "Cortex", "#f2d13d"], ["hippocampus", "Hippocampus", "#ff7eb6"],
+  ["selected", "Selected structure", "#c39bff"], ["tissue", "All tissue", "#e6e9ef"]];
+function drawSimChart() {
+  const cv = $("#simChart"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#0d1017"; ctx.fillRect(0, 0, W, H);
+  const hist = sim ? sim.history : [];
+  const tMax = Math.max(10, ...hist.map(h => h.t));
+  let cMax = 0.05;
+  for (const h of hist) for (const [key] of CHART_SERIES) if (h[key] != null) cMax = Math.max(cMax, h[key]);
+  const L = 54, R = 14, T = 16, B = 38, pw = W - L - R, ph = H - T - B;
+  ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.fillStyle = "#8b93a5"; ctx.font = "19px system-ui";
+  for (let g = 0; g <= 4; g++) {
+    const y = T + ph - ph * g / 4;
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+    ctx.fillText((cMax * g / 4).toFixed(2), 4, y + 6);
+    const x = L + pw * g / 4;
+    ctx.fillText(String(Math.round(tMax * g / 4)), x - 8, H - 12);
+  }
+  ctx.fillText("mean c", 4, 14); ctx.fillText("time (min)", W - 108, H - 12);
+  for (const [key, label, color] of CHART_SERIES) {
+    ctx.strokeStyle = color; ctx.lineWidth = key === "tissue" ? 2.6 : 2; ctx.beginPath();
+    let started = false;
+    for (const h of hist) {
+      if (h[key] == null) { started = false; continue; }
+      const x = L + pw * h.t / tMax, y = T + ph - ph * Math.min(1, h[key] / cMax);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  $("#simChartLegend").innerHTML = CHART_SERIES.map(([key, label, color]) =>
+    `<span class="lrow"><i class="sw" style="background:${color}"></i>${key === "selected" ? displayName(selectedRegion()) : label}</span>`).join("");
+}
+/* Material table, sliders, presets, export, compare */
+function renderMatTable() {
+  const rows = COMP_KEYS.slice(1).map(key => { const m = MAT[key];
+    return `<tr><td><b>${m.label}</b><br><span class="small">${m.dwi}</span></td><td>${m.deff}</td><td>${m.porosity}</td><td>${m.tort}</td><td class="small">${m.basis}</td></tr>`; }).join("");
+  $("#matTable").innerHTML = `<tr><th>Compartment</th><th>Deff mm²/min</th><th>Porosity</th><th>Tortuosity</th><th>Basis</th></tr>${rows}`;
+}
+const SLIDERS = [
+  { key: "shell", label: "Deff · subarachnoid / periarterial shell", log: true, basis: "Ray et al. surface periarterial 95 ± 40 mm²/min; >10,000× Dapp, convection dominant (Pe > 1000)." },
+  { key: "ventricle", label: "Deff · ventricles (CSF)", log: true, basis: "Fast CSF mixing proxy, anchored to Ray et al. branching periarterial 60 ± 20 mm²/min." },
+  { key: "cortex", label: "Deff · cortex (gray matter)", log: true, basis: "Ray et al. brain tissue 0.10 ± 0.04 mm²/min (10–25× Dapp); gray/white split is illustrative." },
+  { key: "wm", label: "Deff · white matter", log: true, basis: "Same brain-tissue anchor; modeled DWI class is anisotropic but fiber direction is unknown, so Deff stays isotropic." },
+  { key: "deep", label: "Deff · deep / cerebellar / brainstem", log: true, basis: "Ray et al. brain tissue 0.10 ± 0.04 mm²/min." },
+  { key: "porosity", label: "Tissue porosity (accessible volume fraction)", min: 0.05, max: 0.4, step: 0.01, basis: "Modeled interstitial volume fraction ~0.2. Scales accessible volume and mass; Deff already lumps sub-grid transport, so it is not double-counted in the Laplacian." },
+  { key: "source", label: "Source rate (infusion / production)", min: 0, max: 0.1, step: 0.005, basis: "Concentration per minute. Amyloid-style production is weighted by the modeled synapse index; infusion adds to the chosen compartment." },
+  { key: "clearance", label: "CSF clearance / efflux rate", min: 0, max: 0.2, step: 0.005, basis: "First-order sink (per minute) in shell + ventricles. Zero keeps a tracer bolus mass-conserving; watch the mass-balance drift readout." },
+];
+function sliderValue(def) {
+  if (def.log) return MAT[def.key].deff;
+  if (def.key === "porosity") return MAT.cortex.porosity;
+  if (def.key === "source") return simParams.sourceRate;
+  return simParams.clearance;
+}
+function buildSliders() {
+  const host = $("#simSliders"); host.innerHTML = "";
+  for (const def of SLIDERS) {
+    const wrap = document.createElement("div"); wrap.className = "simslider";
+    const fmt = v => def.log ? (v >= 10 ? v.toFixed(0) : v >= 0.1 ? v.toFixed(2) : v.toFixed(3)) + " mm²/min"
+      : def.key === "porosity" ? v.toFixed(2) : v.toFixed(3) + " /min";
+    wrap.innerHTML = `<div class="row"><label>${def.label}</label><span class="val"></span></div>` +
+      (def.log
+        ? `<input type="range" min="-3" max="2.3" step="0.01" aria-label="${def.label}">`
+        : `<input type="range" min="${def.min}" max="${def.max}" step="${def.step}" aria-label="${def.label}">`) +
+      `<div class="basis">${def.basis}</div>`;
+    const input = wrap.querySelector("input"), val = wrap.querySelector(".val");
+    const sync = () => { const v = sliderValue(def); input.value = def.log ? Math.log10(v) : v; val.textContent = fmt(v); };
+    def.sync = sync; sync();
+    input.oninput = () => {
+      const v = def.log ? Math.pow(10, +input.value) : +input.value;
+      if (def.log) MAT[def.key].deff = Math.round(v * 1000) / 1000;
+      else if (def.key === "porosity") { MAT.cortex.porosity = MAT.wm.porosity = MAT.deep.porosity = v; }
+      else if (def.key === "source") simParams.sourceRate = v;
+      else simParams.clearance = v;
+      val.textContent = fmt(sliderValue(def));
+      updateSimCoeffs(); renderMatTable(); updateSimReadout();
+    };
+    host.appendChild(wrap);
+  }
+}
+function syncSliders() { SLIDERS.forEach(d => d.sync && d.sync()); }
+function setDeffs(shell, ventricle, cortex, wm, deep) {
+  MAT.shell.deff = shell; MAT.ventricle.deff = ventricle; MAT.cortex.deff = cortex;
+  MAT.wm.deff = wm; MAT.deep.deff = deep;
+  updateSimCoeffs(); syncSliders(); renderMatTable();
+}
+function downloadFile(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function paramsObject() {
+  return { model: "Minecraft for the Brain solute transport lab",
+    equation: "dc/dt = div(Deff grad c) + source - clearance",
+    method: simParams.method + " finite differences on the 6-face neighbor graph, harmonic-mean face coefficients",
+    citation: "Ray et al. 2021, Fluids and Barriers of the CNS 18:55, doi:10.1186/s12987-021-00290-z (mouse DCE-MRI gadoteridol Deff values)",
+    geometry: "FreeSurfer aparc+aseg cvs_avg35_inMNI152 average brain, 1 mm blocks, 112 structures; transport cells aggregate the atlas",
+    solver: { cell_mm: sim.dx, active_cells: sim.active, faces: sim.eA.length,
+      explicit_stability_limit_min: sim.dtStable, simulated_time_min: sim.time },
+    scenario: simParams.scenario, inject_into: simParams.inject, mode: simParams.mode,
+    source_rate_per_min: simParams.sourceRate, csf_clearance_per_min: simParams.clearance,
+    compartments: Object.fromEntries(COMP_KEYS.slice(1).map(k => [k, { ...MAT[k] }])),
+    assumptions: ["Deff lumps diffusion, dispersion and perivascular convection below grid scale",
+      "Shell is a subarachnoid + surface periarterial proxy compartment, not segmented vasculature",
+      "Mouse tracer Deff values applied to human average geometry for illustration",
+      "Porosity scales accessible volume/mass; isotropic Deff per compartment (no fiber direction)",
+      "Amyloid-style scenario is illustrative, not a validated disease model"],
+    metrics: simMetrics() };
+}
+function renderCompare(mIn) {
+  const el = $("#simCompare");
+  if (!savedA) { el.textContent = "Compare: save a run as A, change the preset or parameters, rerun, and the two runs are compared here on identical anatomy."; return; }
+  const m = mIn || simMetrics(), a = savedA.metrics;
+  const row = (label, va, vb, f) => `<tr><td>${label}</td><td>${f(va)}</td><td>${f(vb)}</td></tr>`;
+  el.innerHTML = `<b style="color:var(--fg)">Run A (${savedA.label}, t = ${a.time.toFixed(0)} min) vs current (${simParams.mode}, t = ${m.time.toFixed(0)} min)</b>` +
+    `<table id="compareTable"><tr><th>Metric</th><th>A</th><th>Current</th></tr>` +
+    row("Tissue mean c", a.tissue, m.tissue, v => v.toFixed(3)) +
+    row("Shell mean c", a.shell, m.shell, v => v.toFixed(3)) +
+    row("Hippocampus mean c", a.hippocampus, m.hippocampus, v => v.toFixed(3)) +
+    row("Tissue volume c > 0.1", a.fracAbove01, m.fracAbove01, v => (v * 100).toFixed(1) + "%") +
+    row("Total solute c·mm³", a.mass, m.mass, v => v.toFixed(0)) + `</table>`;
+}
+/* Transport UI wiring */
+(function initTransport() {
+  const sel = $("#simRegion");
+  [...regions].sort((a, b) => displayName(a).localeCompare(displayName(b))).forEach(r => {
+    const o = document.createElement("option");
+    o.value = r.index; o.textContent = `${displayName(r)} · ${labelT[r.tissue]}`;
+    sel.appendChild(o);
+  });
+  const hip = regions.find(r => r.name === "Left-Hippocampus");
+  if (hip) sel.value = hip.index;
+  buildSliders(); renderMatTable();
+  buildSimGrid(3);
+  $("#simModeStatus").textContent = "Effective transport preset: periarterial shell Deff 95, ventricles 60, tissue ~0.10 mm²/min (Ray et al. mouse values). Press Play, or fast-forward 10 minutes.";
+  resetSim("Tracer injected into the subarachnoid / periarterial shell at c = 1. Press Play to watch it exchange into tissue, or switch to diffusion only and compare how far Dapp alone gets.");
+  $("#btnSimPlay").onclick = (e) => {
+    simPlaying = !simPlaying; simAcc = 0;
+    e.currentTarget.textContent = simPlaying ? "Pause" : "Play";
+    e.currentTarget.setAttribute("aria-pressed", String(simPlaying));
+    if (simPlaying) setHeat(true);
+  };
+  $("#btnSimStep").onclick = async () => { setHeat(true); await stepSim(1); };
+  $("#btnSimFF").onclick = async () => {
+    setHeat(true);
+    const token = simToken;
+    $("#simStatus").textContent = "Fast-forwarding 10 simulated minutes…";
+    for (let sStep = 0; sStep < 10 && token === simToken; sStep++) {
+      if (!await stepSim(1)) break;
+      $("#simStatus").textContent = `Fast-forwarding… t = ${sim.time.toFixed(0)} min`;
+    }
+    if (token === simToken) {
+      const m = simMetrics();
+      $("#simStatus").textContent = `t = ${sim.time.toFixed(0)} min · tissue mean c = ${m.tissue.toFixed(3)} · ${(m.fracAbove01 * 100).toFixed(1)}% of tissue volume above c = 0.1 · ${lastStepInfo}.`;
+    }
+  };
+  $("#btnSimReset").onclick = () => resetSim("Reset and re-injected. Same anatomy, same parameters: change one thing and rerun to compare.");
+  $("#simScenario").onchange = (e) => { simParams.scenario = e.target.value; resetSim(
+    simParams.scenario === "amyloid" ? "Production/clearance scenario: solute is produced in tissue weighted by the modeled synapse index and cleared in the CSF compartments. Illustrative only."
+    : simParams.scenario === "infusion" ? "Continuous infusion into the chosen compartment at the source rate below."
+    : "Tracer bolus: injected once at c = 1, then pure transport (plus any CSF clearance you set)."); };
+  $("#simInject").onchange = (e) => { simParams.inject = e.target.value; resetSim(); };
+  $("#simMethod").onchange = (e) => { simParams.method = e.target.value; updateSimReadout();
+    $("#simStatus").textContent = simParams.method === "explicit"
+      ? `Explicit finite differences: stability needs dt ≤ ${(sim.dtStable * 60).toFixed(2)} s at Dmax ${sim.dmax} mm²/min, so each simulated minute is sub-stepped automatically.`
+      : "Implicit finite differences (backward Euler + conjugate gradients): unconditionally stable, which is what makes the stiff periarterial coefficient practical."; };
+  $("#simRes").onchange = (e) => {
+    const dx = +e.target.value;
+    $("#simStatus").textContent = `Rebuilding solver grid at ${dx} mm…`;
+    setTimeout(() => { buildSimGrid(dx); quadCellCache.src = null; shellCellCache.src = null;
+      if (particlesOn) buildParticles();
+      resetSim(dx === 1
+        ? `True 1 mm solver grid: ${sim.active.toLocaleString()} active cells, every labeled block plus shell is a solver cell. Steps are heavy and chunked; explicit stepping at 1 mm needs hundreds of sub-steps per simulated minute, implicit is recommended.`
+        : `Solver grid rebuilt: ${dx} mm cells, ${sim.active.toLocaleString()} active cells aggregated from the 1 mm atlas. Anatomy stays 1 mm; transport detail is ${dx} mm.`); }, 30);
+  };
+  $("#simRegion").onchange = () => {
+    for (const h of sim.history) h.selected = null;
+    recordHistory(); sim.history.pop();
+    const m = simMetrics();
+    sim.history.push({ t: sim.time, shell: m.shell, ventricle: m.ventricle, cortex: m.cortex, wm: m.wm,
+      hippocampus: m.hippocampus, selected: m.selected, tissue: m.tissue, mass: m.mass });
+    drawSimChart();
+    $("#simStatus").textContent = `Tracking ${displayName(selectedRegion())} in the chart (mean c = ${m.selected.toFixed(3)} now). Choose "Selected structure" under Inject into, then Reset + inject, to start a tracer there.`;
+  };
+  $("#btnHeat").onclick = () => setHeat(!heatOn);
+  $("#btnParticles").onclick = (e) => {
+    particlesOn = !particlesOn;
+    e.currentTarget.setAttribute("aria-pressed", String(particlesOn));
+    if (particlesOn && !particleObj) buildParticles();
+    if (particleObj) particleObj.visible = particlesOn;
+    if (arrowGroup) arrowGroup.visible = particlesOn;
+    $("#simStatus").textContent = particlesOn
+      ? "Glymphatic schematic on: cyan particles/arrows = influx from the subarachnoid/periarterial shell into tissue; orange = efflux toward perivenous/CSF compartments. Schematic flow, not a simulated velocity field."
+      : "Glymphatic schematic off.";
+  };
+  $("#btnInjectMode").onclick = (e) => {
+    injectMode = !injectMode;
+    e.currentTarget.setAttribute("aria-pressed", String(injectMode));
+    $("#simStatus").textContent = injectMode
+      ? "Click any block in the brain: the tracer will be injected into that block's structure."
+      : "Click-to-inject off. Clicking a block pins it again.";
+  };
+  transportClickHook = function (h) {
+    if (!injectMode) return false;
+    const reg = byIndex[vol.region[h.lin]];
+    $("#simRegion").value = reg.index;
+    simParams.inject = "structure"; $("#simInject").value = "structure";
+    if (simParams.scenario === "amyloid") { simParams.scenario = "tracer"; $("#simScenario").value = "tracer"; }
+    injectMode = false; $("#btnInjectMode").setAttribute("aria-pressed", "false");
+    setHeat(true);
+    resetSim(`Injected tracer into ${displayName(reg)} at c = 1. Press Play or fast-forward to watch it spread through the 6-face neighbor graph.`);
+    return true;
+  };
+  $("#btnPresetRay").onclick = () => {
+    simParams.mode = "effective (Ray et al. Deff)"; simParams.scenario = "tracer"; simParams.inject = "shell"; simParams.clearance = 0;
+    $("#simScenario").value = "tracer"; $("#simInject").value = "shell";
+    setDeffs(95, 60, 0.12, 0.08, 0.10); syncSliders(); setHeat(true);
+    $("#simModeStatus").textContent = "Effective transport: shell 95, ventricles 60, tissue ~0.10 mm²/min. Deff lumps diffusion + dispersion + perivascular convection, so tracer races around the shell and exchanges into tissue.";
+    resetSim("Effective-transport preset loaded, tracer in the shell. Fast-forward 10 minutes, save as A, then try diffusion only.");
+  };
+  $("#btnPresetDiff").onclick = () => {
+    simParams.mode = "diffusion only (Dapp = 0.005)"; simParams.scenario = "tracer"; simParams.inject = "shell"; simParams.clearance = 0;
+    $("#simScenario").value = "tracer"; $("#simInject").value = "shell";
+    setDeffs(0.005, 0.005, 0.005, 0.005, 0.005); syncSliders(); setHeat(true);
+    $("#simModeStatus").textContent = "Diffusion only: every compartment at Dapp = 0.005 mm²/min, the apparent diffusivity of gadoteridol in tissue. Same anatomy, same injection: compare how little moves.";
+    resetSim("Diffusion-only preset loaded. Fast-forward 10 minutes and compare tissue mean c against the effective-transport run.");
+  };
+  $("#btnPresetAmyloid").onclick = () => {
+    simParams.mode = "amyloid-beta-style (illustrative)"; simParams.scenario = "amyloid";
+    simParams.sourceRate = 0.02; simParams.clearance = 0.05;
+    $("#simScenario").value = "amyloid";
+    setDeffs(95, 60, 0.12, 0.08, 0.10); syncSliders(); setHeat(true);
+    $("#simModeStatus").textContent = "Amyloid-beta-style sandbox: production in tissue weighted by the modeled synapse index, transport by Deff, clearance into shell + ventricles. Illustrative behavior only, not a validated disease model or clinical prediction.";
+    resetSim("Production/clearance preset loaded at c = 0. Play or fast-forward to watch solute accumulate where production is high and drain toward CSF.");
+  };
+  $("#btnExportParamsJson").onclick = () => downloadFile("transport-parameters.json", JSON.stringify(paramsObject(), null, 2), "application/json");
+  $("#btnExportParamsCsv").onclick = () => {
+    const lines = ["compartment,deff_mm2_per_min,porosity,tortuosity,dwi_class_modeled,basis"];
+    for (const key of COMP_KEYS.slice(1)) { const m = MAT[key];
+      lines.push([key, m.deff, m.porosity, m.tort, `"${m.dwi}"`, `"${m.basis}"`].join(",")); }
+    lines.push(`source_rate_per_min,${simParams.sourceRate}`, `csf_clearance_per_min,${simParams.clearance}`,
+      `solver_cell_mm,${sim.dx}`, `method,${simParams.method}`, `scenario,${simParams.scenario}`);
+    downloadFile("transport-parameters.csv", lines.join("\n"), "text/csv");
+  };
+  $("#btnExportCurves").onclick = () => {
+    const lines = [`time_min,shell,ventricles,cortex,white_matter,hippocampus,selected_${displayName(selectedRegion()).replace(/[^A-Za-z0-9]+/g, "_")},all_tissue,total_solute_c_mm3`];
+    for (const h of sim.history) lines.push([h.t, h.shell, h.ventricle, h.cortex, h.wm, h.hippocampus,
+      h.selected == null ? "" : h.selected, h.tissue, h.mass].map(v => typeof v === "number" ? v.toFixed(6) : v).join(","));
+    downloadFile("transport-time-curves.csv", lines.join("\n"), "text/csv");
+  };
+  $("#btnSimSaveA").onclick = () => {
+    savedA = { label: simParams.mode, metrics: simMetrics() };
+    renderCompare();
+    $("#simStatus").textContent = `Saved run A (${savedA.label}, t = ${sim.time.toFixed(0)} min). Change the preset or sliders, rerun, and compare below.`;
+  };
+  $("#colorMode").addEventListener("change", (e) => {
+    if (e.target.value === "transport") setHeat(true);
+    else if (heatOn) { heatOn = false; $("#btnHeat").setAttribute("aria-pressed", "false"); }
+  });
+})();
 
 /* Guided tours. Each tour isolates only structures labeled in this
    112-structure atlas and flies a captioned camera path between them.
@@ -7789,6 +8638,7 @@ function makeStructureTour(g) {
 // ---------- shareable view via URL hash: #color=depth&x=0-70&y=..&z=..&only=hippocampus&view=right ----------
 const H = new URLSearchParams(location.hash.slice(1));
 if (H.get("color") in colorFns) { colorMode = H.get("color"); $("#colorMode").value = colorMode; }
+if (colorMode === "transport") { heatOn = true; $("#btnHeat").setAttribute("aria-pressed", "true"); renderLegend(); if (!csfOn) $("#btnCSF").click(); }
 axes.forEach(([n], a) => { const m = /^(\d+)-(\d+)$/.exec(H.get(n) || ""); if (m) { box[a * 2] = +m[1]; box[a * 2 + 1] = +m[2]; $(`#${n}0`).value = m[1]; $(`#${n}1`).value = m[2]; } });
 if (H.get("only")) { const q = H.get("only").toLowerCase(); visible.fill(0); regions.forEach(r => { if (searchText(r).includes(q)) visible[r.index] = 1; }); syncChecks(); }
 const VIEWS = { left: [-230, 0, 0], right: [230, 0, 0], top: [0, 0, 260], front: [0, 260, 0], back: [0, -260, 0] };
@@ -7804,6 +8654,7 @@ $("#top").appendChild(info);
 let t0 = performance.now();
 renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
   if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
+  if (transportTick) transportTick(dt);
   updateCutaway(); updateNavReadout(t);
   renderer.render(scene, camera); });
 
