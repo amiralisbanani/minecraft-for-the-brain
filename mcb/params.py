@@ -23,7 +23,7 @@ KNOWN_PARAMETERS = {
     "perfusion_cbf": "cerebral blood flow (e.g. from ASL MRI maps or literature)",
     "diffusion_coeff": "effective diffusion coefficient of the solute being modeled in tissue",
     "clearance_rate": "first-order clearance rate of the solute being modeled",
-    "production_rate_per_synapse": "solute production per synapse per unit time (model-specific, e.g. EE model)",
+    "production_rate_per_synapse": "solute production per synapse per unit time (model-specific)",
 }
 
 

@@ -1,16 +1,21 @@
 # Data sources and licensing
 
-Nothing in this repo is simulated or invented: every block comes from a real MRI-derived segmentation.
+Every block comes from a real MRI-derived segmentation. Layers that cannot be measured from this dataset
+(DWI class, synapse density, perfusion, pressure waves) are modeled in the explorer and labeled as modeled;
+see SCOPE.md.
 
 ## Used in the demo (bundled via the `atlasreader` PyPI package, not committed here)
 | Item | What it is | Terms |
 |---|---|---|
-| `atlas_desikan_killiany.nii.gz` | FreeSurfer `aparc+aseg.mgz` from `subjects/cvs_avg35_inMNI152` (FreeSurfer 6.0), 1 mm | FreeSurfer license (registration required). Check whether publishing derived label volumes is allowed before hosting `viewer/data/` publicly. |
+| `atlas_desikan_killiany.nii.gz` | FreeSurfer `aparc+aseg.mgz` from `subjects/cvs_avg35_inMNI152` (FreeSurfer 6.0), 1 mm, an average of 35 MRI scans | FreeSurfer license (registration required) |
 
-`viewer/data/` is git-ignored. Generate it with `mcb build-demo`, or better, from a subject whose license clearly allows
-redistribution of derived files (below).
+The explorer's standalone `index.html` embeds the demo block data. Separately generated label volumes
+(`viewer/data/`) are git-ignored and produced locally with `mcb build-demo`; for new derived releases, prefer
+a subject or atlas whose license clearly allows redistribution (below, and DATASETS.md).
 
-## Sources for real per-subject / population data (verify each license and data-use agreement yourself)
+## Sources for per-subject and population data
+
+Licenses and data-use agreements are verified at the source before any dataset is incorporated.
 - **OpenNeuro** (openneuro.org): BIDS-formatted open datasets, many under CC0; terms are set per dataset.
 - **IXI** (brain-development.org): ~600 healthy-subject T1 scans; released openly, check its stated license.
 - **ADNI** (adni.loni.usc.edu): thousands of scans including Alzheimer's cohorts, directly relevant to amyloid work. Requires an
@@ -19,9 +24,10 @@ redistribution of derived files (below).
 - **MNI152 / ICBM templates** (Fonov et al. 2011) for standard space.
 
 ## Pipeline from raw scans
-1. Download T1w scans (BIDS).
-2. `scripts/freesurfer_batch.sh <bids_dir> <out_dir>` runs `recon-all` then `mcb build` per subject.
-3. Each subject gives a native-space block model; register to MNI152 only if cross-subject block correspondence is needed.
+
+Download T1w scans (BIDS), segment each subject (FreeSurfer `recon-all`, or an equivalent segmenter), then
+build a native-space block model per subject with `mcb build`. Registration to MNI152 is only needed where
+cross-subject block correspondence is required.
 
 ## Citations
 - Fischl B. et al. (2002) Whole brain segmentation. *Neuron* 33:341-355.

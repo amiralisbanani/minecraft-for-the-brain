@@ -1,4 +1,4 @@
-"""Transport on the block graph + operator splitting with a user-supplied reaction model (e.g. the EE model).
+"""Transport on the block graph + operator splitting with a user-supplied reaction model (e.g. an amyloid-beta reaction model).
 
 Physics: finite-volume diffusion on a regular grid of cubes. Between neighboring blocks i,j the conductance is
 the harmonic mean of the two blocks' diffusion coefficients divided by h^2. Domain boundary = no flux.
@@ -54,7 +54,7 @@ def implicit_step(W, c, dt, production=None, clearance=None, tol=1e-10, maxiter=
 class SplitSimulator:
     """Lie splitting: transport (implicit diffusion) then reaction (user callable) each step.
 
-    reaction(c, dt) -> c_new must be vectorized over blocks; wrap the EE model's per-compartment kinetics there,
+    reaction(c, dt) -> c_new must be vectorized over blocks; wrap the reaction model's per-compartment kinetics there,
     with per-block parameters from ParameterSet.per_block(...).
     """
 

@@ -24,15 +24,14 @@ anything, because terms change.
    probabilities and per-region volume distributions, stratified by age, sex, and diagnosis where the
    source data allow it. See "Ingestion and aggregation plan" below.
 
-So the working rule for this project, per Amirali's instruction (free only, no license or DUA hassle):
+So the working rule for this project is free and open only, with no license or DUA barrier to redistribution:
 
 - **Tier 1, incorporate now:** open download, no account, CC0 or CC BY or an equivalent permissive
   notice. Derived block models and label volumes can be redistributed publicly with attribution.
 - **Tier 2, free download but license conditions:** non-commercial and/or share-alike terms. Usable for
   research and for a separately licensed, clearly labeled release. Not mixed into the Tier 1 artifact.
 - **Tier 3, DUA or application required:** free of charge in most cases, but not open access in the
-  download-and-redistribute sense. Cataloged for completeness and for future application by Amirali
-  himself. **Not incorporated, and no application has been submitted in his name.**
+  download-and-redistribute sense. Cataloged for completeness and possible future application. **Not incorporated.**
 
 ## Tier 1: truly open, incorporable now
 
@@ -110,16 +109,15 @@ Notes on Tier 2:
 
 ## Tier 3: free of charge, but DUA or application required. Not incorporated.
 
-Nothing in this section has been applied for, and nothing should be submitted in Amirali's name
-without his explicit go-ahead. These cohorts are listed so the catalog is honest about where the
-biggest and most disease-relevant data actually live, and so the application steps are ready if he
-decides the science is worth the paperwork.
+No applications have been submitted for these cohorts. They are listed so the catalog is honest about
+where the biggest and most disease-relevant data actually live, with the application steps documented
+for a future decision.
 
 ### OASIS-3 (Washington University in St. Louis)
 
-The dataset Amirali asked about specifically. It is free, and it is excellent for aging and Alzheimer
-disease questions. It is **not** open download, and its DUA forbids redistributing the data, so
-OASIS-3-derived per-subject block models cannot be published in this repo or viewer.
+Free, and excellent for aging and Alzheimer disease questions. It is **not** open download, and its DUA
+forbids redistributing the data, so OASIS-3-derived per-subject block models cannot be published in
+this repository or the explorer.
 
 - **What it is:** retrospective compilation from the WUSTL Knight ADRC over about 30 years.
   1,378 participants, ages 42 to 95: 755 cognitively normal and 622 at various stages of cognitive
@@ -151,7 +149,7 @@ OASIS-3-derived per-subject block models cannot be published in this repo or vie
   that benefited from the data.
 - **What that means here:** even after approval, per-subject OASIS-3 block models stay private.
   Aggregate statistics are the usual publishable output, with acknowledgment. That is a research
-  decision for Amirali, not a repo ingestion step.
+  decision, not a repository ingestion step.
 
 Sources: https://sites.wustl.edu/oasisbrains/datasets/ ,
 https://sites.wustl.edu/oasisbrains/home/access/ ,
@@ -254,9 +252,9 @@ well under 50 MB. Nothing restricted was downloaded, and the sample was saved on
 - Conclusion: Tier 1 ingestion is feasible from this environment today. The bottleneck is
   segmentation compute, not data access.
 
-## Ingestion and aggregation plan
+## Ingestion and aggregation: next steps
 
-Concrete pipeline, in priority order. Steps 1 to 3 are incorporable now under Tier 1 terms.
+Planned pipeline, in priority order. Steps 1 to 3 are incorporable under Tier 1 terms.
 
 1. **Template model (immediate, redistributable).** Build the public demo from CerebrA labels on
    MNI152NLin2009cSym at 1 mm. Ship `viewer/data/` with CerebrA CC0 attribution and the MNI
@@ -268,11 +266,10 @@ Concrete pipeline, in priority order. Steps 1 to 3 are incorporable now under Ti
 3. **Second cohort: OpenNeuro ds000030 (CC0), then other large CC0 T1w datasets** chosen by explicit
    criteria: 1 mm T1w, documented age and sex, diagnosis labels, defaced. Each new dataset gets a
    provenance record before ingestion, not after.
-4. **Tier 2 cohorts (IXI first)** only as a separately licensed artifact, if Amirali wants the extra
-   healthy-adult N and accepts CC BY-SA terms on that artifact. Never merged into the Tier 1 files.
-5. **Tier 3 cohorts (OASIS-3, ADNI, HCP, Cam-CAN)** only if Amirali personally applies and accepts
-   that participant-level derivatives stay private. UK Biobank only inside a funded institutional
-   project. No applications are submitted by this project on his behalf.
+4. **Tier 2 cohorts (IXI first)** only as a separately licensed artifact under CC BY-SA terms.
+   Never merged into the Tier 1 files.
+5. **Tier 3 cohorts (OASIS-3, ADNI, HCP, Cam-CAN)** only through a formal application, with
+   participant-level derivatives staying private. UK Biobank only inside a funded institutional project.
 
 Per-subject processing, BIDS in, blocks out:
 
@@ -304,8 +301,8 @@ Population aggregation in common space, which is where accuracy actually comes f
 
 Compute honesty: FastSurfer segmentation is minutes per subject with a GPU and substantially slower
 on CPU; `recon-all` is hours per subject. A 464 subject cohort is days of CPU time or a modest GPU
-cluster run. Budget for that before promising population numbers, and test the full chain on one
-subject (the ds000030 sample above is a suitable test case) before any batch run.
+cluster run. Population numbers should not be promised before that compute is budgeted, and the full chain should
+be tested on one subject (the ds000030 sample above is a suitable test case) before any batch run.
 
 ## Priority summary
 

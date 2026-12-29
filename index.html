@@ -228,53 +228,78 @@
     #minimap { width:84px; height:106px; }
     .tourgrid { grid-template-columns:1fr 1fr; }
   }
+
+  /* Polish: finished panel hierarchy, calmer chrome */
+  :root { --bg:#0a0c11; --panel:#12161f; --panel2:#171c28; --line:#232a3a; --fg:#e8ecf3; --dim:#98a2b5; --acc:#7db0ff; }
+  html,body { font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; }
+  #side { background:linear-gradient(180deg,#141926 0,var(--panel) 220px); scrollbar-width:thin; scrollbar-color:#2c3548 transparent; }
+  #side::-webkit-scrollbar, #list::-webkit-scrollbar { width:8px; }
+  #side::-webkit-scrollbar-thumb, #list::-webkit-scrollbar-thumb { background:#2c3548; border-radius:4px; }
+  #side h1 { font-size:1.45em; font-weight:700; margin:16px 16px 4px; letter-spacing:-.01em; }
+  #side .sub { margin:0 16px 10px; line-height:1.5; }
+  #credit { margin:0 16px 8px; line-height:1.45; }
+  #stats { margin:0 16px 10px; }
+  #textsize { margin:0 16px 12px; }
+  .block { padding:14px 16px; }
+  .block h2 { font-size:1.08em !important; font-weight:650; margin:0 0 8px !important; letter-spacing:.01em; }
+  button, select, input[type=search] { background:var(--panel2); border-radius:8px; padding:5px 10px; transition:border-color .15s,background .15s; }
+  button:hover, select:hover { background:#1d2434; }
+  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline:2px solid var(--acc); outline-offset:1px; }
+  .small { line-height:1.5; }
+  details.about { margin:0 16px 12px; }
+  details.about summary { list-style:none; display:flex; justify-content:space-between; align-items:center;
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:8px 12px; color:var(--fg); font-weight:600; }
+  details.about summary::-webkit-details-marker { display:none; }
+  details.about summary::after { content:"+"; color:var(--dim); font-weight:400; }
+  details.about[open] summary::after { content:"\2212"; }
+  details.about ul { margin:8px 2px 0 16px; }
+  details.about li { margin:6px 0; }
+  #hud, #navreadout, #caption, #flightCap, #minimapWrap { backdrop-filter:blur(6px); border-radius:10px; }
+  #help { background:rgba(16,20,29,.72); border:1px solid var(--line); border-radius:8px; padding:6px 10px; backdrop-filter:blur(6px); }
+  .tourbtn { border-radius:10px; }
+  .simread div, .flow .fc { border-radius:10px; }
+  @media (prefers-reduced-motion: reduce) { button, select, input[type=search] { transition:none; } }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="side">
     <h1>Minecraft for the Brain</h1>
-    <div class="sub">Every block is a 1 mm voxel of a real MRI segmentation, wired to its 6 face neighbors: the same stencil that runs the solute-transport solver below.</div>
-    <div id="credit">Made by <a href="https://amiralibanani.com" target="_blank" rel="noopener" title="Amirali Banani — amiralibanani.com">Amirali Banani, Neuroscience Student at the University of Washington</a></div>
+    <div class="sub">1.4 million 1&nbsp;mm blocks from a real MRI segmentation, each wired to its six face neighbors.</div>
+    <div id="credit">Made by <a href="https://www.amiralibanani.com/" target="_blank" rel="noopener" title="Amirali Banani — amiralibanani.com">Amirali Banani, Neuroscience Student at the University of Washington</a></div>
     <div id="stats">Loading block count and source...</div>
-    <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button><span class="small">Drag the divider to resize this panel</span></div>
+    <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button></div>
     <details class="about"><summary>About this model and its limits</summary>
       <ul>
-        <li><b>Data source:</b> real MRI-derived segmentation, FreeSurfer aparc+aseg of the cvs_avg35_inMNI152 average brain (via the atlasreader package). Citations: Fischl et al. 2002, Neuron 33:341; Desikan et al. 2006, NeuroImage 31:968. One average brain: boundaries are atlas-derived estimates, not a measurement of any individual.</li>
-        <li><b>What is in the model:</b> 1,423,745 blocks at 1 x 1 x 1 mm, labeled into 112 anatomical structures. Every labeled voxel of the segmentation is a block; nothing is drawn in by hand and no structures are invented.</li>
-        <li><b>Nucleus accumbens:</b> present, as Left Nucleus accumbens (Accumbens-area, 894 blocks) and Right (1,139 blocks). Search "nucleus accumbens" to find it.</li>
-        <li><b>Dopaminergic structures:</b> they are part of the normal structure list, not a separate model: nucleus accumbens, caudate, putamen and pallidum (left/right), Brain-Stem and VentralDC (ventral diencephalon, left/right), and medial orbitofrontal cortex and rostral anterior cingulate (left/right). Use the search box or the "only" button on any of them to isolate it.</li>
-        <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
-        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)", "Synapse density (modeled)" and "Transport concentration (simulated)", "Perfusion / CBF (modeled)", "Pressure wave (modeled)", "Activity demand (modeled)" and "Arterial territory (approximate)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
-        <li>1 mm MRI cannot resolve cortical layers (including layer 5), synapses, or the perivascular network. The depth view is a coarse inner-to-outer coordinate, and the transport solver handles the unresolved scales the way macroscopic transport modeling does: a single effective diffusivity (Deff) per compartment lumps diffusion, dispersion and perivascular convection below grid scale into one measurable coefficient (Ray et al. 2021). The limit becomes the model form, not a missing mesh.</li>
-        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine. Minecraft Java Edition is a custom Java engine using LWJGL/OpenGL (its Blaze3D rendering layer); Bedrock Edition is custom C++ with the RenderDragon renderer. The voxel techniques worth borrowing are chunked meshing (Minecraft rebuilds 16 x 16 x 16 block sections), exposed-face culling (only faces touching air or a different visible region are drawn), and batched draw calls. This atlas is static, so instead of chunks the whole brain is meshed as one batched geometry with the same exposed-face culling, rebuilt only when visibility or coloring changes, which keeps 1.4 million blocks smooth. "Walk / fly inside" puts the camera inside the tissue with pointer-lock mouse look, WASD movement, sprint (with a field-of-view kick and gentle banking) and a speed control; a cutaway plane follows the camera and opens a tunnel through solid tissue, and the readout, compass strip, proximity labels and minimap (with your flight trail and landmark dots) show camera position in MNI mm, heading, and the nearest labeled structure. Teleport bookmarks and guided flight paths arc you between landmarks, a visited-structures counter tracks exploration in this session only, and gamepad sticks, touch joystick (push to the edge to sprint) and the touch pad all drive the same flight model. Optional solid-block collision slides the camera along labeled blocks instead of passing through them.</li>
-        <li><b>Guided tours:</b> thirty-five curated captioned camera tours (the original seventeen, hippocampus through ventricles and CSF, plus language and Broca's area, Wernicke's area, auditory cortex, somatosensory cortex, orbitofrontal cortex, dorsolateral prefrontal cortex, precuneus, entorhinal cortex, fusiform cortex, hypothalamus and ventral diencephalon, the optic pathway, choroid plexus, cerebral white matter, the default mode, attention and dopamine networks, glymphatic flow, and arterial territories), plus a generated tour for any of the 112 labeled structures (left and right combined into 62 structure groups, each with function, connections, atlas neighbors and region context) isolate the labeled structures for each stop, can record the 3D canvas to a WebM video, and each narration script can be copied or downloaded. Function and connection statements follow the Wikipedia article linked for each tour; connections are described, not drawn as tracts, because this atlas contains no axonal pathways. Substructures the atlas does not separately segment (for example hippocampal subfields and fornix, amygdala and thalamic nuclei, accumbens core/shell, deep cerebellar nuclei, and midbrain/pons/medulla within the single Brain-Stem label) are named as described-not-drawn in each tour and are never drawn as if they were segmented. Cortical tours use Desikan-Killiany gyral parcels, so labels such as precentral or pericalcarine approximate primary motor and primary visual cortex rather than matching Brodmann areas exactly.</li>
-        <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation. In the transport lab the shell and the ventricles become explicit transport compartments (influx and efflux), with the shell standing in for the subarachnoid plus surface periarterial space; it is still a mask-boundary proxy, not a segmented perivascular network.</li>
-        <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown, so transport uses an isotropic Deff per tissue compartment; the DWI class now sets each compartment's material preset (Deff, porosity, tortuosity) in the transport lab and in the hover readout, and those parameters export as JSON/CSV. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
-        <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only. In the transport lab that same index weights the illustrative amyloid-beta-style production term, so the modeled layer does work in the simulation while staying labeled as modeled.</li>
-        <li><b>Smaller voxels / smoothed edges:</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
-        <li><b>Solute transport (new):</b> a finite-difference solver runs on the block grid itself: each solver cell exchanges solute with its 6 face neighbors through harmonic-mean face coefficients, exactly the neighbor graph the blocks already carry, so no finite-element mesh is needed. It solves dc/dt = div(Deff grad c) + source - clearance, with implicit (backward-Euler) or explicit stepping, a shown explicit stability limit, mass-balance readouts, region concentration curves and CSV/JSON export. Default Deff values follow Ray et al., Fluids and Barriers of the CNS 2021 (doi:10.1186/s12987-021-00290-z): mouse DCE-MRI gadoteridol, surface periarterial 95, branching periarterial 60, brain tissue 0.10 mm2/min, against apparent diffusivity Dapp = 0.005 mm2/min. Those are mouse, tracer-specific values applied to a human average geometry for illustration and method development, not human measurements. Transport can be solved at true 1 mm (every block a solver cell) or on 2-4 mm cells aggregated from the 1 mm atlas for interactive speed, painted back onto the 1 mm blocks either way; 3 mm is the default.</li>
-        <li><b>Perfusion and pressure waves (modeled, new):</b> the lab below the transport lab drives a heartbeat pressure wave into approximate ACA, MCA, PCA and vertebrobasilar territories (assigned from atlas parcels and position, with border zones simplified) and propagates it through the same 6-face voxel grid with an explicit finite-difference wave equation, time-dilated so the pulse is visible; a real arterial pulse wave travels at metres per second. Activity presets (visual, motor, language, memory, attention, reward) raise local demand, which increases modeled perfusion (relative CBF), boosts the feeding territory's pulse, and produces a delayed BOLD-like signal. No vessels, flow, activity or BOLD signal are measured in this dataset: the only vessel labels are 112 tiny blocks, arterial entry markers are illustrative points at the brain base, and territories are textbook approximations, not a vascular atlas. Glymphatic particles remain a compartment schematic, and tracts remain described in tours, never drawn.</li>
-        <li>Long-range axonal connections are still not in this model: connections are described in tours, never drawn as tracts.</li>
-        <li>Local connectivity is the 6-face neighbor graph between blocks, and it is now the working backbone of the reaction-transport solver above, including an illustrative amyloid-beta-style production/clearance scenario (production weighted by the modeled synapse index, clearance into the CSF compartments). That scenario is a sandbox for exploring transport behavior, not a validated disease model and not a clinical prediction.</li>
+        <li><b>Data.</b> FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain (35 MRI scans averaged; via atlasreader). Fischl et al. 2002; Desikan et al. 2006. Boundaries are atlas estimates, not a measurement of any individual.</li>
+        <li><b>Model.</b> 1,423,745 blocks at 1&nbsp;mm, labeled into 112 structures. Nothing is drawn in by hand. Nucleus accumbens is labeled (left and right); VTA and substantia nigra are not separately segmented and stay inside the Brain-Stem / VentralDC labels.</li>
+        <li><b>Modeled layers.</b> DWI material, synapse density, perfusion, pressure wave and activity demand are modeled estimates; arterial territories are approximate; transport concentration is simulated. The legend under <i>Color by</i> states the basis for each. No FA/MD, vessels, flow or activity are measured in this dataset.</li>
+        <li><b>CSF shell.</b> A 2&nbsp;mm dilation of the segmentation mask: an approximation of the subarachnoid space, not segmented CSF. Ventricular CSF is labeled in the atlas.</li>
+        <li><b>Resolution.</b> 1&nbsp;mm MRI cannot resolve cortical layers, synapses, perivascular spaces or axonal tracts. Tour connections are described, never drawn.</li>
+        <li><b>Transport lab.</b> Finite differences on the block grid, with effective diffusivities from Ray et al. 2021 (mouse tracer values on human average geometry): a method sandbox, not a human measurement. The amyloid-style scenario is illustrative, not a disease model.</li>
+        <li><b>Perfusion lab.</b> Heartbeat pulses enter approximate arterial territories and propagate as a time-dilated modeled wave; activity presets raise modeled flow with a delayed BOLD-like trace.</li>
+        <li><b>Engine.</b> Three.js/WebGL in the browser. The smoothed-edge overlay changes shading only; the unit stays 1&nbsp;mm.</li>
+      </ul>
+    </details>
+    <details class="about"><summary>Next steps</summary>
+      <ul>
+        <li>Validate one or two features against real data: transport curves against published measurements, and perfusion defaults against literature pulse-wave and neurovascular-coupling values, with citations in the panel.</li>
+        <li>Replace modeled layers with measured ones where open data allows: a registered DWI template, a vascular atlas, and dedicated subcortical atlases for VTA / substantia nigra.</li>
+        <li>Add more MRI datasets and individual brains, so variation is visible instead of averaged away.</li>
       </ul>
     </details>
     <div class="block" id="transport">
       <h2>Solute transport lab</h2>
-      <div class="small">Finite-difference transport on the block grid's own 6-face stencil. Each solver cell exchanges solute with its
-      6 face neighbors, the same wiring every block already has, so no finite-element mesh is needed. Solve at true 1 mm
-      (every block a solver cell, heavy) or on 2-4 mm cells aggregated from the atlas for interactive speed. What 1 mm MRI
-      cannot resolve (perivascular spaces, synapses, cortical layers) is carried as sub-grid material properties:
-      one effective diffusivity per compartment lumps diffusion, dispersion and perivascular convection, following
-      <a href="https://doi.org/10.1186/s12987-021-00290-z" target="_blank" rel="noopener">Ray et al. 2021, Quantitative analysis of macroscopic solute transport in the murine brain</a>
-      (mouse DCE-MRI, gadoteridol). Mouse tracer values on a human average geometry: a method sandbox, not a human measurement.</div>
+      <div class="small">Finite-difference transport on the block grid. Effective diffusivities follow
+      <a href="https://doi.org/10.1186/s12987-021-00290-z" target="_blank" rel="noopener">Ray et al. 2021</a>
+      (mouse tracer values): a method sandbox, not a human measurement.</div>
       <div class="eq">&part;c/&part;t = &nabla;&middot;(D<sub>eff</sub>&nabla;c) + source &minus; clearance</div>
       <div class="flow" aria-label="Glymphatic compartment flow">
-        <div class="fc"><b>Subarachnoid + periarterial shell</b><span>influx compartment, D<sub>eff</sub> 95 mm&sup2;/min (surface periarterial, Ray et al.)</span></div>
+        <div class="fc"><b>Subarachnoid + periarterial shell</b><span>influx &middot; D<sub>eff</sub> 95 mm&sup2;/min</span></div>
         <div class="fa" aria-hidden="true">&rarr;</div>
-        <div class="fc"><b>Brain interstitium</b><span>exchange through tissue, D<sub>eff</sub> 0.10 mm&sup2;/min, 10&ndash;25&times; D<sub>app</sub></span></div>
+        <div class="fc"><b>Brain interstitium</b><span>exchange &middot; D<sub>eff</sub> 0.10 mm&sup2;/min</span></div>
         <div class="fa" aria-hidden="true">&rarr;</div>
-        <div class="fc"><b>Perivenous / CSF efflux</b><span>clearance sink in shell + ventricles, rate set below</span></div>
+        <div class="fc"><b>Perivenous / CSF efflux</b><span>clearance sink</span></div>
       </div>
       <div class="row wrap"><button id="btnPresetRay">Preset: effective transport (Ray et al.)</button><button id="btnPresetDiff">Preset: diffusion only (D<sub>app</sub>)</button></div>
       <div class="row wrap"><button id="btnPresetAmyloid">Preset: amyloid-&beta;-style production / clearance (illustrative)</button></div>
@@ -309,11 +334,11 @@
       <div class="simread" id="simReadout" aria-live="polite"></div>
       <div class="row wrap"><button id="btnHeat" aria-pressed="false">Concentration heatmap</button>
         <button id="btnParticles" aria-pressed="false">Glymphatic flow particles + arrows</button></div>
-      <div class="small">Concentration (sqrt scale, auto-ranged to the current maximum; dark = none). The shell turns on with the heatmap so shell concentration is visible.</div>
+      <div class="small">Concentration, sqrt scale (dark = none).</div>
       <div class="heatbar" aria-hidden="true"></div>
       <div class="row" style="justify-content:space-between"><span class="small">0</span><span class="small" id="heatMax">max c = 1.00</span></div>
       <div id="simSliders"></div>
-      <div class="small" style="margin-top:8px"><b style="color:var(--fg)">Per-voxel material properties</b> (modeled, editable above; hover any block to see its values)</div>
+      <div class="small" style="margin-top:8px"><b style="color:var(--fg)">Material properties</b> (modeled; hover a block for its values)</div>
       <table id="matTable" aria-label="Material properties by compartment"></table>
       <div class="row wrap"><button id="btnExportParamsJson">Export parameters (JSON)</button><button id="btnExportParamsCsv">Export parameters (CSV)</button></div>
       <div class="row wrap"><label for="simRegion" style="width:auto">Track structure</label><select id="simRegion" aria-label="Structure to track in the concentration chart"></select></div>
@@ -322,116 +347,72 @@
       <div class="row wrap"><button id="btnExportCurves">Export time curves (CSV)</button><button id="btnSimSaveA">Save current run as A (compare)</button></div>
       <div id="simCompare" class="small" aria-live="polite"></div>
       <div id="simStatus" class="small" aria-live="polite"></div>
-      <details>
-        <summary>How each limitation became a feature, and what stays approximate</summary>
-        <ul>
-          <li><b>Perivascular network not resolved at 1 mm</b> &rarr; sub-grid D<sub>eff</sub> per compartment lumps diffusion + dispersion + perivascular convection (Ray et al. Pe &gt; 1000 in periarterial space, so convection dominates there). <i>Stays approximate:</i> no vessel geometry or flow direction; the shell is a proxy compartment and the values are mouse gadoteridol, not human.</li>
-          <li><b>Cortical layers and synapses not resolved</b> &rarr; every voxel carries modeled material properties (D<sub>eff</sub>, porosity, tortuosity, DWI class, synapse index), and the synapse index weights amyloid-style production. <i>Stays approximate:</i> region-level modeled values, never measurements.</li>
-          <li><b>CSF shell is a mask dilation</b> &rarr; it becomes the influx/efflux transport compartment, with schematic glymphatic particles. <i>Stays approximate:</i> 2 mm display thickness, fills sulci, no meninges or vessels.</li>
-          <li><b>No measured DWI</b> &rarr; the modeled DWI class sets each compartment's material preset and exports with the parameters. <i>Stays approximate:</i> no FA/MD, no fiber direction, so D<sub>eff</sub> is isotropic per compartment.</li>
-          <li><b>One average brain</b> &rarr; a fixed, reproducible reference geometry: run diffusion-only vs effective transport on identical anatomy, save run A, compare, and export everything. <i>Stays approximate:</i> not any individual's brain.</li>
-          <li><b>Smaller voxels would explode the block count</b> &rarr; transport offers true 1 mm solving (every block a cell, heavy) plus 2&ndash;4 mm aggregated cells for interactive speed, painted back onto the 1 mm blocks, with sub-grid physics in D<sub>eff</sub>. <i>Stays approximate:</i> at aggregated resolutions transport detail is coarser than anatomy, and even at 1 mm the perivascular scale stays sub-grid.</li>
-          <li><b>No perfusion or pressure field in the atlas</b> &rarr; the perfusion lab below models both on the same grid: heartbeat waves enter approximate arterial territories, activity raises local demand and relative CBF, and an optional perivascular-pumping coupling scales transport exchange with pulsatility. <i>Stays approximate:</i> territories, entry points, wave speed (time-dilated) and BOLD-like signal are illustrative; no vessels or activity are measured, and no tracts are drawn.</li>
-          <li><b>Finite elements</b> &rarr; not needed: the 6-face neighbor graph is the finite-difference stencil, with harmonic-mean face coefficients, a shown explicit stability limit, implicit stepping for the stiff periarterial coefficient, and mass-balance diagnostics every step.</li>
-        </ul>
-      </details>
     </div>
 
     <div class="block" id="perfusion">
       <h2>Perfusion &amp; pressure-wave lab</h2>
-      <div class="small">Each heartbeat sends a pressure pulse into the brain through the great arteries. Here that pulse
-      enters approximate <b style="color:var(--fg)">ACA, MCA, PCA and vertebrobasilar territories</b> (assigned from atlas parcels
-      and position; border zones are simplified) and propagates through the same 6-face voxel grid as the transport solver,
-      with an explicit finite-difference wave equation. Activate a region or a task and local demand rises: modeled perfusion
-      (relative cerebral blood flow) increases there, the feeding territory's pulse strengthens, and a delayed BOLD-like
-      signal follows, the way neurovascular coupling links activity to blood flow in fMRI.
-      <b style="color:var(--fg)">Modeled and illustrative:</b> this atlas contains no measured vessels, flow, activity or BOLD
-      signal, the wave is time-dilated so you can see it (a real pulse wave travels at metres per second), and the glowing
-      entry markers at the brain base are illustrative points, not drawn arteries.</div>
+      <div class="small">Heartbeat pulses enter approximate ACA, MCA, PCA and vertebrobasilar territories and
+      propagate through the voxel grid. Activity presets raise modeled blood flow, with a delayed BOLD-like trace.
+      <b style="color:var(--fg)">Modeled and illustrative:</b> no vessels, flow or activity are measured here, and the wave is time-dilated so it is visible.</div>
       <div class="eq">&part;&sup2;p/&part;t&sup2; = c&sup2;&nabla;&sup2;p &minus; damping &middot; &part;p/&part;t &nbsp;+&nbsp; heartbeat sources in each arterial territory</div>
       <div class="terrbar" aria-hidden="true"><i style="background:#e65032;flex:22"></i><i style="background:#f2a03d;flex:38"></i><i style="background:#3d9be9;flex:26"></i><i style="background:#9b6ee6;flex:14"></i></div>
       <div class="row" style="justify-content:space-between"><span class="small">ACA medial</span><span class="small">MCA lateral</span><span class="small">PCA posterior</span><span class="small">Vertebrobasilar</span></div>
       <div class="row wrap"><button id="btnPerfPlay" aria-pressed="false">Start heartbeat</button>
         <button id="btnPerfTerritory">Show arterial territories</button>
         <button id="btnPerfExport">Export traces (CSV)</button></div>
-      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Activate a task</b> (modeled demand; watch perfusion and the BOLD-like signal answer)</div>
+      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Activate a task</b> (modeled demand)</div>
       <div class="presetgrid" id="perfPresets" role="group" aria-label="Activity task presets"></div>
       <div class="row wrap"><button id="btnPerfActivateSel">Activate tracked structure instead</button>
-        <span class="small">uses the transport lab's "Track structure" choice</span></div>
+        </div>
       <div class="simread" id="perfReadout" aria-live="polite"></div>
       <div id="perfSliders"></div>
       <canvas id="perfChart" width="560" height="300" aria-label="Pressure, perfusion and BOLD-like signal over time"></canvas>
       <div id="perfChartLegend" class="small"></div>
       <div class="row wrap"><button id="btnPumpCouple" aria-pressed="false">Couple pulsation to solute transport</button></div>
-      <div class="small">Perivascular pumping: arterial pulsation is thought to help drive perivascular / glymphatic flow.
-      With coupling on, the transport lab's exchange coefficients and glymphatic particle speed scale with modeled
-      pulsatility (and with activity-driven flow), so a stronger heartbeat visibly speeds solute spread. Illustrative
-      coupling strength, not a measured coefficient.</div>
+      <div class="small">Coupling scales transport exchange with modeled pulsatility. Illustrative strength, not a measured coefficient.</div>
       <div id="perfStatus" class="small" aria-live="polite"></div>
-      <details>
-        <summary>What is modeled here, and what would make it measured</summary>
-        <ul>
-          <li><b>Territories</b> are textbook approximations mapped onto Desikan-Killiany parcels and subcortical labels (for example medial frontal/parietal to ACA, lateral convexity and insula to MCA, occipital and medial temporal to PCA, cerebellum and brainstem to vertebrobasilar, basal ganglia to deep perforators). Real territories vary by person and collateral flow redraws borders; a measured version needs a vascular atlas or angiography registered to this brain.</li>
-          <li><b>Pressure wave:</b> explicit finite differences on the solver grid (same cells and faces as transport), driven at illustrative entry points near the circle of Willis and basilar artery. Wave speed is slowed roughly fifty-fold for visibility and damping is chosen for a readable pulse, so arrival times are not physiological.</li>
-          <li><b>Activity and BOLD-like signal:</b> demand is a preset map over labeled structures, perfusion answers with a first-order lag, and the BOLD-like trace is that demand convolved with a slow hemodynamic-style response. It mimics the shape and delay of fMRI signals; it is not measured neural activity or BOLD.</li>
-          <li><b>Neurovascular coupling</b> is represented as demand-driven supply: active tissue draws more flow and its feeding territory pulses harder. Autoregulation, CO<sub>2</sub> reactivity, venous outflow and capillary transit are not modeled.</li>
-        </ul>
-      </details>
     </div>
     <div class="block" id="tours">
       <h2>Guided tours</h2>
-      <div class="small">Captioned camera tours of labeled structures, grouped by system. Pick a tour to play it; it isolates each stop and restores your view when it ends. Connections are described, not drawn: this atlas has no axonal tracts.</div>
+      <div class="small">Captioned tours, grouped by system. Connections are described, not drawn.</div>
       <div id="tourGroups"></div>
       <div id="anyTour">
-        <div class="tourgroup">Tour any structure <span>· every one of the 112 labeled structures, left and right combined into 62 structure groups</span></div>
-        <div class="small">Pick any labeled structure and a captioned tour is generated for it: where it sits, what it does, what it connects with, its spatial neighbors in this atlas, and the anatomical region it belongs to. It plays, records to WebM, and copies or downloads as a script, like the curated tours above.</div>
+        <div class="tourgroup">Tour any structure <span>· 62 structure groups</span></div>
         <div class="row wrap"><label for="structureTourSelect">Structure</label><select id="structureTourSelect" aria-label="Structure to tour"></select><button id="btnAnyTour">Play structure tour</button></div>
         <div id="anyTourStatus" class="small" aria-live="polite"></div>
       </div>
       <div id="tourInfo" class="small" aria-live="polite"></div>
       <div class="row wrap"><button id="btnTour">Play hippocampus tour</button><button id="btnTourPrev" disabled title="Previous step (Left Arrow key)">&#8592; Prev step</button><button id="btnTourNext" disabled title="Next step (Right Arrow key)">Next step &#8594;</button></div>
-      <div class="small">While a tour plays, use the &#8592; and &#8594; arrow keys (or the arrow buttons on the caption) to step back and forward between stops.</div>
       <div class="row wrap"><button id="btnRecord">Record tour (WebM)</button><button id="btnScriptCopy">Copy video script</button><button id="btnScriptDl">Download script</button></div>
       <div id="tourStatus" class="small" aria-live="polite"></div>
     </div>
     <div class="block" id="explore">
       <h2>Navigation and layers</h2>
-      <ul class="features">
-        <li><b>Walk / fly inside</b> — pointer-lock mouse look, WASD + sprint, camera cutaway tunnel, minimap, nearest-structure/MNI readout (Three.js/WebGL, not Minecraft's engine)</li>
-        <li><b>Guided tours</b> — thirty-five curated tours above plus a generated tour for any labeled structure, with WebM recording and scripts</li>
-        <li><b>Teleport + guided flights</b> — bookmark chips and flight paths arc you between landmarks; compass strip, proximity labels and a visited counter keep you oriented</li>
-        <li><b>Perfusion &amp; pressure waves</b> — heartbeat pulses through approximate arterial territories, activity-driven blood flow and a BOLD-like signal (modeled, above)</li>
-        <li><b>Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
-        <li><b>DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
-        <li><b>Synapse density</b> — modeled region-level estimate only</li>
-        <li><b>Smoothed edges</b> — visual overlay; 1 mm unit kept (0.5 mm = 8x blocks)</li>
-        <li><b>Solute transport</b> — finite-difference solver on the 6-face grid above, with material properties, glymphatic compartments and region curves</li>
-      </ul>
       <div class="row wrap"><button id="btnInside">Walk / fly inside</button>
         <span class="seg" role="group" aria-label="Movement mode"><button id="btnWalkMode" aria-pressed="false">Walk</button><button id="btnFlyMode" aria-pressed="true">Fly</button></span></div>
       <div class="row wrap"><button id="btnMouseLook">Mouse look (pointer lock)</button><button id="btnCutaway" aria-pressed="true">Cutaway tunnel</button></div>
       <div class="row wrap"><button id="btnCollision" aria-pressed="false">Solid blocks (collision)</button></div>
       <div class="row" id="speedRow"><label for="flySpeed">Speed</label><input type="range" id="flySpeed" min="6" max="90" step="2" value="30"><span id="speedVal">30 mm/s</span></div>
-      <div class="small">Keys: W A S D move, Q/E or Space down/up, Shift sprint (watch the field of view widen), arrow keys look, F enter/exit. Click the brain while navigating for pointer-lock mouse look (Esc releases it). On touch screens, drag to look and use the joystick (push it to the edge to sprint) and pad. A gamepad works too: left stick moves, right stick looks, triggers sink/rise, hold A or the left-stick click to sprint.</div>
-      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Teleport bookmarks</b> — a smooth guided arc to each landmark, then you are flying there</div>
+      <div class="small">WASD move &middot; Q/E down/up &middot; Shift sprint &middot; F enter/exit &middot; click brain for mouse look. Touch joystick and gamepad supported.</div>
+      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Teleport bookmarks</b></div>
       <div class="bookmarkgrid" id="bookmarks" role="group" aria-label="Teleport bookmarks"></div>
       <div class="row wrap"><button id="btnFlightGrand">Guided flight: grand tour of landmarks</button><button id="btnFlightSurf">Guided flight: cortical surf</button></div>
       <div class="row wrap"><button id="btnFlightDive">Guided flight: ventricle dive</button><button id="btnFlightStop" disabled>Stop flight</button></div>
       <div class="row wrap"><button id="btnProx" aria-pressed="true">Proximity labels</button><span class="small" id="visitedStatus" aria-live="polite"></span><button id="btnVisitedReset">Reset visited</button></div>
       <div id="navStatus" class="small" aria-live="polite"></div>
       <div class="row wrap"><button id="btnCSF" aria-pressed="false">Subarachnoid CSF shell</button></div>
-      <div class="small" id="csfStatus">Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.</div>
+      <div class="small" id="csfStatus">Mask dilated 2 mm. Approximation, not segmented CSF.</div>
       <div class="row wrap"><button id="btnDWI">DWI material (modeled)</button><button id="btnSynapse">Synapse density (modeled)</button></div>
       <div class="row wrap"><button id="btnSmooth" aria-pressed="false">Smoothed-edge overlay</button></div>
-      <div class="small">Smoothing changes shading only. Blocks remain 1 mm voxels; true 0.5 mm would be about 11.4 million blocks (8x) and still atlas-limited.</div>
+      <div class="small">Shading only; blocks remain 1 mm.</div>
     </div>
     <div class="block" id="regions">
       <h2>Anatomical regions</h2>
-      <div class="small">Isolate a system or lobe from the 112 labeled structures. The full structure list below stays available for fine control.</div>
       <div class="regiongrid" id="regionGrid"></div>
       <div id="regionStatus" class="small" aria-live="polite"></div>
     </div>
     <div class="block">
+      <h2>View</h2>
       <div class="row"><label>Color by</label>
         <select id="colorMode"><option value="region">Anatomical region</option><option value="tissue">Tissue class</option>
           <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
@@ -440,11 +421,10 @@
       <div class="row"><button id="btnFly" aria-pressed="false">Walk / fly (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
       <div class="row"><label style="width:auto"><input type="checkbox" id="chkConn" checked> Show 6-face connections for hovered / clicked block</label></div>
-      <div class="small">Click a block to pin it. Its face neighbors are outlined and linked with lines.</div>
-    </div>
-    <div class="block" id="cuts"><div class="small" style="margin-bottom:2px">Dissect (remove blocks outside the range)</div></div>
+      </div>
+    <div class="block" id="cuts"><h2>Dissect</h2></div>
     <div class="block">
-      <div class="small" style="margin-bottom:4px">All 112 structures, grouped by tissue</div>
+      <h2>Structures</h2>
       <input id="search" type="search" placeholder="Search structures (e.g. nucleus accumbens, hippocampus)">
       <div class="row" style="margin-top:6px"><button id="all">All</button><button id="none">None</button><button id="lh">Left only</button><button id="rh">Right only</button></div>
     </div>
@@ -470,7 +450,7 @@
         <button id="btnCapNext" aria-label="Next tour step" title="Next step (Right Arrow key)">Next &#8594;</button>
       </div>
     </div>
-    <div id="help">Orbit: drag · Zoom: wheel · Pan: right-drag<br>Walk/fly: F, click brain for pointer-lock mouse look, W A S D move, Q/E/Space down/up, Shift sprint</div>
+    <div id="help">Drag to orbit &middot; wheel to zoom &middot; F to walk/fly</div>
     <div id="joystick" aria-label="Move joystick"><div id="joyKnob"></div><div class="joyk">move</div></div>
     <div id="flypad" aria-label="Fly movement pad">
       <button data-key="q" aria-label="Fly down">Down</button><button data-key="w" aria-label="Fly forward">Fwd</button><button data-key="e" aria-label="Fly up">Up</button>
@@ -6691,7 +6671,7 @@ function renderLegend() {
   const el = $("#legend"); if (!el) return;
   const sw = (c, label) => `<div class="lrow"><i class="sw" style="background:rgb(${c.join(",")})"></i><span>${label}</span></div>`;
   if (colorMode === "region") {
-    el.innerHTML = "Each of the 112 anatomical structures has its own distinct color, matching its swatch in the structure list below. Hover any block to see which structure it belongs to.";
+    el.innerHTML = "One color per structure, matching the list below.";
   } else if (colorMode === "tissue") {
     el.innerHTML = Object.keys(TISSUE_COL).map(t => sw(TISSUE_COL[t], labelT[t])).join("");
   } else if (colorMode === "hemi") {
@@ -6700,26 +6680,26 @@ function renderLegend() {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${ramp(t).map(Math.round).join(",")})`).join(",");
     el.innerHTML = `Relative cortical depth<div class="bar" style="background:linear-gradient(90deg,${stops})"></div><div class="lrow"><span>0 = white-matter edge</span><span style="flex:1"></span><span>1 = pial (outer) edge</span></div>` + sw([95,95,100], "Not cortex");
   } else if (colorMode === "dwi") {
-    el.innerHTML = `<b>Modeled, not measured.</b> This dataset has no DWI, so no FA/MD values exist here. Each voxel is colored by a qualitative diffusion-behavior class assigned from its tissue label; fiber direction is unknown.` +
+    el.innerHTML = `<b>Modeled, not measured.</b> No DWI in this dataset, so no FA/MD values. Qualitative class from the tissue label; fiber direction unknown.` +
       Object.values(DWI_CLASS).map(c => sw(c.col, c.label)).join("") +
-      `Measured version: register an open DWI template with FA/MD/eigenvector maps (e.g. IIT Human Brain Atlas DTI template, ICBM-152 space; redistribution license to confirm) onto this 1 mm grid.`;
+      `A measured version needs a registered open DWI template (see Next steps).`;
   } else if (colorMode === "transport") {
-    el.innerHTML = `<b>Simulated concentration</b> from the solute transport lab above (finite differences on the 6-face grid, Ray et al. 2021 Deff defaults). Dark = no solute; teal to yellow to red = rising concentration on a sqrt scale. Values are a modeled sandbox, not a measurement.`;
+    el.innerHTML = `<b>Simulated concentration</b> from the transport lab (sqrt scale, dark = none). Modeled, not measured.`;
   } else if (colorMode === "perfusion") {
-    el.innerHTML = `<b>Modeled relative cerebral blood flow</b> from the perfusion lab above. Dark blue = low flow, teal to yellow to red = high flow; activate a task there and watch the working region draw more blood. No flow is measured in this dataset.`;
+    el.innerHTML = `<b>Modeled relative blood flow</b> from the perfusion lab. No flow is measured in this dataset.`;
   } else if (colorMode === "pressure") {
-    el.innerHTML = `<b>Modeled heartbeat pressure wave</b>, time-dilated so the pulse is visible. Bright bands are the pulse front spreading from the arterial entry points through approximate ACA/MCA/PCA/vertebrobasilar territories; no vessels or pressures are measured here. Start the heartbeat in the perfusion lab.`;
+    el.innerHTML = `<b>Modeled pressure wave</b>, time-dilated. Bright bands are the pulse front; no vessels or pressures are measured here.`;
   } else if (colorMode === "activity") {
-    el.innerHTML = `<b>Modeled activity demand</b> from the perfusion lab's task presets (visual, motor, language, memory, attention, reward) or a structure you activated. Bright = high demand; perfusion and the BOLD-like signal answer it with a delay. Not measured neural activity.`;
+    el.innerHTML = `<b>Modeled activity demand</b> from the perfusion lab presets. Not measured neural activity.`;
   } else if (colorMode === "territory") {
-    el.innerHTML = `<b>Approximate arterial territories</b>, textbook mapping onto atlas parcels, border zones simplified: ` +
+    el.innerHTML = `<b>Approximate arterial territories</b> (textbook mapping, borders simplified): ` +
       sw([230,80,50], "ACA (medial frontal/parietal)") + sw([242,160,61], "MCA (lateral convexity, insula)") +
       sw([61,155,233], "PCA (occipital, medial temporal)") + sw([155,110,230], "Vertebrobasilar (cerebellum, brainstem)") +
       sw([240,220,90], "Deep perforators (basal ganglia)") + sw([70,80,95], "CSF / unassigned") +
       `Real territories vary by person; this is not a vascular atlas.`;
   } else if (colorMode === "synapse") {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${synRamp(t).map(Math.round).join(",")})`).join(",");
-    el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative synapse-density index; every voxel in a structure shares that structure's value.` +
+    el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative index; one value per structure.` +
       `<div class="bar" style="background:linear-gradient(90deg,${stops})"></div><div class="lrow"><span>0 = near none (CSF, white matter)</span><span style="flex:1"></span><span>1 = highest (posterior cingulate)</span></div>` +
       `Ordering follows the <a href="https://www.jneurosci.org/content/44/33/e1750232024" target="_blank" rel="noopener">2024 in vivo SV2A synaptic-density atlas</a> regional gradients. Hover counts scale the index by the ~150 million synapses in one 1 mm³ temporal-cortex sample (<a href="https://pubmed.ncbi.nlm.nih.gov/38723085/" target="_blank" rel="noopener">Shapson-Coe et al., Science 2024</a>) as an order-of-magnitude anchor only.`;
   }
@@ -7949,14 +7929,14 @@ function renderMatTable() {
   $("#matTable").innerHTML = `<tr><th>Compartment</th><th>Deff mm²/min</th><th>Porosity</th><th>Tortuosity</th><th>Basis</th></tr>${rows}`;
 }
 const SLIDERS = [
-  { key: "shell", label: "Deff · subarachnoid / periarterial shell", log: true, basis: "Ray et al. surface periarterial 95 ± 40 mm²/min; >10,000× Dapp, convection dominant (Pe > 1000)." },
-  { key: "ventricle", label: "Deff · ventricles (CSF)", log: true, basis: "Fast CSF mixing proxy, anchored to Ray et al. branching periarterial 60 ± 20 mm²/min." },
-  { key: "cortex", label: "Deff · cortex (gray matter)", log: true, basis: "Ray et al. brain tissue 0.10 ± 0.04 mm²/min (10–25× Dapp); gray/white split is illustrative." },
-  { key: "wm", label: "Deff · white matter", log: true, basis: "Same brain-tissue anchor; modeled DWI class is anisotropic but fiber direction is unknown, so Deff stays isotropic." },
+  { key: "shell", label: "Deff · subarachnoid / periarterial shell", log: true, basis: "Ray et al. surface periarterial 95 ± 40 mm²/min." },
+  { key: "ventricle", label: "Deff · ventricles (CSF)", log: true, basis: "CSF mixing proxy; Ray et al. branching periarterial 60 ± 20." },
+  { key: "cortex", label: "Deff · cortex (gray matter)", log: true, basis: "Ray et al. brain tissue 0.10 ± 0.04 mm²/min." },
+  { key: "wm", label: "Deff · white matter", log: true, basis: "Same anchor; isotropic (fiber direction unknown)." },
   { key: "deep", label: "Deff · deep / cerebellar / brainstem", log: true, basis: "Ray et al. brain tissue 0.10 ± 0.04 mm²/min." },
-  { key: "porosity", label: "Tissue porosity (accessible volume fraction)", min: 0.05, max: 0.4, step: 0.01, basis: "Modeled interstitial volume fraction ~0.2. Scales accessible volume and mass; Deff already lumps sub-grid transport, so it is not double-counted in the Laplacian." },
-  { key: "source", label: "Source rate (infusion / production)", min: 0, max: 0.1, step: 0.005, basis: "Concentration per minute. Amyloid-style production is weighted by the modeled synapse index; infusion adds to the chosen compartment." },
-  { key: "clearance", label: "CSF clearance / efflux rate", min: 0, max: 0.2, step: 0.005, basis: "First-order sink (per minute) in shell + ventricles. Zero keeps a tracer bolus mass-conserving; watch the mass-balance drift readout." },
+  { key: "porosity", label: "Tissue porosity (accessible volume fraction)", min: 0.05, max: 0.4, step: 0.01, basis: "Modeled, ~0.2. Scales accessible volume and mass." },
+  { key: "source", label: "Source rate (infusion / production)", min: 0, max: 0.1, step: 0.005, basis: "Per minute. Amyloid-style production is weighted by the modeled synapse index." },
+  { key: "clearance", label: "CSF clearance / efflux rate", min: 0, max: 0.2, step: 0.005, basis: "First-order sink in shell + ventricles. Zero conserves tracer mass." },
 ];
 function sliderValue(def) {
   if (def.log) return MAT[def.key].deff;
@@ -8639,15 +8619,15 @@ perfOnGridRebuilt = function () {
   };
   const sliders = [
     { key: "hr", label: "Heart rate", min: 40, max: 140, step: 1, fmt: v => v + " bpm",
-      basis: "Resting to exercise. Faster hearts pulse the territories more often and, with coupling on, pump solute faster." },
+      basis: "Resting to exercise." },
     { key: "amp", label: "Pulse amplitude", min: 0.2, max: 2.5, step: 0.05, fmt: v => "x" + v.toFixed(2),
-      basis: "Strength of each systolic pressure wave at the arterial entries. Illustrative units, not mmHg." },
+      basis: "Illustrative units, not mmHg." },
     { key: "waveSpeed", label: "Wave speed (time-dilated)", min: 30, max: 220, step: 5, fmt: v => v + " mm/s",
-      basis: "Slowed roughly fifty-fold from a real arterial pulse wave (metres per second) so propagation across the brain is visible. Sub-stepped for finite-difference stability." },
+      basis: "Slowed ~50x from a real pulse wave (metres per second) so it is visible." },
     { key: "gain", label: "Activity demand gain (neurovascular coupling)", min: 0, max: 2.5, step: 0.05, fmt: v => "x" + v.toFixed(2),
-      basis: "How strongly active tissue draws extra flow and boosts its feeding territory's pulse. Zero disconnects activity from blood flow." },
+      basis: "How strongly active tissue draws extra flow. Zero disconnects activity from flow." },
     { key: "damping", label: "Wave damping", min: 0.4, max: 6, step: 0.1, fmt: v => v.toFixed(1) + " /s",
-      basis: "How quickly the pulse dies away in tissue. Low damping rings and reflects; high damping gives one clean traveling front." },
+      basis: "How quickly the pulse dies away in tissue." },
   ];
   const shost = $("#perfSliders");
   for (const def of sliders) {
@@ -9969,10 +9949,7 @@ resetView(); if (VIEWS[H.get("view")]) { camera.position.copy(center).add(new TH
 rebuild(); status.style.display = "none";
 window.__viewerReady = true;
 { const b = document.getElementById("errbox"); if (b) { b.style.display = "none"; b.textContent = ""; } }
-$("#stats").innerHTML = `${meta.n_blocks.toLocaleString()} blocks at ${meta.spacing_mm.join(" x ")} mm · ${regions.length} anatomical structures labeled in the shipped demo data<br>Source: ${meta.source}<br>Citation: ${meta.citation}`;
-const info = document.createElement("div"); info.id = "srcinfo"; info.className = "small"; info.style.cssText = "max-width:260px;text-align:right;background:rgba(20,24,33,.8);padding:6px 8px;border-radius:6px";
-info.textContent = `Source: ${meta.source}. ${meta.n_blocks.toLocaleString()} blocks at ${meta.spacing_mm.join("×")} mm. Single average brain: structure boundaries are atlas-derived, not a measurement of any individual.`;
-$("#top").appendChild(info);
+$("#stats").innerHTML = `${meta.n_blocks.toLocaleString()} blocks &middot; ${regions.length} structures<br>${meta.source}`;
 let t0 = performance.now(), lastMapDraw = 0;
 renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
   if (flight.active) flightStep(dt); else if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();

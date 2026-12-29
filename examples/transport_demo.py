@@ -1,7 +1,8 @@
 """Numerical demo of block-graph transport on the real 1.4M-block brain.
 
-!! The coefficients below are DIMENSIONLESS PLACEHOLDERS to exercise the solver. They are NOT physiological
-!! values. For real work, fill parameters/template.csv with cited values and use ParameterSet.per_block().
+The coefficients below are dimensionless demonstration values that exercise the solver; they are not
+physiological. For quantitative work, fill parameters/template.csv with cited values and use
+ParameterSet.per_block().
 """
 import time
 import numpy as np
@@ -9,7 +10,7 @@ from mcb import BlockModel, load_demo_atlas
 from mcb.diffusion import SplitSimulator
 
 m = BlockModel.from_atlas(load_demo_atlas())
-D = np.where(m.tissue_name() == "wm", 1.0, 0.5)          # placeholder, dimensionless
+D = np.where(m.tissue_name() == "wm", 1.0, 0.5)          # dimensionless demonstration value
 src = m.block_at_mm([-25, -20, -15])                      # a block near the left hippocampus
 print("source block:", m.regions.name[m.region[src]])
 c0 = np.zeros(m.n_blocks); c0[src] = 1.0

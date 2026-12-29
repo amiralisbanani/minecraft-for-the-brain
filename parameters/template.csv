@@ -35,12 +35,12 @@ clearance_rate,tissue,csf,,,,first-order clearance rate of the solute being mode
 clearance_rate,tissue,choroid_plexus,,,,first-order clearance rate of the solute being modeled
 clearance_rate,tissue,vessel,,,,first-order clearance rate of the solute being modeled
 clearance_rate,tissue,other,,,,first-order clearance rate of the solute being modeled
-production_rate_per_synapse,tissue,cortex_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,subcortical_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,cerebellar_gm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,wm,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,brainstem,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,csf,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,choroid_plexus,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,vessel,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
-production_rate_per_synapse,tissue,other,,,,"solute production per synapse per unit time (model-specific, e.g. EE model)"
+production_rate_per_synapse,tissue,cortex_gm,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,subcortical_gm,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,cerebellar_gm,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,wm,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,brainstem,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,csf,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,choroid_plexus,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,vessel,,,,"solute production per synapse per unit time (model-specific)"
+production_rate_per_synapse,tissue,other,,,,"solute production per synapse per unit time (model-specific)"
