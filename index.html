@@ -259,6 +259,101 @@
   .tourbtn { border-radius:10px; }
   .simread div, .flow .fc { border-radius:10px; }
   @media (prefers-reduced-motion: reduce) { button, select, input[type=search] { transition:none; } }
+
+  /* Minecraft-style play layer: title splash, hotbar, pause menu.
+     Blocky beveled buttons, grass-green PLAY, square slots. Big targets,
+     visible focus, and a persistent hotbar so Play is never buried. */
+  .mc-btn { font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; font-weight:700;
+    letter-spacing:.04em; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.55);
+    border:2px solid #000; border-radius:0; cursor:pointer;
+    box-shadow:inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.45);
+    background-color:#5b8c3e;
+    background-image:repeating-conic-gradient(rgba(255,255,255,.07) 0% 25%, rgba(0,0,0,.07) 0% 50%);
+    background-size:8px 8px; }
+  .mc-btn:hover { background-color:#6aa84a; border-color:#000; }
+  .mc-btn:active { box-shadow:inset -2px -2px 0 rgba(255,255,255,.35), inset 2px 2px 0 rgba(0,0,0,.5); }
+  .mc-btn:focus-visible { outline:3px solid #ffd83d; outline-offset:2px; }
+  .mc-btn:disabled { opacity:.55; cursor:wait; }
+  .mc-gray { background-color:#6f6f6f; }
+  .mc-gray:hover { background-color:#7d7d7d; }
+  .mc-red { background-color:#9c3d34; }
+  .mc-red:hover { background-color:#b04a3f; }
+  #playBlock { margin:2px 16px 12px; }
+  #btnPlaySide { width:100%; min-height:58px; font-size:16px; padding:12px 8px; white-space:nowrap; }
+  #playBlock .hint { color:var(--dim); font-size:12px; line-height:1.5; margin-top:6px; text-align:center; }
+  #playSplash, #pauseMenu { position:absolute; inset:0; z-index:8; display:none;
+    align-items:center; justify-content:center; padding:18px;
+    background:radial-gradient(ellipse at center, rgba(10,14,10,.18) 0%, rgba(6,8,12,.72) 78%); }
+  #playSplash { cursor:pointer; }
+  .splash-card { text-align:center; max-width:min(520px,94vw); position:relative; }
+  .splash-card h2 { font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+    font-size:clamp(26px,4.5vw,40px); margin:0 0 6px; color:#fff; letter-spacing:.02em;
+    text-shadow:3px 3px 0 rgba(0,0,0,.65); }
+  .splash-card p { color:#e8ecf3; font-size:15px; line-height:1.5; margin:0 auto 18px;
+    max-width:440px; text-shadow:1px 1px 0 rgba(0,0,0,.8); }
+  .splash-splash { position:absolute; right:6px; top:-24px; color:#ffd83d; font-weight:800;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; transform:rotate(-8deg);
+    text-shadow:2px 2px 0 rgba(0,0,0,.7); pointer-events:none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .splash-splash { animation:splashPulse 1.1s ease-in-out infinite alternate; }
+    @keyframes splashPulse { from { transform:rotate(-8deg) scale(1); } to { transform:rotate(-8deg) scale(1.12); } }
+  }
+  #btnPlayBig { width:min(420px,88vw); min-height:72px; font-size:30px; padding:16px 20px; }
+  #btnOrbit, #pauseMenu .mc-btn { width:min(420px,88vw); min-height:52px; font-size:16px;
+    padding:12px 16px; margin-top:12px; display:block; margin-left:auto; margin-right:auto; }
+  .controls-line { margin-top:18px; color:#cfd6e2; font-size:13px; line-height:2;
+    text-shadow:1px 1px 0 rgba(0,0,0,.85); }
+  .controls-line kbd { background:rgba(20,24,33,.92); border:1px solid #000; border-radius:0;
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), inset -1px -1px 0 rgba(0,0,0,.5);
+    padding:2px 7px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px; color:#fff; }
+  #hotbar { position:absolute; left:50%; transform:translateX(-50%); z-index:7;
+    bottom:calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display:flex; gap:4px; padding:4px; background:rgba(12,14,18,.78);
+    border:2px solid #000; box-shadow:inset 2px 2px 0 rgba(255,255,255,.22), inset -2px -2px 0 rgba(0,0,0,.55); }
+  #hotbar button { width:62px; min-height:58px; padding:5px 2px 4px; border-radius:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; color:#fff;
+    text-shadow:1px 1px 0 rgba(0,0,0,.7); background-color:#3a3f47;
+    background-image:repeating-conic-gradient(rgba(255,255,255,.05) 0% 25%, rgba(0,0,0,.08) 0% 50%);
+    background-size:8px 8px; border:2px solid #101216;
+    box-shadow:inset 2px 2px 0 rgba(255,255,255,.28), inset -2px -2px 0 rgba(0,0,0,.5); }
+  #hotbar button:hover { background-color:#4a505a; border-color:#101216; }
+  #hotbar button:focus-visible { outline:3px solid #ffd83d; outline-offset:1px; }
+  #hotbar button .glyph { font-size:19px; line-height:1.1; }
+  #hotbar button .lab { font-size:11px; font-weight:700; letter-spacing:.03em; }
+  #hotbar button .key { font-size:9px; color:#c9d2e0; }
+  #hotbar button.selected { border-color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.65), inset 2px 2px 0 rgba(255,255,255,.28); }
+  #hotbar #btnHotPlay { background-color:#5b8c3e; width:76px; }
+  #hotbar #btnHotPlay:hover { background-color:#6aa84a; }
+  #hotbar #btnHotPlay.playing { background-color:#9c3d34; }
+  #hotbar #btnHotPlay.playing:hover { background-color:#b04a3f; }
+  #hud { bottom:calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  #help { bottom:calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  #caption, #flightCap { bottom:calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #playSplash, #pauseMenu { overflow-y:auto; }
+  .splash-card { margin:auto; }
+  @media (max-height:560px){
+    .splash-card h2 { font-size:24px; }
+    .splash-card p { font-size:13px; margin-bottom:10px; }
+    #btnPlayBig { min-height:56px; font-size:24px; padding:10px 16px; }
+    #btnOrbit, #pauseMenu .mc-btn { min-height:44px; margin-top:8px; padding:8px 14px; }
+    .controls-line { margin-top:10px; line-height:1.7; }
+  }
+  @media (max-width:760px){
+    #hotbar button { width:52px; min-height:54px; }
+    #hotbar #btnHotPlay { width:64px; }
+    #hotbar button .key { display:none; }
+    #joystick { bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #flypad { bottom:calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .splash-splash { right:14px; top:-20px; font-size:13px; }
+    #playSplash, #pauseMenu { padding:12px; }
+    .splash-card h2 { font-size:25px; margin-bottom:4px; }
+    .splash-card p { font-size:13.5px; margin-bottom:12px; }
+    #btnPlayBig { min-height:58px; font-size:25px; padding:12px 16px; }
+    #btnOrbit, #pauseMenu .mc-btn { min-height:46px; margin-top:9px; padding:9px 14px; font-size:14px; }
+    .controls-line { margin-top:12px; font-size:12px; line-height:1.9; }
+  }
 </style>
 </head>
 <body>
@@ -269,6 +364,10 @@
     <div id="credit">Made by <a href="https://www.amiralibanani.com/" target="_blank" rel="noopener" title="Amirali Banani — amiralibanani.com">Amirali Banani, Neuroscience Student at the University of Washington</a></div>
     <div id="stats">Loading block count and source...</div>
     <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button></div>
+    <div id="playBlock">
+      <button id="btnPlaySide" class="mc-btn" disabled aria-pressed="false" aria-keyshortcuts="f">Loading blocks&hellip;</button>
+      <div class="hint">One click spawns you inside the brain. WASD to move, mouse to look, Shift to sprint, Esc for the pause menu.</div>
+    </div>
     <details class="about"><summary>About this model and its limits</summary>
       <ul>
         <li><b>Data.</b> FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain (35 MRI scans averaged; via atlasreader). Fischl et al. 2002; Desikan et al. 2006. Boundaries are atlas estimates, not a measurement of any individual.</li>
@@ -450,13 +549,41 @@
         <button id="btnCapNext" aria-label="Next tour step" title="Next step (Right Arrow key)">Next &#8594;</button>
       </div>
     </div>
-    <div id="help">Drag to orbit &middot; wheel to zoom &middot; F to walk/fly</div>
+    <div id="help">Click PLAY (or double-click the brain) to explore inside &middot; drag to orbit &middot; wheel to zoom</div>
     <div id="joystick" aria-label="Move joystick"><div id="joyKnob"></div><div class="joyk">move</div></div>
     <div id="flypad" aria-label="Fly movement pad">
       <button data-key="q" aria-label="Fly down">Down</button><button data-key="w" aria-label="Fly forward">Fwd</button><button data-key="e" aria-label="Fly up">Up</button>
       <button data-key="a" aria-label="Fly left">Left</button><button data-key="s" aria-label="Fly back">Back</button><button data-key="d" aria-label="Fly right">Right</button>
       <button data-key="shift" class="sprintbtn" aria-label="Sprint">Sprint (hold)</button>
     </div>
+    <div id="hotbar" role="toolbar" aria-label="Play controls">
+      <button id="btnHotPlay" disabled aria-pressed="false" aria-keyshortcuts="1 f" aria-label="Play: explore inside the brain"><span class="glyph" aria-hidden="true">&#9654;</span><span class="lab">Play</span><span class="key">1 / F</span></button>
+      <button id="btnHotWalk" disabled aria-pressed="false" aria-keyshortcuts="2" aria-label="Walk mode"><span class="glyph" aria-hidden="true">W</span><span class="lab">Walk</span><span class="key">2</span></button>
+      <button id="btnHotFly" disabled aria-pressed="true" aria-keyshortcuts="3" aria-label="Fly mode"><span class="glyph" aria-hidden="true">&#9992;</span><span class="lab">Fly</span><span class="key">3</span></button>
+      <button id="btnHotTour" disabled aria-keyshortcuts="4" aria-label="Play the guided tour"><span class="glyph" aria-hidden="true">&#9873;</span><span class="lab">Tour</span><span class="key">4</span></button>
+      <button id="btnHotReset" disabled aria-keyshortcuts="5" aria-label="Reset view to the whole brain"><span class="glyph" aria-hidden="true">&#8635;</span><span class="lab">Reset</span><span class="key">5</span></button>
+    </div>
+    <div id="playSplash" role="dialog" aria-label="Start exploring">
+      <div class="splash-card">
+        <div class="splash-splash" aria-hidden="true">Click to play!</div>
+        <h2>Explore the brain, block by block</h2>
+        <p>Spawn inside 1.4 million 1&nbsp;mm MRI blocks. Walk or fly through real structures, or orbit the whole brain instead.</p>
+        <button id="btnPlayBig" class="mc-btn" disabled aria-keyshortcuts="f">&#9654; PLAY</button>
+        <button id="btnOrbit" class="mc-btn mc-gray">Orbit the brain instead</button>
+        <div class="controls-line"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &middot; mouse look &middot; <kbd>Shift</kbd> sprint &middot; <kbd>Esc</kbd> pause &middot; <kbd>F</kbd> exit<br>On touch: left joystick moves, drag to look.</div>
+      </div>
+    </div>
+    <div id="pauseMenu" role="dialog" aria-label="Paused">
+      <div class="splash-card">
+        <h2>Paused</h2>
+        <p>You are inside the brain. Resume to keep exploring, or step back out to the whole-brain view.</p>
+        <button id="btnResume" class="mc-btn">Back to the brain</button>
+        <button id="btnPauseExit" class="mc-btn mc-gray">Exit to orbit view</button>
+        <button id="btnPauseReset" class="mc-btn mc-gray">Reset to whole brain</button>
+        <div class="controls-line"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &middot; <kbd>Q</kbd>/<kbd>E</kbd> sink/rise &middot; <kbd>Shift</kbd> sprint &middot; <kbd>1</kbd>&ndash;<kbd>5</kbd> hotbar</div>
+      </div>
+    </div>
+    <div id="playAnnounce" class="sr-only" aria-live="polite"></div>
     <div id="errbox" role="alert"></div>
     <div id="status">Loading real MRI segmentation…</div>
   </div>
@@ -6813,7 +6940,7 @@ canvas.addEventListener("click", (e) => {
    solid-block collision that slides along labeled voxels, and a camera
    cutaway tunnel (below) so solid tissue opens up ahead of the camera.
    No geometry is rebuilt while moving, so 1.4M blocks stay smooth. */
-let fly = false; const keys = new Set(); let yaw = 0, pitch = 0, dragging = false;
+let fly = false; let intentionalUnlock = false; const keys = new Set(); let yaw = 0, pitch = 0, dragging = false;
 let navMode = "fly";               // "walk" = horizontal WASD + gentle bob; "fly" = W follows gaze
 let flySpeed = 30;                 // mm/s, slider-controlled; Shift sprints at 2.8x
 let collisionOn = false;
@@ -6840,8 +6967,9 @@ function setFly(on) {
   const comp = $("#compass"); if (comp) comp.style.display = on ? "block" : "none";
   if (!on) { camera.fov = 50; camera.updateProjectionMatrix(); const fx = $("#speedfx"); if (fx) fx.style.opacity = 0; }
   $("#hud").style.display = on ? "none" : "";
-  if (!on && document.pointerLockElement === canvas) document.exitPointerLock();
+  if (!on && document.pointerLockElement === canvas) { intentionalUnlock = true; document.exitPointerLock(); }
   updateMinimapVisibility();
+  syncPlayUI();
 }
 function setNavMode(mode) {
   navMode = mode;
@@ -6897,7 +7025,7 @@ addEventListener("pointermove", (e) => {
     lookLast = { x: e.clientX, y: e.clientY };
   }
 });
-canvas.addEventListener("dblclick", () => { if (fly && canvas.requestPointerLock) canvas.requestPointerLock(); });
+canvas.addEventListener("dblclick", () => { if (fly) { if (canvas.requestPointerLock) canvas.requestPointerLock(); } else startPlay(true); });
 /* Touch joystick: planar movement while the other thumb drags to look. */
 (function () {
   const base = $("#joystick"), knob = $("#joyKnob"); let activeId = null;
@@ -6922,6 +7050,7 @@ function voxelSolidAt(pos) {
 }
 let sprintBlend = 0;   // 0..1, drives the sprint field-of-view kick + speed vignette
 function flyStep(dt) {
+  if (typeof pauseOpen !== "undefined" && pauseOpen) return; // pause menu freezes movement
   const pad = pollGamepad(dt);   // {fwd, side, up, sprint} or null; also steers yaw/pitch
   if (keys.has("arrowleft")) yaw += 1.9 * dt;
   if (keys.has("arrowright")) yaw -= 1.9 * dt;
@@ -7100,6 +7229,106 @@ $("#btnInside").onclick = () => {
   yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z)));
   $("#navStatus").textContent = "Inside the left temporal lobe, looking at the hippocampus. Click the brain for pointer-lock mouse look, move with W A S D, sprint with Shift; the cutaway tunnel clears tissue ahead of the camera.";
 };
+
+/* ---------- Minecraft-style play layer ----------
+   One obvious way in: a title splash you can click anywhere, a big green
+   PLAY button at the top of the sidebar, and a persistent hotbar (keys
+   1-5) over the brain. Play spawns you inside the left temporal lobe
+   looking at the hippocampus (same spawn as Walk / fly inside) and grabs
+   pointer-lock mouse look on desktop; Esc opens a pause menu instead of
+   silently dropping the mouse. Orbiting, pinning blocks, tours and the
+   labs are unchanged. */
+let splashDismissed = false, pauseOpen = false, playUiKey = "";
+function tourOrFlightActive() {
+  return !!(window.__viewerReady && ((typeof tour !== "undefined" && tour.active) ||
+            (typeof flight !== "undefined" && flight.active)));
+}
+function syncPlayUI() {
+  if (!window.__viewerReady) return;   // buttons ship disabled; enabled at ready below
+  const ready = true, busy = tourOrFlightActive();
+  if (busy) splashDismissed = true;
+  const key = [ready, fly, navMode, busy, splashDismissed, pauseOpen].join("|");
+  if (key === playUiKey) return;
+  playUiKey = key;
+  document.body.classList.toggle("playing", fly);
+  for (const id of ["#btnPlayBig", "#btnPlaySide", "#btnHotPlay", "#btnHotWalk", "#btnHotFly", "#btnHotTour", "#btnHotReset"])
+    $(id).disabled = !ready;
+  $("#btnPlayBig").innerHTML = ready ? "&#9654; PLAY" : "Loading blocks&hellip;";
+  const side = $("#btnPlaySide");
+  side.innerHTML = !ready ? "Loading blocks&hellip;" : fly ? "&#9632; EXIT TO ORBIT" : "&#9654; PLAY &mdash; EXPLORE INSIDE";
+  side.classList.toggle("mc-red", fly);
+  side.setAttribute("aria-pressed", String(fly));
+  const hot = $("#btnHotPlay");
+  hot.classList.toggle("playing", fly);
+  hot.setAttribute("aria-pressed", String(fly));
+  hot.setAttribute("aria-label", fly ? "Exit play mode and orbit the whole brain" : "Play: explore inside the brain");
+  hot.querySelector(".glyph").innerHTML = fly ? "&#9632;" : "&#9654;";
+  hot.querySelector(".lab").textContent = fly ? "Exit" : "Play";
+  for (const [id, mode] of [["#btnHotWalk", "walk"], ["#btnHotFly", "fly"]]) {
+    $(id).classList.toggle("selected", navMode === mode);
+    $(id).setAttribute("aria-pressed", String(navMode === mode));
+  }
+  const splashOn = ready && !splashDismissed && !fly && !busy && !pauseOpen;
+  $("#hotbar").style.display = (busy || splashOn || pauseOpen) ? "none" : "flex";
+  $("#playSplash").style.display = splashOn ? "flex" : "none";
+  $("#pauseMenu").style.display = pauseOpen ? "flex" : "none";
+}
+function grabMouseLook() {
+  if (!canvas.requestPointerLock || document.pointerLockElement === canvas) return;
+  if (matchMedia("(hover: none) and (pointer: coarse)").matches) return; // touch: joystick + drag
+  try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* drag-look still works */ }
+}
+function startPlay(withMouseLook) {
+  if (!window.__viewerReady) return;
+  splashDismissed = true; pauseOpen = false;
+  if (typeof tour !== "undefined" && tour.active) endTour();
+  if (typeof flight !== "undefined" && flight.active) endFlight(false);
+  $("#btnInside").click();            // spawn inside, looking at the hippocampus
+  if (withMouseLook) grabMouseLook();
+  $("#playAnnounce").textContent = "You are inside the brain, looking at the hippocampus. W A S D to move, Shift to sprint, Escape for the pause menu, F to exit.";
+  syncPlayUI();
+}
+function exitPlay() {
+  pauseOpen = false;
+  if (fly) setFly(false);
+  $("#playAnnounce").textContent = "Back to orbit view. Press Play in the hotbar to go inside again.";
+  syncPlayUI();
+}
+function showPause() {
+  if (!fly || pauseOpen) return;
+  pauseOpen = true; keys.clear(); joy.x = 0; joy.y = 0;
+  syncPlayUI();
+  $("#btnResume").focus();
+}
+$("#btnPlayBig").onclick = () => startPlay(true);
+$("#btnPlaySide").onclick = () => fly ? exitPlay() : startPlay(true);
+$("#btnHotPlay").onclick = () => fly ? exitPlay() : startPlay(true);
+$("#btnOrbit").onclick = (e) => { e.stopPropagation(); splashDismissed = true; syncPlayUI(); $("#btnHotPlay").focus(); };
+$("#playSplash").addEventListener("click", (e) => { if (!e.target.closest("#btnOrbit")) startPlay(true); });
+$("#btnHotWalk").onclick = () => { setNavMode("walk"); if (!fly) startPlay(true); else syncPlayUI(); };
+$("#btnHotFly").onclick = () => { setNavMode("fly"); if (!fly) startPlay(true); else syncPlayUI(); };
+$("#btnHotTour").onclick = () => { splashDismissed = true; pauseOpen = false; if (fly) setFly(false); $("#btnTour").click(); syncPlayUI(); };
+$("#btnHotReset").onclick = () => { splashDismissed = true; pauseOpen = false; if (typeof tour !== "undefined" && tour.active) endTour(); if (typeof flight !== "undefined" && flight.active) endFlight(false); $("#btnReset").click(); syncPlayUI(); };
+$("#btnResume").onclick = () => { pauseOpen = false; syncPlayUI(); grabMouseLook(); };
+$("#btnPauseExit").onclick = () => { exitPlay(); $("#btnHotPlay").focus(); };
+$("#btnPauseReset").onclick = () => { pauseOpen = false; $("#btnReset").click(); syncPlayUI(); $("#btnHotPlay").focus(); };
+document.addEventListener("pointerlockchange", () => {
+  if (document.pointerLockElement === canvas) { intentionalUnlock = false; return; }
+  if (intentionalUnlock) { intentionalUnlock = false; return; }
+  showPause();   // Esc during mouse look = Minecraft pause menu
+});
+addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || !window.__viewerReady) return;
+  if (e.key === "Escape" && fly && document.pointerLockElement !== canvas) { showPause(); return; }
+  if (pauseOpen) return;
+  if (e.key === "1") fly ? exitPlay() : startPlay(true);
+  else if (e.key === "2") $("#btnHotWalk").click();
+  else if (e.key === "3") $("#btnHotFly").click();
+  else if (e.key === "4") $("#btnHotTour").click();
+  else if (e.key === "5") $("#btnHotReset").click();
+});
 $("#btnCutaway").onclick = (e) => {
   cutawayOn = !cutawayOn;
   e.currentTarget.setAttribute("aria-pressed", String(cutawayOn));
@@ -9948,6 +10177,7 @@ const VIEWS = { left: [-230, 0, 0], right: [230, 0, 0], top: [0, 0, 260], front:
 resetView(); if (VIEWS[H.get("view")]) { camera.position.copy(center).add(new THREE.Vector3(...VIEWS[H.get("view")])); camera.up.set(0, VIEWS[H.get("view")][2] ? 1 : 0, VIEWS[H.get("view")][2] ? 0 : 1); controls.update(); }
 rebuild(); status.style.display = "none";
 window.__viewerReady = true;
+syncPlayUI();
 { const b = document.getElementById("errbox"); if (b) { b.style.display = "none"; b.textContent = ""; } }
 $("#stats").innerHTML = `${meta.n_blocks.toLocaleString()} blocks &middot; ${regions.length} structures<br>${meta.source}`;
 let t0 = performance.now(), lastMapDraw = 0;
@@ -9955,7 +10185,7 @@ renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0
   if (flight.active) flightStep(dt); else if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
   if (transportTick) transportTick(dt);
   if (perfTick) perfTick(dt);
-  updateCutaway(); updateNavReadout(t); updateCompass(t); updateProximity(t); updateTrail(t);
+  updateCutaway(); updateNavReadout(t); updateCompass(t); updateProximity(t); updateTrail(t); syncPlayUI();
   if ((fly || flight.active) && t - lastMapDraw > 400) { lastMapDraw = t; drawMinimap(); }
   renderer.render(scene, camera); });
 
