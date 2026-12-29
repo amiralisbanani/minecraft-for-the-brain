@@ -38,6 +38,8 @@
   #status { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--dim); background:var(--bg); }
   .small { color:var(--dim); font-size:11px; }
   #credit { margin:0 14px 8px; color:var(--fg); font-size:12px; font-weight:600; }
+  #credit a { color:inherit; text-decoration:none; border-bottom:1px dotted var(--acc); }
+  #credit a:hover { color:var(--acc); border-bottom-style:solid; }
   #stats { margin:0 14px 10px; color:var(--dim); font-size:11px; line-height:1.5; }
   details.about { margin:0 14px 10px; color:var(--dim); font-size:11px; line-height:1.55; }
   details.about summary { cursor:pointer; color:var(--acc); font-size:12px; }
@@ -186,7 +188,40 @@
   #transport details li { margin:5px 0; color:var(--dim); line-height:1.5; }
   #transport details b { color:var(--fg); }
   #transport select { max-width:100%; }
+  /* Perfusion / pressure-wave lab + navigation play layer */
+  #perfusion h2 { font-size:1em; margin:2px 0 4px; }
+  #perfusion a { color:var(--acc); }
+  #perfusion .eq { font-family:Georgia,serif; font-size:1.02em; color:var(--fg); margin:6px 0; }
+  #perfChart { width:100%; height:150px; display:block; background:#0d1017; border:1px solid var(--line); border-radius:8px; margin-top:6px; }
+  #perfChartLegend { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; }
+  #perfChartLegend .lrow { display:flex; align-items:center; gap:5px; }
+  .terrbar { display:flex; height:12px; border-radius:3px; overflow:hidden; margin:4px 0 2px; }
+  .terrbar i { display:block; height:100%; }
+  .presetgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .presetbtn[aria-pressed="true"] { border-color:#ff7a6e; background:#3a1d24; color:#ffd9d2; }
+  .bookmarkgrid { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .bookmarkgrid button { border-radius:999px; padding:5px 10px; }
+  #compass { position:absolute; left:50%; top:12px; transform:translateX(-50%); width:min(420px,72vw); height:34px;
+    display:none; overflow:hidden; z-index:4; pointer-events:none; background:rgba(10,12,18,.72);
+    border:1px solid var(--line); border-radius:999px; }
+  #compassStrip { position:absolute; left:50%; top:0; height:100%; white-space:nowrap; will-change:transform; }
+  #compassStrip span { position:absolute; top:7px; transform:translateX(-50%); color:var(--dim); font-size:12px; }
+  #compassStrip span.major { color:var(--fg); font-weight:700; }
+  #compassStrip span.tick { top:22px; color:#59637a; font-size:9px; }
+  #compassNeedle { position:absolute; left:50%; top:2px; transform:translateX(-50%); color:#ffd166; font-size:11px; line-height:1; }
+  #proxLabels { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:3; display:none; }
+  .proxlab { position:absolute; transform:translate(-50%,-130%); background:rgba(10,12,18,.78); border:1px solid var(--line);
+    border-radius:999px; padding:2px 8px; font-size:11px; white-space:nowrap; color:var(--fg); }
+  .proxlab .d { color:var(--dim); }
+  #speedfx { position:absolute; inset:0; pointer-events:none; z-index:2; opacity:0;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(110,168,255,.20) 82%, rgba(10,12,18,.55) 100%); }
+  #flightCap { position:absolute; left:50%; transform:translateX(-50%); display:none; z-index:4;
+    bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width:min(640px, calc(100vw - 24px)); background:rgba(10,12,18,.88); border:1px solid var(--line);
+    border-radius:8px; padding:9px 14px; text-align:center; font-size:14px; line-height:1.4; pointer-events:none; }
+  #flightCap .capk { display:block; color:#ffd166; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
   @media (max-width:760px){
+    #compass { top:8px; width:min(300px,58vw); }
     #minimapWrap { top:56px; right:8px; padding:4px 4px 1px; }
     #navreadout { max-width:calc(100vw - 128px); font-size:11px; padding:6px 8px; left:8px; top:8px; }
     #joystick { bottom:calc(30px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
@@ -200,7 +235,7 @@
   <div id="side">
     <h1>Minecraft for the Brain</h1>
     <div class="sub">Every block is a 1 mm voxel of a real MRI segmentation, wired to its 6 face neighbors: the same stencil that runs the solute-transport solver below.</div>
-    <div id="credit">Made by Amirali Banani, Neuroscience Student at the University of Washington</div>
+    <div id="credit">Made by <a href="https://amiralibanani.com" target="_blank" rel="noopener" title="Amirali Banani — amiralibanani.com">Amirali Banani, Neuroscience Student at the University of Washington</a></div>
     <div id="stats">Loading block count and source...</div>
     <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button><span class="small">Drag the divider to resize this panel</span></div>
     <details class="about"><summary>About this model and its limits</summary>
@@ -210,16 +245,17 @@
         <li><b>Nucleus accumbens:</b> present, as Left Nucleus accumbens (Accumbens-area, 894 blocks) and Right (1,139 blocks). Search "nucleus accumbens" to find it.</li>
         <li><b>Dopaminergic structures:</b> they are part of the normal structure list, not a separate model: nucleus accumbens, caudate, putamen and pallidum (left/right), Brain-Stem and VentralDC (ventral diencephalon, left/right), and medial orbitofrontal cortex and rostral anterior cingulate (left/right). Use the search box or the "only" button on any of them to isolate it.</li>
         <li><b>VTA and substantia nigra:</b> not separately segmented in this atlas. They lie inside the Brain-Stem and VentralDC labels, which are shown whole rather than faking nuclei the data does not contain. Adding them needs a dedicated subcortical atlas (e.g. CIT168, Pauli et al.) registered to this brain, as future work.</li>
-        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)", "Synapse density (modeled)" and "Transport concentration (simulated)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
+        <li><b>Color coding:</b> "Anatomical region" gives each of the 112 structures its own distinct color (the same color as its swatch in the structure list). "Tissue class", "Hemisphere", "Cortical depth", "DWI material (modeled)", "Synapse density (modeled)" and "Transport concentration (simulated)", "Perfusion / CBF (modeled)", "Pressure wave (modeled)", "Activity demand (modeled)" and "Arterial territory (approximate)" recolor the same blocks by that property; the legend under the Color by menu states what the colors mean in the active mode. Face shading only darkens block faces by direction so the cubes read as 3D.</li>
         <li>1 mm MRI cannot resolve cortical layers (including layer 5), synapses, or the perivascular network. The depth view is a coarse inner-to-outer coordinate, and the transport solver handles the unresolved scales the way macroscopic transport modeling does: a single effective diffusivity (Deff) per compartment lumps diffusion, dispersion and perivascular convection below grid scale into one measurable coefficient (Ray et al. 2021). The limit becomes the model form, not a missing mesh.</li>
-        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine. Minecraft Java Edition is a custom Java engine using LWJGL/OpenGL (its Blaze3D rendering layer); Bedrock Edition is custom C++ with the RenderDragon renderer. The voxel techniques worth borrowing are chunked meshing (Minecraft rebuilds 16 x 16 x 16 block sections), exposed-face culling (only faces touching air or a different visible region are drawn), and batched draw calls. This atlas is static, so instead of chunks the whole brain is meshed as one batched geometry with the same exposed-face culling, rebuilt only when visibility or coloring changes, which keeps 1.4 million blocks smooth. "Walk / fly inside" puts the camera inside the tissue with pointer-lock mouse look, WASD movement, sprint and a speed control; a cutaway plane follows the camera and opens a tunnel through solid tissue, and the readout and minimap show camera position in MNI mm, heading, and the nearest labeled structure. Optional solid-block collision slides the camera along labeled blocks instead of passing through them.</li>
-        <li><b>Guided tours:</b> seventeen curated captioned camera tours (hippocampus, amygdala, striatum, nucleus accumbens, thalamus, prefrontal cortex, motor cortex, visual cortex, cerebellum, brainstem, insula, cingulate cortex, parietal cortex, temporal cortex, pallidum, corpus callosum, and ventricles and CSF), plus a generated tour for any of the 112 labeled structures (left and right combined into 62 structure groups, each with function, connections, atlas neighbors and region context) isolate the labeled structures for each stop, can record the 3D canvas to a WebM video, and each narration script can be copied or downloaded. Function and connection statements follow the Wikipedia article linked for each tour; connections are described, not drawn as tracts, because this atlas contains no axonal pathways. Substructures the atlas does not separately segment (for example hippocampal subfields and fornix, amygdala and thalamic nuclei, accumbens core/shell, deep cerebellar nuclei, and midbrain/pons/medulla within the single Brain-Stem label) are named as described-not-drawn in each tour and are never drawn as if they were segmented. Cortical tours use Desikan-Killiany gyral parcels, so labels such as precentral or pericalcarine approximate primary motor and primary visual cortex rather than matching Brodmann areas exactly.</li>
+        <li><b>Engine and 3D navigation:</b> this viewer runs on Three.js/WebGL in the browser, not Minecraft's engine. Minecraft Java Edition is a custom Java engine using LWJGL/OpenGL (its Blaze3D rendering layer); Bedrock Edition is custom C++ with the RenderDragon renderer. The voxel techniques worth borrowing are chunked meshing (Minecraft rebuilds 16 x 16 x 16 block sections), exposed-face culling (only faces touching air or a different visible region are drawn), and batched draw calls. This atlas is static, so instead of chunks the whole brain is meshed as one batched geometry with the same exposed-face culling, rebuilt only when visibility or coloring changes, which keeps 1.4 million blocks smooth. "Walk / fly inside" puts the camera inside the tissue with pointer-lock mouse look, WASD movement, sprint (with a field-of-view kick and gentle banking) and a speed control; a cutaway plane follows the camera and opens a tunnel through solid tissue, and the readout, compass strip, proximity labels and minimap (with your flight trail and landmark dots) show camera position in MNI mm, heading, and the nearest labeled structure. Teleport bookmarks and guided flight paths arc you between landmarks, a visited-structures counter tracks exploration in this session only, and gamepad sticks, touch joystick (push to the edge to sprint) and the touch pad all drive the same flight model. Optional solid-block collision slides the camera along labeled blocks instead of passing through them.</li>
+        <li><b>Guided tours:</b> thirty-five curated captioned camera tours (the original seventeen, hippocampus through ventricles and CSF, plus language and Broca's area, Wernicke's area, auditory cortex, somatosensory cortex, orbitofrontal cortex, dorsolateral prefrontal cortex, precuneus, entorhinal cortex, fusiform cortex, hypothalamus and ventral diencephalon, the optic pathway, choroid plexus, cerebral white matter, the default mode, attention and dopamine networks, glymphatic flow, and arterial territories), plus a generated tour for any of the 112 labeled structures (left and right combined into 62 structure groups, each with function, connections, atlas neighbors and region context) isolate the labeled structures for each stop, can record the 3D canvas to a WebM video, and each narration script can be copied or downloaded. Function and connection statements follow the Wikipedia article linked for each tour; connections are described, not drawn as tracts, because this atlas contains no axonal pathways. Substructures the atlas does not separately segment (for example hippocampal subfields and fornix, amygdala and thalamic nuclei, accumbens core/shell, deep cerebellar nuclei, and midbrain/pons/medulla within the single Brain-Stem label) are named as described-not-drawn in each tour and are never drawn as if they were segmented. Cortical tours use Desikan-Killiany gyral parcels, so labels such as precentral or pericalcarine approximate primary motor and primary visual cortex rather than matching Brodmann areas exactly.</li>
         <li><b>Subarachnoid CSF shell:</b> the translucent blue shell is derived by dilating the segmentation mask outward by 2 mm into unlabeled space. It is a mask-boundary approximation of the subarachnoid space, not segmented CSF: it also fills sulci and the interhemispheric fissure, its 2 mm thickness is a display choice rather than an anatomical measurement, and no meninges, skull or vessels outside the mask are shown. Ventricular CSF inside the brain is the real labeled CSF from the segmentation. In the transport lab the shell and the ventricles become explicit transport compartments (influx and efflux), with the shell standing in for the subarachnoid plus surface periarterial space; it is still a mask-boundary proxy, not a segmented perivascular network.</li>
         <li><b>DWI material properties:</b> no diffusion-weighted data is in this dataset, so no measured FA or MD values are shown. The "DWI material (modeled)" coloring assigns each voxel a qualitative diffusion-behavior class from its tissue label only (anisotropic white-matter-like, low-anisotropy gray-matter-like, isotropic CSF-like, mixed brainstem). Principal fiber direction is unknown, so transport uses an isotropic Deff per tissue compartment; the DWI class now sets each compartment's material preset (Deff, porosity, tortuosity) in the transport lab and in the hover readout, and those parameters export as JSON/CSV. To make this measured, an open diffusion template with FA/MD/eigenvector maps (for example the IIT Human Brain Atlas DTI template in ICBM-152 space, license to be confirmed for redistribution) would be registered and resampled onto this 1 mm grid and stored as per-voxel arrays.</li>
         <li><b>Synapse density:</b> the "Synapse density (modeled)" coloring is a modeled estimate, never a measurement: every voxel in a structure gets the same region-level relative index (0 to 1), ordered after the regional gradients of the 2024 in vivo SV2A synaptic-density atlas (highest in posterior cingulate, precuneus, insula and temporal cortex and in putamen/caudate; lowest in sensorimotor and lateral occipital cortex; near zero in white matter and CSF). The approximate counts in the hover readout scale that index by the roughly 150 million synapses counted in one 1 mm³ human temporal-cortex sample (Shapson-Coe et al., Science 2024) as an order-of-magnitude anchor only. In the transport lab that same index weights the illustrative amyloid-beta-style production term, so the modeled layer does work in the simulation while staying labeled as modeled.</li>
         <li><b>Smaller voxels / smoothed edges:</b> the smoothed-edge overlay only smooths shading across block faces; it adds no anatomy and the scientific unit stays the 1 mm voxel. True 0.5 mm blocks would mean 8x the blocks (about 11.4 million) and would still be limited by this 1 mm atlas; genuinely smaller voxels need a higher-resolution source (for example 7T MRI) segmented and registered to this brain.</li>
         <li><b>Solute transport (new):</b> a finite-difference solver runs on the block grid itself: each solver cell exchanges solute with its 6 face neighbors through harmonic-mean face coefficients, exactly the neighbor graph the blocks already carry, so no finite-element mesh is needed. It solves dc/dt = div(Deff grad c) + source - clearance, with implicit (backward-Euler) or explicit stepping, a shown explicit stability limit, mass-balance readouts, region concentration curves and CSV/JSON export. Default Deff values follow Ray et al., Fluids and Barriers of the CNS 2021 (doi:10.1186/s12987-021-00290-z): mouse DCE-MRI gadoteridol, surface periarterial 95, branching periarterial 60, brain tissue 0.10 mm2/min, against apparent diffusivity Dapp = 0.005 mm2/min. Those are mouse, tracer-specific values applied to a human average geometry for illustration and method development, not human measurements. Transport can be solved at true 1 mm (every block a solver cell) or on 2-4 mm cells aggregated from the 1 mm atlas for interactive speed, painted back onto the 1 mm blocks either way; 3 mm is the default.</li>
-        <li>Long-range axonal connections, perfusion and pressure fields are still not in this model. Glymphatic influx/efflux particles and arrows are a schematic of the compartment flow (subarachnoid/periarterial shell to interstitium to perivenous/CSF efflux), not a simulated velocity or pressure field, and tracts remain described in tours, never drawn.</li>
+        <li><b>Perfusion and pressure waves (modeled, new):</b> the lab below the transport lab drives a heartbeat pressure wave into approximate ACA, MCA, PCA and vertebrobasilar territories (assigned from atlas parcels and position, with border zones simplified) and propagates it through the same 6-face voxel grid with an explicit finite-difference wave equation, time-dilated so the pulse is visible; a real arterial pulse wave travels at metres per second. Activity presets (visual, motor, language, memory, attention, reward) raise local demand, which increases modeled perfusion (relative CBF), boosts the feeding territory's pulse, and produces a delayed BOLD-like signal. No vessels, flow, activity or BOLD signal are measured in this dataset: the only vessel labels are 112 tiny blocks, arterial entry markers are illustrative points at the brain base, and territories are textbook approximations, not a vascular atlas. Glymphatic particles remain a compartment schematic, and tracts remain described in tours, never drawn.</li>
+        <li>Long-range axonal connections are still not in this model: connections are described in tours, never drawn as tracts.</li>
         <li>Local connectivity is the 6-face neighbor graph between blocks, and it is now the working backbone of the reaction-transport solver above, including an illustrative amyloid-beta-style production/clearance scenario (production weighted by the modeled synapse index, clearance into the CSF compartments). That scenario is a sandbox for exploring transport behavior, not a validated disease model and not a clinical prediction.</li>
       </ul>
     </details>
@@ -295,8 +331,50 @@
           <li><b>No measured DWI</b> &rarr; the modeled DWI class sets each compartment's material preset and exports with the parameters. <i>Stays approximate:</i> no FA/MD, no fiber direction, so D<sub>eff</sub> is isotropic per compartment.</li>
           <li><b>One average brain</b> &rarr; a fixed, reproducible reference geometry: run diffusion-only vs effective transport on identical anatomy, save run A, compare, and export everything. <i>Stays approximate:</i> not any individual's brain.</li>
           <li><b>Smaller voxels would explode the block count</b> &rarr; transport offers true 1 mm solving (every block a cell, heavy) plus 2&ndash;4 mm aggregated cells for interactive speed, painted back onto the 1 mm blocks, with sub-grid physics in D<sub>eff</sub>. <i>Stays approximate:</i> at aggregated resolutions transport detail is coarser than anatomy, and even at 1 mm the perivascular scale stays sub-grid.</li>
-          <li><b>No perfusion or pressure field</b> &rarr; source, sink and clearance terms plus compartment flow schematic. <i>Stays approximate:</i> no pressure solve, no tracts drawn.</li>
+          <li><b>No perfusion or pressure field in the atlas</b> &rarr; the perfusion lab below models both on the same grid: heartbeat waves enter approximate arterial territories, activity raises local demand and relative CBF, and an optional perivascular-pumping coupling scales transport exchange with pulsatility. <i>Stays approximate:</i> territories, entry points, wave speed (time-dilated) and BOLD-like signal are illustrative; no vessels or activity are measured, and no tracts are drawn.</li>
           <li><b>Finite elements</b> &rarr; not needed: the 6-face neighbor graph is the finite-difference stencil, with harmonic-mean face coefficients, a shown explicit stability limit, implicit stepping for the stiff periarterial coefficient, and mass-balance diagnostics every step.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="block" id="perfusion">
+      <h2>Perfusion &amp; pressure-wave lab</h2>
+      <div class="small">Each heartbeat sends a pressure pulse into the brain through the great arteries. Here that pulse
+      enters approximate <b style="color:var(--fg)">ACA, MCA, PCA and vertebrobasilar territories</b> (assigned from atlas parcels
+      and position; border zones are simplified) and propagates through the same 6-face voxel grid as the transport solver,
+      with an explicit finite-difference wave equation. Activate a region or a task and local demand rises: modeled perfusion
+      (relative cerebral blood flow) increases there, the feeding territory's pulse strengthens, and a delayed BOLD-like
+      signal follows, the way neurovascular coupling links activity to blood flow in fMRI.
+      <b style="color:var(--fg)">Modeled and illustrative:</b> this atlas contains no measured vessels, flow, activity or BOLD
+      signal, the wave is time-dilated so you can see it (a real pulse wave travels at metres per second), and the glowing
+      entry markers at the brain base are illustrative points, not drawn arteries.</div>
+      <div class="eq">&part;&sup2;p/&part;t&sup2; = c&sup2;&nabla;&sup2;p &minus; damping &middot; &part;p/&part;t &nbsp;+&nbsp; heartbeat sources in each arterial territory</div>
+      <div class="terrbar" aria-hidden="true"><i style="background:#e65032;flex:22"></i><i style="background:#f2a03d;flex:38"></i><i style="background:#3d9be9;flex:26"></i><i style="background:#9b6ee6;flex:14"></i></div>
+      <div class="row" style="justify-content:space-between"><span class="small">ACA medial</span><span class="small">MCA lateral</span><span class="small">PCA posterior</span><span class="small">Vertebrobasilar</span></div>
+      <div class="row wrap"><button id="btnPerfPlay" aria-pressed="false">Start heartbeat</button>
+        <button id="btnPerfTerritory">Show arterial territories</button>
+        <button id="btnPerfExport">Export traces (CSV)</button></div>
+      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Activate a task</b> (modeled demand; watch perfusion and the BOLD-like signal answer)</div>
+      <div class="presetgrid" id="perfPresets" role="group" aria-label="Activity task presets"></div>
+      <div class="row wrap"><button id="btnPerfActivateSel">Activate tracked structure instead</button>
+        <span class="small">uses the transport lab's "Track structure" choice</span></div>
+      <div class="simread" id="perfReadout" aria-live="polite"></div>
+      <div id="perfSliders"></div>
+      <canvas id="perfChart" width="560" height="300" aria-label="Pressure, perfusion and BOLD-like signal over time"></canvas>
+      <div id="perfChartLegend" class="small"></div>
+      <div class="row wrap"><button id="btnPumpCouple" aria-pressed="false">Couple pulsation to solute transport</button></div>
+      <div class="small">Perivascular pumping: arterial pulsation is thought to help drive perivascular / glymphatic flow.
+      With coupling on, the transport lab's exchange coefficients and glymphatic particle speed scale with modeled
+      pulsatility (and with activity-driven flow), so a stronger heartbeat visibly speeds solute spread. Illustrative
+      coupling strength, not a measured coefficient.</div>
+      <div id="perfStatus" class="small" aria-live="polite"></div>
+      <details>
+        <summary>What is modeled here, and what would make it measured</summary>
+        <ul>
+          <li><b>Territories</b> are textbook approximations mapped onto Desikan-Killiany parcels and subcortical labels (for example medial frontal/parietal to ACA, lateral convexity and insula to MCA, occipital and medial temporal to PCA, cerebellum and brainstem to vertebrobasilar, basal ganglia to deep perforators). Real territories vary by person and collateral flow redraws borders; a measured version needs a vascular atlas or angiography registered to this brain.</li>
+          <li><b>Pressure wave:</b> explicit finite differences on the solver grid (same cells and faces as transport), driven at illustrative entry points near the circle of Willis and basilar artery. Wave speed is slowed roughly fifty-fold for visibility and damping is chosen for a readable pulse, so arrival times are not physiological.</li>
+          <li><b>Activity and BOLD-like signal:</b> demand is a preset map over labeled structures, perfusion answers with a first-order lag, and the BOLD-like trace is that demand convolved with a slow hemodynamic-style response. It mimics the shape and delay of fMRI signals; it is not measured neural activity or BOLD.</li>
+          <li><b>Neurovascular coupling</b> is represented as demand-driven supply: active tissue draws more flow and its feeding territory pulses harder. Autoregulation, CO<sub>2</sub> reactivity, venous outflow and capillary transit are not modeled.</li>
         </ul>
       </details>
     </div>
@@ -320,7 +398,9 @@
       <h2>Navigation and layers</h2>
       <ul class="features">
         <li><b>Walk / fly inside</b> — pointer-lock mouse look, WASD + sprint, camera cutaway tunnel, minimap, nearest-structure/MNI readout (Three.js/WebGL, not Minecraft's engine)</li>
-        <li><b>Guided tours</b> — seventeen curated tours above plus a generated tour for any labeled structure, with WebM recording and scripts</li>
+        <li><b>Guided tours</b> — thirty-five curated tours above plus a generated tour for any labeled structure, with WebM recording and scripts</li>
+        <li><b>Teleport + guided flights</b> — bookmark chips and flight paths arc you between landmarks; compass strip, proximity labels and a visited counter keep you oriented</li>
+        <li><b>Perfusion &amp; pressure waves</b> — heartbeat pulses through approximate arterial territories, activity-driven blood flow and a BOLD-like signal (modeled, above)</li>
         <li><b>Subarachnoid CSF</b> — shell toggle, mask-boundary approximation</li>
         <li><b>DWI material</b> — modeled per-voxel class; no measured FA/MD in this data</li>
         <li><b>Synapse density</b> — modeled region-level estimate only</li>
@@ -332,7 +412,12 @@
       <div class="row wrap"><button id="btnMouseLook">Mouse look (pointer lock)</button><button id="btnCutaway" aria-pressed="true">Cutaway tunnel</button></div>
       <div class="row wrap"><button id="btnCollision" aria-pressed="false">Solid blocks (collision)</button></div>
       <div class="row" id="speedRow"><label for="flySpeed">Speed</label><input type="range" id="flySpeed" min="6" max="90" step="2" value="30"><span id="speedVal">30 mm/s</span></div>
-      <div class="small">Keys: W A S D move, Q/E or Space down/up, Shift sprint, arrow keys look, F enter/exit. Click the brain while navigating for pointer-lock mouse look (Esc releases it). On touch screens, drag to look and use the joystick and pad.</div>
+      <div class="small">Keys: W A S D move, Q/E or Space down/up, Shift sprint (watch the field of view widen), arrow keys look, F enter/exit. Click the brain while navigating for pointer-lock mouse look (Esc releases it). On touch screens, drag to look and use the joystick (push it to the edge to sprint) and pad. A gamepad works too: left stick moves, right stick looks, triggers sink/rise, hold A or the left-stick click to sprint.</div>
+      <div class="small" style="margin-top:6px"><b style="color:var(--fg)">Teleport bookmarks</b> — a smooth guided arc to each landmark, then you are flying there</div>
+      <div class="bookmarkgrid" id="bookmarks" role="group" aria-label="Teleport bookmarks"></div>
+      <div class="row wrap"><button id="btnFlightGrand">Guided flight: grand tour of landmarks</button><button id="btnFlightSurf">Guided flight: cortical surf</button></div>
+      <div class="row wrap"><button id="btnFlightDive">Guided flight: ventricle dive</button><button id="btnFlightStop" disabled>Stop flight</button></div>
+      <div class="row wrap"><button id="btnProx" aria-pressed="true">Proximity labels</button><span class="small" id="visitedStatus" aria-live="polite"></span><button id="btnVisitedReset">Reset visited</button></div>
       <div id="navStatus" class="small" aria-live="polite"></div>
       <div class="row wrap"><button id="btnCSF" aria-pressed="false">Subarachnoid CSF shell</button></div>
       <div class="small" id="csfStatus">Shell = segmentation mask dilated 2 mm into unlabeled space. Approximation, not segmented CSF.</div>
@@ -350,7 +435,7 @@
       <div class="row"><label>Color by</label>
         <select id="colorMode"><option value="region">Anatomical region</option><option value="tissue">Tissue class</option>
           <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
-          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option><option value="transport">Transport concentration (simulated)</option></select></div>
+          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option><option value="transport">Transport concentration (simulated)</option><option value="perfusion">Perfusion / CBF (modeled)</option><option value="pressure">Pressure wave (modeled)</option><option value="activity">Activity demand (modeled)</option><option value="territory">Arterial territory (approximate)</option></select></div>
       <div id="legend" aria-live="polite"></div>
       <div class="row"><button id="btnFly" aria-pressed="false">Walk / fly (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
@@ -373,6 +458,10 @@
     <div id="hud"><span class="k">Hover a block</span></div>
     <div id="navreadout" aria-live="off"></div>
     <div id="minimapWrap" aria-hidden="true"><canvas id="minimap" width="118" height="150"></canvas><div class="mmk">axial map · A up · R right</div></div>
+    <div id="speedfx" aria-hidden="true"></div>
+    <div id="proxLabels" aria-hidden="true"></div>
+    <div id="compass" aria-hidden="true"><div id="compassStrip"></div><div id="compassNeedle">&#9660;</div></div>
+    <div id="flightCap" aria-live="polite"></div>
     <div id="crosshair" aria-hidden="true">+</div>
     <div id="caption"><div id="captionText" aria-live="polite"></div>
       <div id="tourArrows">
@@ -6405,6 +6494,11 @@ function matKeyForTissue(tissue) {
 }
 /* Hooks assigned by the transport lab further down (same scope). */
 let transportRecolor = null, transportTick = null, transportClickHook = null, simConcAtVoxel = null;
+/* Hooks assigned by the perfusion lab further down (same scope).
+   pumpGain scales transport exchange when perivascular-pumping coupling
+   is on; it is 1 (no effect) otherwise. */
+let perfRecolor = null, perfTick = null, perfAtVoxel = null, perfOnGridRebuilt = null;
+let pumpGain = 1;
 const colorFns = {
   region: (r) => hex(byIndex[r].color),
   tissue: (r) => TISSUE_COL[byIndex[r].tissue],
@@ -6413,6 +6507,10 @@ const colorFns = {
   dwi: (r) => DWI_CLASS[byIndex[r].tissue].col,
   synapse: (r) => synRamp(synapseIndex(byIndex[r])),
   transport: (r, d, i, j, k) => simHeatColor(i, j, k),
+  perfusion: (r, d, i, j, k) => perfVoxelColor("perfusion", i, j, k),
+  pressure: (r, d, i, j, k) => perfVoxelColor("pressure", i, j, k),
+  activity: (r, d, i, j, k) => perfVoxelColor("activity", i, j, k),
+  territory: (r, d, i, j, k) => perfVoxelColor("territory", i, j, k),
 };
 /* Per-voxel modeled properties shown in the hover / pinned readout. */
 function voxelProps(reg, lin) {
@@ -6425,6 +6523,11 @@ function voxelProps(reg, lin) {
   if (simConcAtVoxel && lin !== undefined) {
     const sc = simConcAtVoxel(lin);
     if (sc) out += `<br><span class="k">simulated concentration</span> c = ${sc.c.toFixed(3)} at t = ${sc.t.toFixed(0)} min (solver cell ${sc.dx} mm)`;
+  }
+  if (perfAtVoxel && lin !== undefined) {
+    const pf = perfAtVoxel(lin);
+    if (pf) out += `<br><span class="k">arterial territory (approximate)</span> ${pf.territory}` +
+      `<br><span class="k">perfusion (modeled)</span> relative CBF ${pf.cbf.toFixed(2)} · pressure pulse ${pf.pressure >= 0 ? "+" : ""}${pf.pressure.toFixed(2)} · activity demand ${pf.demand.toFixed(2)}`;
   }
   return out;
 }
@@ -6535,6 +6638,7 @@ function rebuild() {
   $("#hud").dataset.quads = g.nQuads;
   if (csfOn) rebuildShell();
   if (transportRecolor) transportRecolor();
+  if (perfRecolor) perfRecolor(true);
 }
 let pending = false; const queue = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; rebuild(); }); } };
 
@@ -6601,6 +6705,18 @@ function renderLegend() {
       `Measured version: register an open DWI template with FA/MD/eigenvector maps (e.g. IIT Human Brain Atlas DTI template, ICBM-152 space; redistribution license to confirm) onto this 1 mm grid.`;
   } else if (colorMode === "transport") {
     el.innerHTML = `<b>Simulated concentration</b> from the solute transport lab above (finite differences on the 6-face grid, Ray et al. 2021 Deff defaults). Dark = no solute; teal to yellow to red = rising concentration on a sqrt scale. Values are a modeled sandbox, not a measurement.`;
+  } else if (colorMode === "perfusion") {
+    el.innerHTML = `<b>Modeled relative cerebral blood flow</b> from the perfusion lab above. Dark blue = low flow, teal to yellow to red = high flow; activate a task there and watch the working region draw more blood. No flow is measured in this dataset.`;
+  } else if (colorMode === "pressure") {
+    el.innerHTML = `<b>Modeled heartbeat pressure wave</b>, time-dilated so the pulse is visible. Bright bands are the pulse front spreading from the arterial entry points through approximate ACA/MCA/PCA/vertebrobasilar territories; no vessels or pressures are measured here. Start the heartbeat in the perfusion lab.`;
+  } else if (colorMode === "activity") {
+    el.innerHTML = `<b>Modeled activity demand</b> from the perfusion lab's task presets (visual, motor, language, memory, attention, reward) or a structure you activated. Bright = high demand; perfusion and the BOLD-like signal answer it with a delay. Not measured neural activity.`;
+  } else if (colorMode === "territory") {
+    el.innerHTML = `<b>Approximate arterial territories</b>, textbook mapping onto atlas parcels, border zones simplified: ` +
+      sw([230,80,50], "ACA (medial frontal/parietal)") + sw([242,160,61], "MCA (lateral convexity, insula)") +
+      sw([61,155,233], "PCA (occipital, medial temporal)") + sw([155,110,230], "Vertebrobasilar (cerebellum, brainstem)") +
+      sw([240,220,90], "Deep perforators (basal ganglia)") + sw([70,80,95], "CSF / unassigned") +
+      `Real territories vary by person; this is not a vascular atlas.`;
   } else if (colorMode === "synapse") {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${synRamp(t).map(Math.round).join(",")})`).join(",");
     el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative synapse-density index; every voxel in a structure shares that structure's value.` +
@@ -6725,7 +6841,7 @@ const flyVel = new THREE.Vector3();
 const joy = { x: 0, y: 0 };        // touch joystick: x = strafe, y = forward
 let bobPhase = 0, lastBob = 0;
 function updateMinimapVisibility() {
-  const show = fly || (typeof tour !== "undefined" && tour.active);
+  const show = fly || (typeof tour !== "undefined" && tour.active) || (typeof flight !== "undefined" && flight.active);
   const el = $("#minimapWrap"); if (el) el.style.display = show ? "block" : "none";
   const help = $("#help"); if (help) help.style.display = show ? "none" : "";
   const hud = $("#hud"); if (hud && !fly) hud.style.display = show ? "none" : "";
@@ -6741,6 +6857,8 @@ function setFly(on) {
   $("#joystick").classList.toggle("on", on);
   $("#navreadout").style.display = on ? "block" : "none";
   $("#crosshair").style.display = on ? "block" : "none";
+  const comp = $("#compass"); if (comp) comp.style.display = on ? "block" : "none";
+  if (!on) { camera.fov = 50; camera.updateProjectionMatrix(); const fx = $("#speedfx"); if (fx) fx.style.opacity = 0; }
   $("#hud").style.display = on ? "none" : "";
   if (!on && document.pointerLockElement === canvas) document.exitPointerLock();
   updateMinimapVisibility();
@@ -6822,7 +6940,9 @@ function voxelSolidAt(pos) {
   const reg = vol.region[(i * vol.Y + j) * vol.Z + k];
   return !!reg && !!visible[reg];
 }
+let sprintBlend = 0;   // 0..1, drives the sprint field-of-view kick + speed vignette
 function flyStep(dt) {
+  const pad = pollGamepad(dt);   // {fwd, side, up, sprint} or null; also steers yaw/pitch
   if (keys.has("arrowleft")) yaw += 1.9 * dt;
   if (keys.has("arrowright")) yaw -= 1.9 * dt;
   if (keys.has("arrowup")) pitch = Math.min(1.5, pitch + 1.4 * dt);
@@ -6832,10 +6952,12 @@ function flyStep(dt) {
   camera.lookAt(camera.position.clone().add(dir));
   const flat = new THREE.Vector3(Math.cos(yaw), Math.sin(yaw), 0);
   const right = new THREE.Vector3().crossVectors(flat, camera.up).normalize();
-  const fwdIn = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0) + joy.y;
-  const sideIn = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0) + joy.x;
-  const upIn = ((keys.has("e") || keys.has("space")) ? 1 : 0) - (keys.has("q") ? 1 : 0);
-  const sprint = keys.has("shift") ? 2.8 : 1;
+  const fwdIn = (keys.has("w") ? 1 : 0) - (keys.has("s") ? 1 : 0) + joy.y + (pad ? pad.fwd : 0);
+  const sideIn = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0) + joy.x + (pad ? pad.side : 0);
+  const upIn = ((keys.has("e") || keys.has("space")) ? 1 : 0) - (keys.has("q") ? 1 : 0) + (pad ? pad.up : 0);
+  // Sprint: Shift, gamepad button, or pushing the touch joystick to its edge.
+  const sprinting = keys.has("shift") || (pad && pad.sprint) || Math.hypot(joy.x, joy.y) > 0.92;
+  const sprint = sprinting ? 2.8 : 1;
   const want = new THREE.Vector3();
   want.addScaledVector(navMode === "fly" ? dir : flat, fwdIn);
   want.addScaledVector(right, sideIn);
@@ -6860,6 +6982,19 @@ function flyStep(dt) {
   camera.position.x = Math.max(-230, Math.min(230, camera.position.x));
   camera.position.y = Math.max(-250, Math.min(230, camera.position.y));
   camera.position.z = Math.max(-190, Math.min(230, camera.position.z));
+  // Sprint feel: field of view widens and a soft vignette fades in with
+  // actual speed, and the view banks gently into strafes. All cosmetic;
+  // reduced-motion users get none of it.
+  const speedNow = flyVel.length();
+  const wantBlend = (!reduceMotionPref() && sprinting && speedNow > flySpeed * 1.15) ? 1 : 0;
+  sprintBlend += (wantBlend - sprintBlend) * (1 - Math.exp(-dt * 5));
+  const targetFov = 50 + sprintBlend * 13;
+  if (Math.abs(camera.fov - targetFov) > 0.05) { camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); }
+  const fx = $("#speedfx"); if (fx) fx.style.opacity = (sprintBlend * 0.85).toFixed(3);
+  if (!reduceMotionPref()) {
+    const lateral = flyVel.dot(right);
+    camera.rotateZ(Math.max(-0.06, Math.min(0.06, -lateral * 0.0009)));
+  }
   // Gentle head bob in walk mode, scaled by actual planar speed.
   let bob = 0;
   if (navMode === "walk") {
@@ -6931,6 +7066,19 @@ function drawMinimap() {
   ctx.restore();
   ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath();
   ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+  const toMap = (mx, my) => [Math.max(3, Math.min(W - 3, ((mx - vol.ox) / vol.sx) / vol.X * W)),
+                             Math.max(3, Math.min(H - 3, H - ((my - vol.oy) / vol.sy) / vol.Y * H))];
+  if (typeof flightTrail !== "undefined" && flightTrail.length > 1) {
+    ctx.strokeStyle = "rgba(89,216,255,.55)"; ctx.lineWidth = 1.4; ctx.beginPath();
+    flightTrail.forEach(([mx, my], n) => { const [px, py] = toMap(mx, my); n ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(255,209,102,.8)";
+  for (const part of ["Left-Hippocampus", "ctx-lh-pericalcarine", "ctx-lh-precentral", "Left-Cerebellum-Cortex"]) {
+    const r = regions.find(x => x.name.includes(part)); if (!r) continue;
+    const [px, py] = toMap(r.centroid_mm[0], r.centroid_mm[1]);
+    ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+  }
   const i = (camera.position.x - vol.ox) / vol.sx, j = (camera.position.y - vol.oy) / vol.sy;
   const cx = Math.max(4, Math.min(W - 4, i / vol.X * W)), cy = Math.max(4, Math.min(H - 4, H - j / vol.Y * H));
   const d = new THREE.Vector3(); camera.getWorldDirection(d);
@@ -6953,7 +7101,7 @@ function updateNavReadout(now) {
   const speed = flyVel.length();
   $("#navreadout").innerHTML =
     `<span class="k">${navMode === "walk" ? "walking" : "flying"} · camera (MNI mm)</span> (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})<br>` +
-    `<span class="k">heading</span> ${compassLabel()} · <span class="k">speed</span> ${speed.toFixed(0)} mm/s${keys.has("shift") ? " (sprint)" : ""}<br>` +
+    `<span class="k">heading</span> ${compassLabel()} · <span class="k">speed</span> ${speed.toFixed(0)} mm/s${speed > flySpeed * 1.15 ? " (sprint)" : ""}<br>` +
     (near ? `<span class="k">nearest structure</span> <b>${displayName(near.reg)}</b>` +
       (near.distMm < 0.5 ? " <span class=\"k\">(you are inside it)</span>" : ` <span class="k">${near.distMm.toFixed(0)} mm away</span>`)
       : `<span class="k">nearest structure</span> none within 40 mm`) +
@@ -6976,6 +7124,285 @@ $("#btnCutaway").onclick = (e) => {
   cutawayOn = !cutawayOn;
   e.currentTarget.setAttribute("aria-pressed", String(cutawayOn));
 };
+
+/* ---------- Navigation play layer ----------
+   Teleport bookmarks and guided flight paths (smooth arcing camera moves
+   that hand control back in fly mode), a compass strip, proximity labels
+   for nearby structures, a session-only visited-structures counter, and
+   gamepad support. Cosmetic motion (sprint FOV, banking) respects
+   prefers-reduced-motion. Nothing here changes anatomy or data. */
+const reduceMotionPref = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Gamepad: left stick moves, right stick looks, triggers sink/rise,
+   A / left-stick click sprints. Polled inside flyStep. */
+let padSeen = false;
+addEventListener("gamepadconnected", (e) => {
+  padSeen = true;
+  $("#navStatus").textContent = `Gamepad connected (${e.gamepad.id.slice(0, 48)}). Enter walk / fly: left stick moves, right stick looks, triggers sink and rise, hold A to sprint.`;
+});
+function pollGamepad(dt) {
+  if (!navigator.getGamepads) return null;
+  let gp = null;
+  for (const g of navigator.getGamepads()) if (g && g.connected) { gp = g; break; }
+  if (!gp) return null;
+  const dz = (v) => Math.abs(v) < 0.14 ? 0 : v;
+  const lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0);
+  const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0);
+  yaw -= rx * 2.4 * dt;
+  pitch = Math.max(-1.5, Math.min(1.5, pitch - ry * 1.8 * dt));
+  const btn = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+  const trig = (i) => gp.buttons[i] ? gp.buttons[i].value : 0;
+  return { fwd: -ly, side: lx, up: trig(7) - trig(6) + (btn(5) ? 1 : 0) - (btn(4) ? 1 : 0),
+           sprint: btn(0) || btn(10) };
+}
+
+/* Compass strip: anatomical directions scroll under a fixed needle.
+   yaw 0 = facing right (R), +90deg = anterior (A), matching compassLabel. */
+(function buildCompass() {
+  const strip = $("#compassStrip"); if (!strip) return;
+  const pts = [[0, "R"], [45, "A·R"], [90, "A"], [135, "A·L"], [180, "L"], [225, "P·L"], [270, "P"], [315, "P·R"]];
+  let html = "";
+  for (let rep = -1; rep <= 1; rep++) {
+    for (const [deg, lab] of pts)
+      html += `<span class="${lab.length === 1 ? "major" : ""}" style="left:${(deg + rep * 360) * 2}px">${lab}</span>`;
+    for (let d = 0; d < 360; d += 15)
+      html += `<span class="tick" style="left:${(d + rep * 360) * 2}px">|</span>`;
+  }
+  strip.innerHTML = html;
+})();
+let lastCompass = 0;
+function updateCompass(now) {
+  if (now - lastCompass < 50) return;
+  lastCompass = now;
+  const show = fly || flight.active;
+  const el = $("#compass");
+  if (el) el.style.display = show ? "block" : "none";
+  if (!show) return;
+  const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
+  $("#compassStrip").style.transform = `translateX(${-deg * 2}px)`;
+}
+
+/* Visited structures: session-only exploration counter. A structure counts
+   when the camera comes within 6 mm of it while flying or on a flight. */
+const visited = new Set();
+function structureGroupKey(reg) {
+  return reg.name.replace(/^(Left|Right)-/, "").replace(/^ctx-[lr]h-/, "");
+}
+function updateVisitedStatus() {
+  const total = new Set(regions.map(structureGroupKey)).size;
+  $("#visitedStatus").textContent = `Structures visited this session: ${visited.size} of ${total} groups`;
+}
+$("#btnVisitedReset").onclick = () => { visited.clear(); updateVisitedStatus(); drawMinimap(); };
+updateVisitedStatus();
+
+/* Proximity labels: floating name + distance tags for the nearest few
+   structure centroids, projected each throttled tick. Toggleable. */
+let proxOn = true;
+$("#btnProx").onclick = (e) => {
+  proxOn = !proxOn;
+  e.currentTarget.setAttribute("aria-pressed", String(proxOn));
+  if (!proxOn) $("#proxLabels").style.display = "none";
+};
+const proxPool = [];
+(function buildProx() {
+  const host = $("#proxLabels");
+  for (let n = 0; n < 6; n++) {
+    const d = document.createElement("div"); d.className = "proxlab"; d.style.display = "none";
+    host.appendChild(d); proxPool.push(d);
+  }
+})();
+let lastProx = 0;
+function updateProximity(now) {
+  if (now - lastProx < 140) return;
+  lastProx = now;
+  const host = $("#proxLabels");
+  const show = proxOn && (fly || flight.active);
+  host.style.display = show ? "block" : "none";
+  if (!show) return;
+  const near = nearestStructure();
+  if (near && near.distMm < 6) {
+    const key = structureGroupKey(near.reg);
+    if (!visited.has(key)) { visited.add(key); updateVisitedStatus(); }
+  }
+  const main = $("#main"), W = main.clientWidth, H = main.clientHeight;
+  const cands = [];
+  for (const r of regions) {
+    const c = r.centroid_mm;
+    const dx = c[0] - camera.position.x, dy = c[1] - camera.position.y, dz = c[2] - camera.position.z;
+    const d = Math.hypot(dx, dy, dz);
+    if (d < 95) cands.push({ r, d });
+  }
+  cands.sort((a, b) => a.d - b.d);
+  const seen = new Set(), picks = [];
+  for (const c of cands) {
+    const key = structureGroupKey(c.r);
+    if (seen.has(key)) continue;
+    seen.add(key); picks.push(c);
+    if (picks.length >= proxPool.length) break;
+  }
+  const v = new THREE.Vector3();
+  proxPool.forEach((el, n) => {
+    const c = picks[n];
+    if (!c) { el.style.display = "none"; return; }
+    v.set(...c.r.centroid_mm).project(camera);
+    if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { el.style.display = "none"; return; }
+    el.style.display = "block";
+    el.style.left = ((v.x * 0.5 + 0.5) * W) + "px";
+    el.style.top = ((-v.y * 0.5 + 0.5) * H) + "px";
+    el.style.opacity = String(Math.max(0.35, 1 - c.d / 130));
+    el.innerHTML = `${displayName(c.r).replace(/^ctx-[lr]h-/, "")} <span class="d">${c.d.toFixed(0)} mm</span>`;
+  });
+}
+
+/* Guided flights + teleport bookmarks. A flight is a queue of waypoints;
+   each leg arcs (raised midpoint) with smoothstep easing, the caption
+   names the landmark, and control returns in fly mode at the end.
+   Any movement key, drag, or the Stop button cancels. */
+const flight = { active: false, legs: [], leg: 0, t: 0, fromPos: null, fromTarget: null, label: "" };
+function landmark(namePart, offset, label, cap) {
+  const reg = regions.find(r => r.name.includes(namePart));
+  const target = reg ? reg.centroid_mm.slice() : [0, -10, 0];
+  return { pos: [target[0] + offset[0], target[1] + offset[1], target[2] + offset[2]],
+           target, label: label || namePart, cap: cap || "" };
+}
+function startFlight(legs, label) {
+  if (typeof tour !== "undefined" && tour.active) endTour();
+  if (fly) setFly(false);
+  flight.active = true; flight.legs = legs; flight.leg = 0; flight.t = 0; flight.label = label;
+  flight.fromPos = camera.position.clone(); flight.fromTarget = controls.target.clone();
+  controls.enabled = false;
+  $("#btnFlightStop").disabled = false;
+  $("#compass").style.display = "block";
+  showFlightCap(legs[0]);
+  updateMinimapVisibility();
+}
+function showFlightCap(leg) {
+  const el = $("#flightCap");
+  el.innerHTML = `<span class="capk">${flight.label} · ${flight.leg + 1} of ${flight.legs.length}</span>` +
+    `<b>${leg.label}</b>${leg.cap ? " — " + leg.cap : ""}`;
+  el.style.display = "block";
+}
+function endFlight(handBack) {
+  if (!flight.active) return;
+  flight.active = false;
+  $("#flightCap").style.display = "none";
+  $("#btnFlightStop").disabled = true;
+  controls.enabled = true;
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z)));
+  if (handBack) {
+    if (!fly) setFly(true);
+    const dd = new THREE.Vector3(); camera.getWorldDirection(dd);
+    yaw = Math.atan2(dd.y, dd.x); pitch = Math.asin(Math.max(-1, Math.min(1, dd.z)));
+    $("#navStatus").textContent = "You have the controls: W A S D to move, Shift to sprint, click the brain for mouse look, F to exit navigation.";
+  } else {
+    controls.target.copy(camera.position).addScaledVector(d, 120); controls.update();
+  }
+  updateMinimapVisibility();
+}
+function flightStep(dt) {
+  const leg = flight.legs[flight.leg];
+  const dist = flight.fromPos.distanceTo(new THREE.Vector3(...leg.pos));
+  const dur = reduceMotionPref() ? 0.01 : Math.max(1.6, Math.min(5, dist / 55));
+  flight.t += dt;
+  const f = Math.min(1, flight.t / dur), e = f * f * (3 - 2 * f);
+  // Quadratic bezier with a raised midpoint: the arc that makes it feel like flying.
+  const mid = flight.fromPos.clone().lerp(new THREE.Vector3(...leg.pos), 0.5);
+  mid.z += Math.min(70, dist * 0.35);
+  const a = flight.fromPos.clone().lerp(mid, e), b = mid.clone().lerp(new THREE.Vector3(...leg.pos), e);
+  camera.position.copy(a.lerp(b, e));
+  controls.target.lerpVectors(flight.fromTarget, new THREE.Vector3(...leg.target), e);
+  camera.up.set(0, 0, 1);
+  camera.lookAt(controls.target);
+  if (!reduceMotionPref()) camera.rotateZ(Math.sin(e * Math.PI) * 0.05);   // gentle bank through the arc
+  const d = new THREE.Vector3(); camera.getWorldDirection(d);
+  yaw = Math.atan2(d.y, d.x); pitch = Math.asin(Math.max(-1, Math.min(1, d.z)));
+  if (f >= 1) {
+    flight.leg++; flight.t = 0;
+    if (flight.leg >= flight.legs.length) { endFlight(true); return; }
+    flight.fromPos = camera.position.clone(); flight.fromTarget = controls.target.clone();
+    showFlightCap(flight.legs[flight.leg]);
+  }
+}
+$("#btnFlightStop").onclick = () => endFlight(true);
+addEventListener("keydown", (e) => {
+  if (!flight.active) return;
+  const k = e.key.toLowerCase();
+  if (["w", "a", "s", "d", "q", "e", " ", "escape"].includes(k)) endFlight(true);
+});
+canvas.addEventListener("pointerdown", () => { if (flight.active) endFlight(true); });
+
+const BOOKMARKS = [
+  ["Overview", () => ({ pos: [-230, 130, 110], target: [0, -10, 0], label: "Whole brain overview", cap: "1,423,745 blocks, 112 structures" })],
+  ["Hippocampus", () => landmark("Left-Hippocampus", [-38, 26, 20], "Left hippocampus", "memory consolidation and spatial navigation")],
+  ["Amygdala", () => landmark("Left-Amygdala", [-42, 30, 12], "Left amygdala", "salience and emotional learning")],
+  ["Insula", () => landmark("ctx-lh-insula", [-62, 18, 22], "Left insula", "hidden cortex for body awareness")],
+  ["Motor strip", () => landmark("ctx-lh-precentral", [-58, -6, 62], "Left motor cortex", "voluntary movement commands")],
+  ["Visual cortex", () => landmark("ctx-lh-pericalcarine", [-34, -72, 34], "Left visual cortex", "V1 in the calcarine sulcus")],
+  ["Prefrontal", () => landmark("ctx-lh-rostralmiddlefrontal", [-52, 62, 42], "Left prefrontal cortex", "planning and working memory")],
+  ["Thalamus", () => landmark("Left-Thalamus", [-48, 22, 34], "Left thalamus", "sensory and motor relay")],
+  ["Ventricles", () => landmark("Left-Lateral-Ventricle", [-52, 30, 44], "Left lateral ventricle", "CSF space, choroid plexus inside")],
+  ["Cerebellum", () => landmark("Left-Cerebellum-Cortex", [-58, -62, 26], "Left cerebellum", "coordination, timing, balance")],
+  ["Brainstem", () => landmark("Brain-Stem", [-62, -34, 6], "Brainstem", "midbrain, pons, medulla in one label")],
+  ["Surprise me", () => {
+    const r = regions[(Math.random() * regions.length) | 0];
+    const c = r.centroid_mm, side = c[0] < 0 ? -1 : 1;
+    return { pos: [c[0] + side * 52, c[1] + 30, c[2] + 30], target: c.slice(),
+             label: displayName(r), cap: `${labelT[r.tissue]} · ${r.n_blocks.toLocaleString()} blocks` };
+  }],
+];
+(function buildBookmarks() {
+  const host = $("#bookmarks");
+  for (const [label, make] of BOOKMARKS) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => startFlight([make()], "Teleport");
+    host.appendChild(b);
+  }
+})();
+$("#btnFlightGrand").onclick = () => startFlight([
+  { pos: [-230, 130, 110], target: [0, -10, 0], label: "Whole brain", cap: "one average brain, 1.4 million blocks" },
+  landmark("ctx-lh-rostralmiddlefrontal", [-58, 66, 46], "Prefrontal cortex", "planning, working memory, decisions"),
+  landmark("ctx-lh-precentral", [-64, -4, 66], "Motor cortex", "commands for voluntary movement"),
+  landmark("ctx-lh-insula", [-68, 20, 24], "Insula", "body awareness, folded out of sight"),
+  landmark("Left-Hippocampus", [-42, 28, 22], "Hippocampus", "memory consolidation and navigation"),
+  landmark("Left-Thalamus", [-52, 24, 38], "Thalamus", "the relay at the center"),
+  landmark("ctx-lh-pericalcarine", [-38, -76, 38], "Visual cortex", "where vision begins in cortex"),
+  landmark("Left-Cerebellum-Cortex", [-62, -66, 30], "Cerebellum", "coordination and timing"),
+  { pos: [-230, 130, 110], target: [0, -10, 0], label: "Whole brain again", cap: "now fly it yourself" },
+], "Guided flight");
+$("#btnFlightSurf").onclick = () => {
+  const legs = [];
+  for (let n = 0; n < 8; n++) {
+    const th = n / 8 * Math.PI * 2;
+    legs.push({ pos: [Math.cos(th) * 205, -10 + Math.sin(th) * 235, 55 + Math.sin(th * 2) * 45],
+                target: [0, -12, 8], label: ["Left side", "Front-left", "Front", "Front-right", "Right side", "Back-right", "Back", "Back-left"][n],
+                cap: "surfing the cortical surface" });
+  }
+  legs.push({ pos: [-230, 130, 110], target: [0, -10, 0], label: "Whole brain", cap: "surf complete" });
+  startFlight(legs, "Cortical surf");
+};
+$("#btnFlightDive").onclick = () => startFlight([
+  { pos: [-190, 90, 90], target: [0, -10, 0], label: "Approach", cap: "diving toward the fluid spaces" },
+  landmark("Left-Lateral-Ventricle", [-46, 34, 40], "Lateral ventricle", "choroid plexus makes most CSF here"),
+  landmark("3rd-Ventricle", [-38, 26, 22], "Third ventricle", "midline slit between the thalami"),
+  landmark("4th-Ventricle", [-44, -34, 16], "Fourth ventricle", "between brainstem and cerebellum"),
+  landmark("Left-Hippocampus", [-40, 24, 18], "Hippocampus", "curving beside the inferior horn"),
+  { pos: [-230, 130, 110], target: [0, -10, 0], label: "Back outside", cap: "dive complete" },
+], "Ventricle dive");
+
+/* Minimap trail: breadcrumb of where the camera has been this session. */
+const flightTrail = [];
+let lastTrail = 0;
+function updateTrail(now) {
+  if ((!fly && !flight.active) || now - lastTrail < 400) return;
+  lastTrail = now;
+  const p = camera.position, last = flightTrail[flightTrail.length - 1];
+  if (!last || Math.hypot(p.x - last[0], p.y - last[1]) > 4) {
+    flightTrail.push([p.x, p.y]);
+    if (flightTrail.length > 220) flightTrail.shift();
+  }
+}
 
 /* Subarachnoid CSF shell. Derived by dilating the segmentation mask
    2 mm into unlabeled space (BFS from every labeled voxel). This is a
@@ -7138,7 +7565,7 @@ function updateSimCoeffs() {
   for (let e = 0; e < sim.eA.length; e++) {
     const a = sim.eA[e], b = sim.eB[e], da = D[sim.comp[a]], db = D[sim.comp[b]];
     const harm = (da > 0 && db > 0) ? 2 * da * db / (da + db) : 0;
-    sim.coeff[e] = harm / (sim.dx * sim.dx) * Math.sqrt(sim.frac[a] * sim.frac[b]);
+    sim.coeff[e] = pumpGain * harm / (sim.dx * sim.dx) * Math.sqrt(sim.frac[a] * sim.frac[b]);
     sumCoeff[a] += sim.coeff[e]; sumCoeff[b] += sim.coeff[e];
   }
   let dtMin = Infinity;
@@ -7469,9 +7896,9 @@ transportTick = function (dt) {
     for (let n = 0; n < life.length; n++) {
       life[n] -= dt;
       if (life[n] <= 0) { spawn(n, false); continue; }
-      pos[n * 3] += dir[n * 3] * speed[n] * dt;
-      pos[n * 3 + 1] += dir[n * 3 + 1] * speed[n] * dt;
-      pos[n * 3 + 2] += dir[n * 3 + 2] * speed[n] * dt;
+      pos[n * 3] += dir[n * 3] * speed[n] * pumpGain * dt;
+      pos[n * 3 + 1] += dir[n * 3 + 1] * speed[n] * pumpGain * dt;
+      pos[n * 3 + 2] += dir[n * 3 + 2] * speed[n] * pumpGain * dt;
     }
     particleObj.geometry.getAttribute("position").needsUpdate = true;
   }
@@ -7655,6 +8082,7 @@ function renderCompare(mIn) {
     $("#simStatus").textContent = `Rebuilding solver grid at ${dx} mm…`;
     setTimeout(() => { buildSimGrid(dx); quadCellCache.src = null; shellCellCache.src = null;
       if (particlesOn) buildParticles();
+      if (perfOnGridRebuilt) perfOnGridRebuilt();
       resetSim(dx === 1
         ? `True 1 mm solver grid: ${sim.active.toLocaleString()} active cells, every labeled block plus shell is a solver cell. Steps are heavy and chunked; explicit stepping at 1 mm needs hundreds of sub-steps per simulated minute, implicit is recommended.`
         : `Solver grid rebuilt: ${dx} mm cells, ${sim.active.toLocaleString()} active cells aggregated from the 1 mm atlas. Anatomy stays 1 mm; transport detail is ${dx} mm.`); }, 30);
@@ -7743,6 +8171,504 @@ function renderCompare(mIn) {
     if (e.target.value === "transport") setHeat(true);
     else if (heatOn) { heatOn = false; $("#btnHeat").setAttribute("aria-pressed", "false"); }
   });
+})();
+
+/* ---------- Perfusion & pressure-wave lab ----------
+   Heartbeat pressure waves enter approximate arterial territories and
+   propagate on the same solver grid (cells + 6-face edges) as solute
+   transport, via an explicit finite-difference wave equation:
+     p_next = 2p - p_prev + (c dt/dx)^2 * sum_neighbors(p_n - p) - damping
+   sub-stepped for stability (c dt/dx <= 1/sqrt(3) in 3D). Wave speed is
+   time-dilated for visibility. A slower perfusion field (relative CBF)
+   answers activity demand with a first-order lag, territory sources pulse
+   harder when their tissue is active (neurovascular coupling), and a
+   BOLD-like trace is demand passed through a slow hemodynamic-style
+   response. Territories are textbook approximations mapped onto atlas
+   parcels; no vessels, flow, activity or BOLD are measured in this data. */
+const TERRITORIES = [
+  { key: "none", label: "CSF / unassigned", col: [70, 80, 95] },
+  { key: "aca", label: "ACA (anterior cerebral)", col: [230, 80, 50] },
+  { key: "mca", label: "MCA (middle cerebral)", col: [242, 160, 61] },
+  { key: "pca", label: "PCA (posterior cerebral)", col: [61, 155, 233] },
+  { key: "vb", label: "Vertebrobasilar", col: [155, 110, 230] },
+  { key: "deep", label: "Deep perforators", col: [240, 220, 90] },
+];
+const PARCEL_TERRITORY = {
+  superiorfrontal: 1, rostralanteriorcingulate: 1, caudalanteriorcingulate: 1,
+  paracentral: 1, medialorbitofrontal: 1, posteriorcingulate: 1, precuneus: 1, frontalpole: 1,
+  precentral: 2, postcentral: 2, caudalmiddlefrontal: 2, rostralmiddlefrontal: 2,
+  parsopercularis: 2, parstriangularis: 2, parsorbitalis: 2, lateralorbitofrontal: 2,
+  insula: 2, superiortemporal: 2, middletemporal: 2, transversetemporal: 2, bankssts: 2,
+  supramarginal: 2, inferiorparietal: 2, temporalpole: 2,
+  pericalcarine: 3, cuneus: 3, lingual: 3, lateraloccipital: 3, fusiform: 3,
+  inferiortemporal: 3, parahippocampal: 3, entorhinal: 3, isthmuscingulate: 3,
+  superiorparietal: 1, unknown: 2,
+};
+function territoryForRegion(reg, mm) {
+  const name = reg.name;
+  if (reg.tissue === "cortex_gm") return PARCEL_TERRITORY[name.replace(/^ctx-[lr]h-/, "")] ?? 2;
+  if (name.includes("Cerebellum") || name === "Brain-Stem") return 4;
+  if (name.includes("Caudate") || name.includes("Putamen") || name.includes("Pallidum") ||
+      name.includes("Accumbens") || name.includes("VentralDC")) return 5;
+  if (name.includes("Thalamus") || name.includes("Hippocampus") || name.includes("Amygdala") ||
+      name.includes("choroid")) return 3;
+  if (reg.tissue === "csf") return 0;
+  if (reg.tissue === "vessel") return 2;
+  // White matter and the rest: by position, medial-anterior ACA, lateral MCA,
+  // posterior-inferior PCA, posterior fossa vertebrobasilar.
+  const [x, y, z] = mm;
+  if (z < -24 && y < -24) return 4;
+  if (y < -48 || (z < -14 && y < -12)) return 3;
+  if (Math.abs(x) < 17 && z > 6) return 1;
+  return 2;
+}
+const PERF_PRESETS = [
+  { id: "rest", label: "Rest", parts: [], note: "Baseline demand only: watch the heartbeat pulse wash through each territory." },
+  { id: "visual", label: "Visual", parts: ["pericalcarine", "lingual", "lateraloccipital", "cuneus", "fusiform"],
+    note: "Visual task: occipital and ventral temporal cortex draw more flow (mostly PCA territory), BOLD-like signal rises after a delay." },
+  { id: "motor", label: "Motor", parts: ["precentral", "paracentral", "postcentral", "Putamen", "Cerebellum-Cortex"],
+    note: "Motor task: motor and somatosensory strip, putamen and cerebellum demand more blood (MCA, perforator and vertebrobasilar territories)." },
+  { id: "language", label: "Language", parts: ["lh-parsopercularis", "lh-parstriangularis", "lh-superiortemporal", "lh-supramarginal", "lh-middletemporal"],
+    note: "Language task: left inferior frontal and posterior temporal cortex (Broca's and Wernicke's regions, MCA territory) draw more flow." },
+  { id: "memory", label: "Memory", parts: ["Hippocampus", "entorhinal", "parahippocampal", "posteriorcingulate", "precuneus"],
+    note: "Memory task: hippocampus, entorhinal cortex and posterior medial hubs demand more flow (PCA and ACA territories)." },
+  { id: "attention", label: "Attention", parts: ["superiorparietal", "inferiorparietal", "caudalmiddlefrontal", "insula", "caudalanteriorcingulate"],
+    note: "Attention task: dorsal attention and salience regions (parietal, frontal, insula, cingulate) draw more flow." },
+  { id: "reward", label: "Reward", parts: ["Accumbens", "Amygdala", "orbitofrontal", "Caudate", "rostralanteriorcingulate"],
+    note: "Reward task: nucleus accumbens, amygdala, orbitofrontal cortex and caudate demand more flow (perforator and MCA territories)." },
+];
+const perf = {
+  on: false, phase: 0, time: 0, hr: 72, amp: 1, waveSpeed: 90, gain: 1, damping: 2.2,
+  preset: "rest", demandLabel: "rest", couple: false,
+  terr: null, p: null, pPrev: null, pNext: null, cbf: null, demand: null, srcCells: null,
+  bold: 0, boldHist: [], trace: [], lastTrace: 0, lastReadout: 0, lastRecolor: 0, lastPump: 0,
+  markers: null, demandMean: 0, terrDemand: [0, 0, 0, 0, 0, 0],
+};
+/* Illustrative arterial entry points near the brain base (circle of Willis
+   / basilar artery). Markers only; no arteries are drawn or segmented. */
+const PERF_ENTRIES = [
+  { terr: 1, pos: [0, 26, -16], label: "ACA entry (illustrative)" },
+  { terr: 2, pos: [-20, 4, -15], label: "Left MCA entry (illustrative)" },
+  { terr: 2, pos: [20, 4, -15], label: "Right MCA entry (illustrative)" },
+  { terr: 3, pos: [-13, -26, -17], label: "Left PCA entry (illustrative)" },
+  { terr: 3, pos: [13, -26, -17], label: "Right PCA entry (illustrative)" },
+  { terr: 4, pos: [0, -36, -36], label: "Basilar entry (illustrative)" },
+  { terr: 5, pos: [-16, 2, -12], label: "Left perforator entry (illustrative)" },
+  { terr: 5, pos: [16, 2, -12], label: "Right perforator entry (illustrative)" },
+];
+function perfCellMm(cellIdx) {
+  const cellLin = sim.cellLin[cellIdx];
+  const ci = Math.floor(cellLin / (sim.CY * sim.CZ)), rem = cellLin - ci * sim.CY * sim.CZ;
+  const cj = Math.floor(rem / sim.CZ), ck = rem - cj * sim.CZ;
+  return voxelToMm(vol, ci * sim.dx + sim.dx / 2 - 0.5, cj * sim.dx + sim.dx / 2 - 0.5, ck * sim.dx + sim.dx / 2 - 0.5);
+}
+function perfBuildFields() {
+  if (!sim) return;
+  const n = sim.active, dx = sim.dx;
+  const votes = new Float32Array(n * 6);
+  const terrByRegion = new Int8Array(256).fill(-1);
+  regions.forEach(r => { if (r.tissue !== "wm" && r.tissue !== "other")
+    terrByRegion[r.index] = territoryForRegion(r, r.centroid_mm); });
+  for (let i = 0; i < vol.X; i++) { const ci = (i / dx) | 0;
+    for (let j = 0; j < vol.Y; j++) { const cj = (j / dx) | 0, rowBase = (ci * sim.CY + cj) * sim.CZ;
+      const linBase = (i * vol.Y + j) * vol.Z;
+      for (let k = 0; k < vol.Z; k++) {
+        const regIdx = vol.region[linBase + k];
+        if (!regIdx) continue;
+        const cell = sim.id[rowBase + ((k / dx) | 0)];
+        if (cell < 0) continue;
+        let t = terrByRegion[regIdx];
+        if (t < 0) t = territoryForRegion(byIndex[regIdx], [i + vol.ox, j + vol.oy, k + vol.oz]);
+        votes[cell * 6 + t]++;
+      } } }
+  perf.terr = new Uint8Array(n);
+  for (let c = 0; c < n; c++) {
+    let best = 0, bv = 0;
+    for (let t = 1; t < 6; t++) if (votes[c * 6 + t] > bv) { bv = votes[c * 6 + t]; best = t; }
+    perf.terr[c] = sim.comp[c] <= 2 ? 0 : best;
+  }
+  perf.p = new Float32Array(n); perf.pPrev = new Float32Array(n); perf.pNext = new Float32Array(n);
+  perf.cbf = new Float32Array(n).fill(1);
+  perf.demand = new Float32Array(n);
+  // Source cells: territory cells within 14 mm of an entry point, weighted by closeness.
+  const cellMm = new Float32Array(n * 3);
+  for (let c = 0; c < n; c++) { const mm = perfCellMm(c); cellMm.set(mm, c * 3); }
+  perf.srcCells = PERF_ENTRIES.map(entry => {
+    const cells = [], weights = [];
+    for (let c = 0; c < n; c++) {
+      if (perf.terr[c] !== entry.terr) continue;
+      const d = Math.hypot(cellMm[c * 3] - entry.pos[0], cellMm[c * 3 + 1] - entry.pos[1], cellMm[c * 3 + 2] - entry.pos[2]);
+      if (d < 15) { cells.push(c); weights.push(1 - d / 15); }
+    }
+    return { terr: entry.terr, cells: Int32Array.from(cells), weights: Float32Array.from(weights) };
+  });
+  perfApplyDemand();
+  perfBuildMarkers();
+}
+function perfBuildMarkers() {
+  if (perf.markers) { scene.remove(perf.markers); perf.markers = null; }
+  perf.markers = new THREE.Group();
+  for (const entry of PERF_ENTRIES) {
+    const col = TERRITORIES[entry.terr].col;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(3.2, 18, 14),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(col[0] / 255, col[1] / 255, col[2] / 255),
+        transparent: true, opacity: 0.9, depthWrite: false }));
+    m.position.set(...entry.pos);
+    m.userData.terr = entry.terr;
+    perf.markers.add(m);
+  }
+  perf.markers.visible = perf.on;
+  scene.add(perf.markers);
+}
+function perfSetDemandFromRegions(regionIndices, label) {
+  if (!sim || !perf.demand) return;
+  perf.demand.fill(0);
+  if (regionIndices.length) {
+    const list = regionCellList(regionIndices);
+    for (let n = 0; n < list.cells.length; n++)
+      perf.demand[list.cells[n]] = Math.min(1, perf.demand[list.cells[n]] + list.weights[n] * 2.2);
+  }
+  perf.demandLabel = label;
+  perfApplyDemand();
+}
+function perfApplyDemand() {
+  if (!perf.demand) return;
+  let sum = 0, cnt = 0;
+  const tSum = [0, 0, 0, 0, 0, 0], tCnt = [0, 0, 0, 0, 0, 0];
+  for (let c = 0; c < sim.active; c++) {
+    if (sim.comp[c] <= 2) continue;
+    sum += perf.demand[c]; cnt++;
+    const t = perf.terr[c]; tSum[t] += perf.demand[c]; tCnt[t]++;
+  }
+  perf.demandMean = cnt ? sum / cnt : 0;
+  let aSum = 0, aCnt = 0;
+  for (let c = 0; c < sim.active; c++)
+    if (perf.demand[c] > 0.1) { aSum += perf.demand[c]; aCnt++; }
+  perf.demandActive = aCnt ? aSum / aCnt : 0;
+  perf.terrDemand = tSum.map((v, t) => tCnt[t] ? v / tCnt[t] : 0);
+}
+function perfPulse(phase) {
+  // Systolic upstroke + dicrotic shoulder, phase in [0,1). Mean ~0.32.
+  const g = (x, mu, sig) => Math.exp(-((x - mu) * (x - mu)) / (2 * sig * sig));
+  return g(phase, 0.14, 0.055) + 0.38 * g(phase, 0.34, 0.07) + 0.10 * g(phase, 0.62, 0.16);
+}
+function perfStep(dt) {
+  const n = sim.active;
+  perf.time += dt;
+  perf.phase = (perf.phase + dt * perf.hr / 60) % 1;
+  const pulse = perfPulse(perf.phase);
+  // Wave equation, sub-stepped so c*dt/dx stays inside the 3D stability limit.
+  const sub = Math.max(1, Math.ceil(perf.waveSpeed * dt / (sim.dx * 0.5)));
+  const h = dt / sub, cour = perf.waveSpeed * h / sim.dx, cour2 = cour * cour;
+  const dampF = Math.exp(-perf.damping * h);
+  for (let sStep = 0; sStep < sub; sStep++) {
+    const p = perf.p, pp = perf.pPrev, pn = perf.pNext;
+    pn.set(p);
+    for (let e = 0; e < sim.eA.length; e++) {
+      const a = sim.eA[e], b = sim.eB[e];
+      if (sim.comp[a] <= 2 || sim.comp[b] <= 2) continue;   // wave lives in tissue
+      const d = cour2 * (p[b] - p[a]);
+      pn[a] += d; pn[b] -= d;
+    }
+    for (let c = 0; c < n; c++) {
+      if (sim.comp[c] <= 2) { pn[c] = 0; continue; }
+      pn[c] = (2 * p[c] - pp[c] + (pn[c] - p[c])) * dampF;
+      // Gentle pull toward the territory's mean perfusion pressure keeps the
+      // field bounded and lets active territories sit at higher pressure.
+      const target = 0.25 * perf.amp * (1 + 2.2 * perf.gain * perf.terrDemand[perf.terr[c]]);
+      pn[c] += (target - pn[c]) * 0.6 * h;
+    }
+    // Heartbeat sources at the arterial entries, boosted by territory demand.
+    for (const src of perf.srcCells) {
+      const boost = 1 + 3.0 * perf.gain * perf.terrDemand[src.terr];
+      const drive = perf.amp * pulse * boost;
+      for (let n2 = 0; n2 < src.cells.length; n2++) {
+        const c = src.cells[n2], w = src.weights[n2];
+        pn[c] += (drive - pn[c]) * Math.min(1, w * 14 * h);
+      }
+    }
+    perf.pPrev = p; perf.p = pn; perf.pNext = pp;
+  }
+  // Perfusion (relative CBF): first-order lag toward demand-driven supply,
+  // with a heartbeat ripple. Active tissue draws more flow.
+  const lag = 1 - Math.exp(-dt / 2.5);
+  for (let c = 0; c < n; c++) {
+    if (sim.comp[c] <= 2) { perf.cbf[c] = 0; continue; }
+    const supply = 1 + 0.85 * perf.gain * perf.demand[c] + 0.10 * perf.amp * (pulse - 0.32);
+    perf.cbf[c] += (supply - perf.cbf[c]) * lag;
+  }
+  // BOLD-like signal: demand through a slow hemodynamic-style response
+  // (delayed, smoothed, slight undershoot via a second slower state).
+  perf.boldHist.push({ t: perf.time, d: perf.demandActive || 0 });
+  while (perf.boldHist.length && perf.boldHist[0].t < perf.time - 14) perf.boldHist.shift();
+  let hrfIn = 0, hrfW = 0;
+  for (const hst of perf.boldHist) {
+    const lagT = perf.time - hst.t;
+    const w = Math.exp(-((lagT - 5) * (lagT - 5)) / 8) - 0.25 * Math.exp(-((lagT - 11) * (lagT - 11)) / 6);
+    hrfIn += w * hst.d; hrfW += Math.abs(w);
+  }
+  const boldTarget = hrfW > 0 ? (hrfIn / hrfW) * 2.4 * perf.gain : 0;   // percent-signal-change scale
+  perf.bold += (boldTarget - perf.bold) * (1 - Math.exp(-dt / 1.2));
+  // Entry markers throb with the pulse; active territories throb harder.
+  if (perf.markers) for (const m of perf.markers.children) {
+    const boost = 1 + 2.4 * perf.gain * perf.terrDemand[m.userData.terr];
+    const sc = 1 + 0.55 * pulse * perf.amp * boost;
+    m.scale.set(sc, sc, sc);
+  }
+}
+function perfMetrics() {
+  const terrP = [0, 0, 0, 0, 0, 0], terrC = [0, 0, 0, 0, 0, 0], terrN = [0, 0, 0, 0, 0, 0];
+  let actCbf = 0, actW = 0, allCbf = 0, allN = 0, maxP = 0;
+  for (let c = 0; c < sim.active; c++) {
+    if (sim.comp[c] <= 2) continue;
+    const t = perf.terr[c];
+    terrP[t] += perf.p[c]; terrC[t] += perf.cbf[c]; terrN[t]++;
+    allCbf += perf.cbf[c]; allN++;
+    if (perf.demand[c] > 0.25) { actCbf += perf.cbf[c] * perf.demand[c]; actW += perf.demand[c]; }
+    if (Math.abs(perf.p[c]) > maxP) maxP = Math.abs(perf.p[c]);
+  }
+  return {
+    terrP: terrP.map((v, t) => terrN[t] ? v / terrN[t] : 0),
+    terrCbf: terrC.map((v, t) => terrN[t] ? v / terrN[t] : 0),
+    activeCbf: actW ? actCbf / actW : 1,
+    meanCbf: allN ? allCbf / allN : 1,
+    maxP, pulse: perfPulse(perf.phase),
+  };
+}
+/* Coloring: reuse the transport quad->cell cache; LUTs per mode. */
+const PERF_LUTS = {};
+function perfLut(stops) {
+  const lut = new Uint8Array(256 * 3);
+  for (let n = 0; n < 256; n++) {
+    const t = n / 255 * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+    for (let k = 0; k < 3; k++) lut[n * 3 + k] = Math.round(stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f);
+  }
+  return lut;
+}
+PERF_LUTS.perfusion = perfLut([[24, 32, 72], [20, 90, 140], [20, 160, 150], [242, 209, 61], [230, 80, 50]]);
+PERF_LUTS.pressure = perfLut([[16, 20, 44], [40, 70, 160], [90, 170, 220], [250, 240, 200], [240, 90, 60]]);
+PERF_LUTS.activity = perfLut([[26, 28, 44], [70, 50, 130], [180, 60, 140], [250, 160, 60], [255, 240, 190]]);
+function perfCellT(mode, c) {
+  if (c < 0 || !perf.p) return 0;
+  if (mode === "perfusion") return Math.max(0, Math.min(1, (perf.cbf[c] - 0.55) / 1.5));
+  if (mode === "pressure") return Math.max(0, Math.min(1, 0.32 + perf.p[c] * 0.55));
+  if (mode === "activity") return Math.max(0, Math.min(1, perf.demand[c] * (0.75 + 0.45 * perfPulse(perf.phase))));
+  return 0;
+}
+function perfVoxelColor(mode, i, j, k) {
+  if (!sim || !perf.terr) return [70, 80, 95];
+  const idx = sim.id[(((i / sim.dx) | 0) * sim.CY + ((j / sim.dx) | 0)) * sim.CZ + ((k / sim.dx) | 0)];
+  if (idx < 0) return [35, 42, 61];
+  if (mode === "territory") return TERRITORIES[perf.terr[idx]].col;
+  const li = Math.round(perfCellT(mode, idx) * 255) * 3, lut = PERF_LUTS[mode];
+  return [lut[li], lut[li + 1], lut[li + 2]];
+}
+perfRecolor = function (force) {
+  if (!mesh || !quadVoxel || !sim || !perf.terr) return;
+  if (!["perfusion", "pressure", "activity", "territory"].includes(colorMode)) return;
+  const attr = mesh.geometry.getAttribute("color"), arr = attr.array;
+  const cells = quadCells(quadVoxel, quadCellCache);
+  if (colorMode === "territory") {
+    for (let q = 0; q < cells.length; q++) {
+      const col = cells[q] >= 0 ? TERRITORIES[perf.terr[cells[q]]].col : TERRITORIES[0].col;
+      let o = q * 16;
+      for (let v = 0; v < 4; v++) { arr[o] = col[0]; arr[o + 1] = col[1]; arr[o + 2] = col[2]; arr[o + 3] = 255; o += 4; }
+    }
+  } else {
+    const lut = PERF_LUTS[colorMode];
+    if (!perf.cellLi || perf.cellLi.length !== sim.active) perf.cellLi = new Uint8Array(sim.active);
+    for (let c = 0; c < sim.active; c++) perf.cellLi[c] = Math.round(perfCellT(colorMode, c) * 255);
+    for (let q = 0; q < cells.length; q++) {
+      const li = (cells[q] >= 0 ? perf.cellLi[cells[q]] : 0) * 3;
+      const R = lut[li], G = lut[li + 1], B = lut[li + 2];
+      let o = q * 16;
+      for (let v = 0; v < 4; v++) { arr[o] = R; arr[o + 1] = G; arr[o + 2] = B; arr[o + 3] = 255; o += 4; }
+    }
+  }
+  attr.needsUpdate = true;
+};
+perfAtVoxel = function (lin) {
+  if (!sim || !perf.terr) return null;
+  const YZ = vol.Y * vol.Z, i = Math.floor(lin / YZ), rem = lin - i * YZ,
+        j = Math.floor(rem / vol.Z), k = rem - j * vol.Z;
+  const idx = sim.id[(((i / sim.dx) | 0) * sim.CY + ((j / sim.dx) | 0)) * sim.CZ + ((k / sim.dx) | 0)];
+  if (idx < 0) return null;
+  return { territory: TERRITORIES[perf.terr[idx]].label, cbf: perf.cbf[idx],
+           pressure: perf.p[idx], demand: perf.demand[idx] };
+};
+function perfSetMode(mode) {
+  colorMode = mode; $("#colorMode").value = mode; renderLegend(); queue();
+}
+function perfUpdateReadout() {
+  const m = perfMetrics();
+  const box = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
+  $("#perfReadout").innerHTML =
+    box("Heartbeat", perf.on ? `${perf.hr} bpm · pulse ${m.pulse.toFixed(2)}` : "paused") +
+    box("Activity", `${perf.demandLabel} · demand ${(perf.demandMean * 100).toFixed(1)}% of tissue`) +
+    box("Active-region perfusion", `relative CBF ${m.activeCbf.toFixed(2)} (${m.activeCbf >= 1 ? "+" : ""}${((m.activeCbf - 1) * 100).toFixed(0)}%)`) +
+    box("BOLD-like signal", `${perf.bold >= 0 ? "+" : ""}${perf.bold.toFixed(2)}% (modeled, delayed)`) +
+    box("Mean territory pressure", `ACA ${m.terrP[1].toFixed(2)} · MCA ${m.terrP[2].toFixed(2)} · PCA ${m.terrP[3].toFixed(2)} · VB ${m.terrP[4].toFixed(2)}`) +
+    box("Wave", `${perf.waveSpeed} mm/s on the ${sim.dx} mm grid (time-dilated; real pulse wave is metres per second)`) +
+    box("Transport coupling", perf.couple ? `pumping gain x${pumpGain.toFixed(2)}` : "off") +
+    box("Solver", `${sim.active.toLocaleString()} cells · ${sim.eA.length.toLocaleString()} faces, shared with transport`);
+}
+const PERF_SERIES = [["pulse", "Heartbeat pulse", "#ff7a6e"], ["pressure", "Active-territory pressure", "#f2a03d"],
+  ["cbf", "Active-region CBF", "#59d8ff"], ["bold", "BOLD-like %", "#c39bff"]];
+function perfDrawChart() {
+  const cv = $("#perfChart"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#0d1017"; ctx.fillRect(0, 0, W, H);
+  const hist = perf.trace, tMax = Math.max(12, perf.time), tMin = Math.max(0, tMax - 30);
+  const L = 54, R = 14, T = 16, B = 38, pw = W - L - R, ph = H - T - B;
+  ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.fillStyle = "#8b93a5"; ctx.font = "19px system-ui";
+  for (let g = 0; g <= 4; g++) {
+    const y = T + ph - ph * g / 4;
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+    const x = L + pw * g / 4;
+    ctx.fillText(String(Math.round(tMin + (tMax - tMin) * g / 4)), x - 8, H - 12);
+  }
+  ctx.fillText("normalized", 4, 14); ctx.fillText("time (s)", W - 92, H - 12);
+  const norm = { pulse: v => v, pressure: v => Math.max(0, Math.min(1.2, v)) / 1.2,
+                 cbf: v => Math.max(0, Math.min(1.2, (v - 0.6) / 1.2)), bold: v => Math.max(0, Math.min(1.2, 0.15 + v / 4)) / 1.2 };
+  for (const [key, label, color] of PERF_SERIES) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+    let started = false;
+    for (const h of hist) {
+      if (h.t < tMin) continue;
+      const x = L + pw * (h.t - tMin) / (tMax - tMin), y = T + ph - ph * norm[key](h[key]);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  $("#perfChartLegend").innerHTML = PERF_SERIES.map(([, label, color]) =>
+    `<span class="lrow"><i class="sw" style="background:${color}"></i>${label}</span>`).join("");
+}
+perfTick = function (dt) {
+  if (!sim || !perf.p) return;
+  if (perf.on) {
+    perfStep(Math.min(dt, 0.05));
+    if (perf.time - perf.lastTrace > 0.12) {
+      perf.lastTrace = perf.time;
+      const m = perfMetrics();
+      // Pressure of the territory carrying the most demand (MCA at rest).
+      let bt = 2, bv = -1;
+      for (let t = 1; t < 6; t++) if (perf.terrDemand[t] > bv) { bv = perf.terrDemand[t]; bt = t; }
+      perf.trace.push({ t: perf.time, pulse: m.pulse, pressure: m.terrP[bt], cbf: m.activeCbf, bold: perf.bold });
+      if (perf.trace.length > 600) perf.trace.shift();
+      perfDrawChart();
+    }
+    const now = performance.now();
+    if (now - perf.lastRecolor > 80) { perf.lastRecolor = now; perfRecolor(); }
+    if (now - perf.lastReadout > 500) { perf.lastReadout = now; perfUpdateReadout(); }
+    if (perf.couple && now - perf.lastPump > 600) {
+      perf.lastPump = now;
+      const m = perfMetrics();
+      const pulsatility = perf.amp * (0.6 + 0.8 * perf.demandMean * 4) * (perf.hr / 72);
+      pumpGain = Math.max(0.6, Math.min(2.4, 1 + 0.45 * (pulsatility - 0.6) + 0.5 * (m.meanCbf - 1)));
+      updateSimCoeffs();
+    }
+  }
+};
+perfOnGridRebuilt = function () {
+  perfBuildFields();
+  const preset = PERF_PRESETS.find(x => x.id === perf.preset);
+  if (preset) perfSetDemandFromRegions(
+    regions.filter(r => preset.parts.some(part => r.name.includes(part))).map(r => r.index), preset.label.toLowerCase());
+  perfUpdateReadout(); perfDrawChart();
+};
+(function initPerfusion() {
+  perfBuildFields();
+  const host = $("#perfPresets");
+  for (const preset of PERF_PRESETS) {
+    const b = document.createElement("button");
+    b.className = "presetbtn"; b.textContent = preset.label;
+    b.setAttribute("aria-pressed", String(preset.id === perf.preset));
+    b.onclick = () => {
+      perf.preset = preset.id;
+      host.querySelectorAll(".presetbtn").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      perfSetDemandFromRegions(
+        regions.filter(r => preset.parts.some(part => r.name.includes(part))).map(r => r.index),
+        preset.label.toLowerCase());
+      if (!perf.on) $("#btnPerfPlay").click();
+      perfSetMode("perfusion");
+      $("#perfStatus").textContent = preset.note + " Perfusion coloring is on; switch Color by to Pressure wave to watch each pulse arrive, or Activity demand to see the demand map itself.";
+      perfUpdateReadout();
+    };
+    host.appendChild(b);
+  }
+  $("#btnPerfActivateSel").onclick = () => {
+    const reg = selectedRegion();
+    perf.preset = "custom";
+    host.querySelectorAll(".presetbtn").forEach(x => x.setAttribute("aria-pressed", "false"));
+    perfSetDemandFromRegions([reg.index], displayName(reg));
+    if (!perf.on) $("#btnPerfPlay").click();
+    perfSetMode("perfusion");
+    $("#perfStatus").textContent = `Activated ${displayName(reg)} (modeled demand). Its territory pulses harder and local perfusion rises; the BOLD-like signal follows after a few seconds.`;
+    perfUpdateReadout();
+  };
+  $("#btnPerfPlay").onclick = (e) => {
+    perf.on = !perf.on;
+    e.currentTarget.textContent = perf.on ? "Pause heartbeat" : "Start heartbeat";
+    e.currentTarget.setAttribute("aria-pressed", String(perf.on));
+    if (perf.markers) perf.markers.visible = perf.on;
+    if (perf.on && !["perfusion", "pressure", "activity", "territory"].includes(colorMode)) perfSetMode("pressure");
+    $("#perfStatus").textContent = perf.on
+      ? `Heartbeat on at ${perf.hr} bpm. Each pulse enters at the glowing markers (ACA red, MCA orange, PCA blue, vertebrobasilar purple, perforators yellow) and spreads through tissue on the ${sim.dx} mm grid. Activate a task to see demand draw more flow.`
+      : "Heartbeat paused. Fields hold their last state; press Start to resume.";
+    perfUpdateReadout();
+  };
+  $("#btnPerfTerritory").onclick = () => {
+    perfSetMode("territory");
+    $("#perfStatus").textContent = "Approximate arterial territories: ACA medial, MCA lateral, PCA posterior, vertebrobasilar in the posterior fossa, deep perforators in the basal ganglia. Textbook mapping onto atlas parcels, border zones simplified; not a vascular atlas.";
+  };
+  $("#btnPumpCouple").onclick = (e) => {
+    perf.couple = !perf.couple;
+    e.currentTarget.setAttribute("aria-pressed", String(perf.couple));
+    if (!perf.couple) { pumpGain = 1; updateSimCoeffs(); }
+    else if (!perf.on) $("#btnPerfPlay").click();
+    $("#perfStatus").textContent = perf.couple
+      ? "Perivascular pumping coupling on: transport exchange coefficients and glymphatic particle speed now scale with modeled pulsatility and mean flow. Raise heart rate or pulse amplitude, or activate a task, then run the transport lab and compare solute spread."
+      : "Coupling off: transport exchange is back to the unscaled Deff coefficients (pumping gain x1.00).";
+    perfUpdateReadout();
+  };
+  $("#btnPerfExport").onclick = () => {
+    const lines = ["time_s,heartbeat_pulse,active_territory_pressure,active_region_relative_cbf,bold_like_percent,heart_rate_bpm,pulse_amplitude,wave_speed_mm_s_time_dilated,activity,demand_gain,territories_approximate"];
+    for (const h of perf.trace)
+      lines.push([h.t.toFixed(2), h.pulse.toFixed(4), h.pressure.toFixed(4), h.cbf.toFixed(4), h.bold.toFixed(4),
+        perf.hr, perf.amp, perf.waveSpeed, `"${perf.demandLabel}"`, perf.gain, "ACA/MCA/PCA/vertebrobasilar/perforator textbook approximation"].join(","));
+    downloadFile("perfusion-traces.csv", lines.join("\n"), "text/csv");
+  };
+  const sliders = [
+    { key: "hr", label: "Heart rate", min: 40, max: 140, step: 1, fmt: v => v + " bpm",
+      basis: "Resting to exercise. Faster hearts pulse the territories more often and, with coupling on, pump solute faster." },
+    { key: "amp", label: "Pulse amplitude", min: 0.2, max: 2.5, step: 0.05, fmt: v => "x" + v.toFixed(2),
+      basis: "Strength of each systolic pressure wave at the arterial entries. Illustrative units, not mmHg." },
+    { key: "waveSpeed", label: "Wave speed (time-dilated)", min: 30, max: 220, step: 5, fmt: v => v + " mm/s",
+      basis: "Slowed roughly fifty-fold from a real arterial pulse wave (metres per second) so propagation across the brain is visible. Sub-stepped for finite-difference stability." },
+    { key: "gain", label: "Activity demand gain (neurovascular coupling)", min: 0, max: 2.5, step: 0.05, fmt: v => "x" + v.toFixed(2),
+      basis: "How strongly active tissue draws extra flow and boosts its feeding territory's pulse. Zero disconnects activity from blood flow." },
+    { key: "damping", label: "Wave damping", min: 0.4, max: 6, step: 0.1, fmt: v => v.toFixed(1) + " /s",
+      basis: "How quickly the pulse dies away in tissue. Low damping rings and reflects; high damping gives one clean traveling front." },
+  ];
+  const shost = $("#perfSliders");
+  for (const def of sliders) {
+    const wrap = document.createElement("div"); wrap.className = "simslider";
+    wrap.innerHTML = `<div class="row"><label>${def.label}</label><span class="val"></span></div>` +
+      `<input type="range" min="${def.min}" max="${def.max}" step="${def.step}" value="${perf[def.key]}" aria-label="${def.label}">` +
+      `<div class="basis">${def.basis}</div>`;
+    const input = wrap.querySelector("input"), val = wrap.querySelector(".val");
+    val.textContent = def.fmt(perf[def.key]);
+    input.oninput = () => {
+      perf[def.key] = +input.value;
+      val.textContent = def.fmt(perf[def.key]);
+      perfUpdateReadout();
+    };
+    shost.appendChild(wrap);
+  }
+  $("#colorMode").addEventListener("change", (e) => {
+    if (["perfusion", "pressure", "activity"].includes(e.target.value) && !perf.on) $("#btnPerfPlay").click();
+  });
+  perfUpdateReadout(); perfDrawChart();
+  $("#perfStatus").textContent = "Press Start heartbeat to send pressure pulses through the arterial territories, or activate a task (visual, motor, language, memory) and watch blood flow answer demand.";
 })();
 
 /* Guided tours. Each tour isolates only structures labeled in this
@@ -8159,6 +9085,402 @@ const TOURS = [
   { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
     cap: "Buoyancy, protection and waste clearance in one circulating fluid.",
     say: "Back at the whole brain: roughly 125 to 150 milliliters of CSF circulate through these spaces, cushioning the brain and helping clear metabolic waste." },
+  ] },
+  { id: "broca", title: "Broca's area & language production", group: "Language and hearing", groupNote: "speaking, understanding and hearing",
+    short: "Inferior frontal cortex: speech production",
+    atlas: "Pars opercularis, pars triangularis and pars orbitalis parcels (left emphasized, right shown for comparison), with motor, insula, temporal and basal ganglia labels at circuit stops.",
+    limits: "Broca's area (Brodmann 44/45) is approximated by gyral parcels; it is not a separate label, and language dominance varies by person.",
+    sourceLabel: "Wikipedia: Broca's area", sourceUrl: "https://en.wikipedia.org/wiki/Broca%27s_area",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Speaking starts in inferior frontal cortex, usually on the left.",
+    say: "Broca's area is a region in the frontal lobe of the dominant hemisphere, usually the left, with functions linked to speech production. Damage there can leave comprehension relatively intact while speech becomes effortful and telegraphic." },
+  { dur: 7, show: ["lh-parsopercularis", "lh-parstriangularis", "lh-parsorbitalis"], pos: [-190, 70, 40], target: [-47, 28, 6],
+    cap: "Left pars opercularis, triangularis and orbitalis approximate Broca's area.",
+    say: "These three left inferior frontal parcels approximate Broca's area. The pars opercularis and triangularis correspond roughly to Brodmann areas 44 and 45, involved in assembling speech sounds, grammar and word selection." },
+  { dur: 7, show: ["parsopercularis", "parstriangularis", "precentral", "insula"], pos: [-200, 30, 70], target: [-45, 12, 18],
+    cap: "It sits just in front of motor cortex for the face, lips and tongue.",
+    say: "Broca's area sits immediately in front of the motor cortex that moves the face, lips and tongue, and above the insula. That neighborhood is no accident: planned speech has to become precisely timed movement." },
+  { dur: 7, show: ["lh-parsopercularis", "lh-superiortemporal", "lh-supramarginal", "lh-middletemporal"], pos: [-210, -10, 50], target: [-50, -5, 8],
+    cap: "It exchanges signals with posterior temporal language cortex (described, not drawn).",
+    say: "Language production depends on exchange with posterior temporal and parietal cortex that represents word sounds and meaning, classically via the arcuate fasciculus. That tract is not in this atlas, so the connection is described while only the cortical parcels are shown." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "One small frontal patch helps turn thoughts into spoken sentences.",
+    say: "Back at the whole brain: fluent speech emerges from a network, but this inferior frontal region is one of its best-known hubs." },
+  ] },
+  { id: "wernicke", title: "Wernicke's area & comprehension", group: "Language and hearing", groupNote: "speaking, understanding and hearing",
+    short: "Posterior temporal cortex: understanding words",
+    atlas: "Left superior and middle temporal, supramarginal and banks of the superior temporal sulcus parcels, with inferior frontal and auditory parcels at circuit stops.",
+    limits: "Wernicke's area has no single agreed boundary and is not a separate label; posterior temporal and inferior parietal parcels approximate it.",
+    sourceLabel: "Wikipedia: Wernicke's area", sourceUrl: "https://en.wikipedia.org/wiki/Wernicke%27s_area",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Understanding speech depends on posterior temporal cortex, usually left.",
+    say: "Wernicke's area is a region of the cerebral cortex involved in the comprehension of written and spoken language, classically in the posterior superior temporal gyrus of the dominant hemisphere." },
+  { dur: 7, show: ["lh-superiortemporal", "lh-bankssts", "lh-supramarginal"], pos: [-200, -30, 40], target: [-52, -22, 8],
+    cap: "Left posterior superior temporal and supramarginal parcels approximate it.",
+    say: "Here are the parcels that approximate it: posterior superior temporal cortex, the banks of the superior temporal sulcus, and the supramarginal gyrus above. Together they map heard sounds onto words and meaning." },
+  { dur: 7, show: ["transversetemporal", "lh-superiortemporal", "lh-middletemporal"], pos: [-200, 0, 30], target: [-50, -14, 0],
+    cap: "Auditory cortex feeds it; middle temporal cortex stores word meaning.",
+    say: "Sound analysis begins in transverse temporal auditory cortex and flows into superior and middle temporal areas that recognize speech sounds and retrieve word meanings. Damage can leave speech fluent but empty, with poor comprehension." },
+  { dur: 7, show: ["lh-superiortemporal", "lh-parsopercularis", "lh-parstriangularis", "lh-insula"], pos: [-215, 20, 55], target: [-48, 6, 10],
+    cap: "Comprehension and production areas work as one language network.",
+    say: "Posterior comprehension areas and inferior frontal production areas are heavily interconnected, so understanding, repeating and producing language are network functions rather than the job of either patch alone. The connecting tracts are described here, not drawn." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Where sounds become words with meaning.",
+    say: "Back at the whole brain: this posterior temporal region is where the stream of speech sounds becomes understood language." },
+  ] },
+  { id: "auditory", title: "Auditory cortex", group: "Language and hearing", groupNote: "speaking, understanding and hearing",
+    short: "Transverse temporal gyri: hearing",
+    atlas: "Transverse temporal and superior temporal parcels, left and right, with thalamus, insula and inferior parietal parcels at circuit stops.",
+    limits: "Primary auditory cortex and its tonotopic subdivisions are approximated by the transverse temporal parcel; subcortical auditory nuclei are inside the brainstem and thalamus labels.",
+    sourceLabel: "Wikipedia: Auditory cortex", sourceUrl: "https://en.wikipedia.org/wiki/Auditory_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Hearing reaches cortex in the transverse temporal gyri, buried in the lateral sulcus.",
+    say: "The auditory cortex is the part of the temporal lobe that processes auditory information, performing basic and higher functions in hearing such as pitch and loudness, and locating sounds in space." },
+  { dur: 7, show: ["transversetemporal"], pos: [-185, -5, 45], target: [-43, -20, 8],
+    cap: "Left and right transverse temporal parcels contain primary auditory cortex.",
+    say: "These small parcels on the upper surface of each temporal lobe contain primary auditory cortex, organized tonotopically: neighboring neurons prefer neighboring sound frequencies, preserving the cochlea's frequency map." },
+  { dur: 7, show: ["transversetemporal", "superiortemporal", "Thalamus", "Brain-Stem"], pos: [-190, -40, 40], target: [-30, -24, 0],
+    cap: "Input climbs brainstem and thalamic relays before reaching cortex.",
+    say: "Before cortex, auditory signals are relayed and refined through brainstem nuclei and the medial geniculate nucleus of the thalamus. Those nuclei are inside the single brainstem and thalamus labels here, described rather than drawn." },
+  { dur: 7, show: ["superiortemporal", "bankssts", "supramarginal", "inferiorparietal"], pos: [-205, -45, 60], target: [-48, -35, 14],
+    cap: "Surrounding cortex splits into what and where streams for sound.",
+    say: "Surrounding superior temporal and inferior parietal cortex separates identifying a sound from locating it, and on the left feeds the language network. Each ear projects to both hemispheres, so one-sided damage rarely deafens." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A frequency map on each side turns vibration into hearing.",
+    say: "Back at the whole brain: two small tonotopic maps anchor everything from pitch perception to understanding speech in noise." },
+  ] },
+  { id: "somatosensory", title: "Somatosensory cortex", group: "Sensation, value and control", groupNote: "body maps, value and executive control",
+    short: "Postcentral gyrus: touch and body position",
+    atlas: "Postcentral and paracentral parcels, left and right, with thalamus, precentral and parietal parcels at circuit stops.",
+    limits: "The body map (homunculus) subdivisions and Brodmann 3/1/2 are not separately segmented; gyral parcels approximate primary somatosensory cortex.",
+    sourceLabel: "Wikipedia: Primary somatosensory cortex", sourceUrl: "https://en.wikipedia.org/wiki/Primary_somatosensory_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Touch, temperature, pain and body position map onto the postcentral gyrus.",
+    say: "The primary somatosensory cortex is the main sensory receptive area for the sense of touch, located in the postcentral gyrus of the parietal lobe, just behind the central sulcus." },
+  { dur: 7, show: ["postcentral", "paracentral"], pos: [-195, -35, 120], target: [-30, -25, 52],
+    cap: "A distorted body map: hands and lips get far more cortex than the trunk.",
+    say: "These parcels hold a somatotopic map of the opposite side of the body. It is famously distorted: the hands, lips and tongue, where fine touch matters most, command far more cortex than the trunk or legs." },
+  { dur: 7, show: ["postcentral", "Thalamus", "Brain-Stem"], pos: [-185, -45, 70], target: [-25, -25, 25],
+    cap: "Signals relay through thalamus after crossing in the brainstem and cord.",
+    say: "Fine touch and proprioception ascend the spinal cord, cross in the medulla, and relay through thalamic nuclei to this cortex. The tracts and nuclei are described here; only the labeled cortex, thalamus and brainstem are shown." },
+  { dur: 7, show: ["postcentral", "precentral", "superiorparietal", "inferiorparietal"], pos: [-200, -45, 115], target: [-32, -35, 48],
+    cap: "Sensation guides movement: parietal cortex feeds motor planning.",
+    say: "Somatosensory cortex works hand in hand with motor cortex in front of it and posterior parietal areas behind, so grip force, limb position and object shape continuously steer movement." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The cortex's map of the body's surface.",
+    say: "Back at the whole brain: every touch you feel is localized on this strip of parietal cortex." },
+  ] },
+  { id: "orbitofrontal", title: "Orbitofrontal cortex", group: "Sensation, value and control", groupNote: "body maps, value and executive control",
+    short: "Value, reward and decision-making",
+    atlas: "Medial and lateral orbitofrontal parcels and frontal pole, left and right, with amygdala, accumbens, insula and cingulate labels at circuit stops.",
+    limits: "Orbitofrontal subdivisions by value type are not separately segmented; parcels are gyral approximations.",
+    sourceLabel: "Wikipedia: Orbitofrontal cortex", sourceUrl: "https://en.wikipedia.org/wiki/Orbitofrontal_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-190, 170, -30], target: [0, 25, -12],
+    cap: "Above the eye sockets sits cortex that prices options.",
+    say: "The orbitofrontal cortex is a prefrontal region involved in the cognitive process of decision-making, representing the value of choices and expected outcomes." },
+  { dur: 7, show: ["orbitofrontal", "frontalpole"], pos: [-150, 150, -55], target: [-12, 34, -15],
+    cap: "Medial and lateral orbitofrontal parcels, with the frontal pole in front.",
+    say: "These parcels cover the underside of the frontal lobe. Medial parts track reward value, lateral parts respond to punishment and to outcomes that need updating when contingencies change." },
+  { dur: 7, show: ["orbitofrontal", "Amygdala", "Accumbens", "insula"], pos: [-175, 90, -20], target: [-18, 14, -14],
+    cap: "It trades signals with amygdala, accumbens and insula about what matters.",
+    say: "Orbitofrontal cortex is reciprocally connected with the amygdala, nucleus accumbens and insula, combining taste, smell, bodily state and learned value into a common currency for choice. Those connections are described, not drawn." },
+  { dur: 7, show: ["orbitofrontal", "rostralanteriorcingulate", "middlefrontal", "Caudate"], pos: [-185, 110, 30], target: [-16, 30, 0],
+    cap: "Value signals feed cingulate and dorsolateral control circuits.",
+    say: "Value estimates flow onward to anterior cingulate and dorsolateral prefrontal circuits that select actions, and into striatal learning systems that update future choices." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Where the brain asks: how much is this worth?",
+    say: "Back at the whole brain: orbitofrontal cortex helps turn sensation and memory into decisions about what to pursue or avoid." },
+  ] },
+  { id: "dlpfc", title: "Dorsolateral prefrontal cortex", group: "Sensation, value and control", groupNote: "body maps, value and executive control",
+    short: "Working memory and executive control",
+    atlas: "Caudal and rostral middle frontal and superior frontal parcels, left and right, with parietal, cingulate and striatal labels at circuit stops.",
+    limits: "Dorsolateral prefrontal cortex (Brodmann 9/46) is approximated by middle frontal parcels; functional subdivisions are not segmented.",
+    sourceLabel: "Wikipedia: Dorsolateral prefrontal cortex", sourceUrl: "https://en.wikipedia.org/wiki/Dorsolateral_prefrontal_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 110, 90], target: [0, 15, 20],
+    cap: "Holding goals in mind is the job of dorsolateral prefrontal cortex.",
+    say: "The dorsolateral prefrontal cortex is an area of the prefrontal cortex involved in executive functions such as working memory, cognitive flexibility, planning and abstract reasoning." },
+  { dur: 7, show: ["middlefrontal", "superiorfrontal"], pos: [-200, 80, 95], target: [-28, 34, 36],
+    cap: "Middle and superior frontal parcels approximate it on each side.",
+    say: "These lateral frontal parcels approximate dorsolateral prefrontal cortex. Neurons here sustain activity across delays, holding information online while you reason, plan or resist distraction." },
+  { dur: 7, show: ["middlefrontal", "superiorparietal", "inferiorparietal", "caudalanteriorcingulate"], pos: [-215, 10, 120], target: [-30, 0, 42],
+    cap: "It works with parietal cortex and cingulate in the frontoparietal control network.",
+    say: "Dorsolateral prefrontal cortex couples with posterior parietal cortex to direct attention and with anterior cingulate to monitor conflict, forming the frontoparietal control network. The tracts are described, not drawn." },
+  { dur: 7, show: ["middlefrontal", "Caudate", "Putamen", "Thalamus"], pos: [-195, 60, 70], target: [-24, 18, 18],
+    cap: "Cortico-striatal loops gate what enters working memory.",
+    say: "Loops through caudate, pallidum and thalamus gate which information is admitted to working memory and which actions are released, linking executive control to the basal ganglia." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The brain's sketchpad and conductor.",
+    say: "Back at the whole brain: this lateral frontal region keeps goals active while the rest of the brain does the work." },
+  ] },
+  { id: "precuneus", title: "Precuneus", group: "Sensation, value and control", groupNote: "body maps, value and executive control",
+    short: "Self, imagery and episodic memory hub",
+    atlas: "Precuneus parcels, left and right, with posterior cingulate, inferior parietal, hippocampus and frontal parcels at circuit stops.",
+    limits: "Precuneus subdivisions (anterior, central, posterior) are one parcel per hemisphere here.",
+    sourceLabel: "Wikipedia: Precuneus", sourceUrl: "https://en.wikipedia.org/wiki/Precuneus",
+    steps: [
+  { dur: 6, show: null, pos: [-180, -150, 110], target: [0, -45, 30],
+    cap: "On the medial parietal wall sits one of the brain's busiest hubs.",
+    say: "The precuneus is a region of the superior parietal lobule on the medial surface of each hemisphere, involved in episodic memory, visuospatial imagery, self-processing and consciousness." },
+  { dur: 7, show: ["precuneus"], pos: [-165, -105, 105], target: [-8, -58, 38],
+    cap: "Left and right precuneus, among the highest resting metabolism in cortex.",
+    say: "Here are the two precuneus parcels. At rest this region is among the most metabolically active in the brain, and it is a core node of the default mode network." },
+  { dur: 7, show: ["precuneus", "posteriorcingulate", "isthmuscingulate", "Hippocampus"], pos: [-175, -95, 85], target: [-10, -48, 25],
+    cap: "With posterior cingulate and hippocampus, it supports remembering and imagining.",
+    say: "Together with posterior cingulate cortex and the hippocampus, the precuneus supports episodic retrieval, imagining future scenes, and taking another person's perspective. Connections are described rather than drawn." },
+  { dur: 7, show: ["precuneus", "superiorparietal", "inferiorparietal", "middlefrontal"], pos: [-205, -70, 125], target: [-20, -45, 42],
+    cap: "It also bridges to attention and control networks when tasks demand.",
+    say: "The precuneus is unusually well connected, bridging default mode, attention and control networks, which may let it switch between internal imagery and external task demands." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A hub for the inner world.",
+    say: "Back at the whole brain: this medial parietal hub helps construct the scenes of memory, imagination and self." },
+  ] },
+  { id: "entorhinal", title: "Entorhinal & parahippocampal cortex", group: "Medial temporal gateway", groupNote: "where cortex meets the hippocampus",
+    short: "The hippocampus's main gateway",
+    atlas: "Entorhinal and parahippocampal parcels, left and right, with hippocampus, amygdala, fusiform and cingulate labels at circuit stops.",
+    limits: "Grid-cell and border-cell populations and entorhinal layers are far below 1 mm resolution and are described, not drawn.",
+    sourceLabel: "Wikipedia: Entorhinal cortex", sourceUrl: "https://en.wikipedia.org/wiki/Entorhinal_cortex",
+    steps: [
+  { dur: 6, show: null, pos: [-200, 40, -40], target: [-18, -18, -22],
+    cap: "Almost everything the hippocampus learns passes through entorhinal cortex.",
+    say: "The entorhinal cortex is an area of the allocortex in the medial temporal lobe whose functions include being a hub in a widespread network for memory, navigation and the perception of time." },
+  { dur: 7, show: ["entorhinal", "parahippocampal"], pos: [-145, 25, -55], target: [-23, -18, -28],
+    cap: "Entorhinal in front, parahippocampal behind, along the medial temporal lobe.",
+    say: "These parcels line the medial temporal lobe. Entorhinal cortex contains grid cells that tile space in a hexagonal pattern, a coordinate system for navigation discovered in this region." },
+  { dur: 7, show: ["entorhinal", "Hippocampus", "Amygdala"], pos: [-150, 35, -15], target: [-24, -14, -17],
+    cap: "Perforant path input drives the hippocampal circuit; output returns here.",
+    say: "Entorhinal output through the perforant path is the hippocampus's main cortical input, and hippocampal output returns through entorhinal cortex to the rest of the brain. The pathway is described; the labeled structures are shown." },
+  { dur: 7, show: ["parahippocampal", "fusiform", "lingual", "posteriorcingulate"], pos: [-180, -55, -35], target: [-28, -45, -18],
+    cap: "Parahippocampal cortex recognizes scenes and places.",
+    say: "Parahippocampal cortex, with fusiform and lingual areas, processes scenes and spatial layout, feeding place information toward the hippocampal memory system." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The gateway between cortex, memory and the map of space.",
+    say: "Back at the whole brain: this small medial temporal gateway is where perception becomes memory and position becomes a map. It is also among the first regions affected in Alzheimer's disease." },
+  ] },
+  { id: "fusiform", title: "Fusiform & ventral visual stream", group: "Medial temporal gateway", groupNote: "where cortex meets the hippocampus",
+    short: "Faces, objects and words",
+    atlas: "Fusiform, inferior temporal, lingual and lateral occipital parcels, left and right, with amygdala and temporal pole labels at circuit stops.",
+    limits: "Face-selective and word-form patches within fusiform cortex are not separately segmented at 1 mm.",
+    sourceLabel: "Wikipedia: Fusiform gyrus", sourceUrl: "https://en.wikipedia.org/wiki/Fusiform_gyrus",
+    steps: [
+  { dur: 6, show: null, pos: [-200, -60, -50], target: [-25, -45, -18],
+    cap: "Recognizing faces and objects runs along the underside of the temporal lobe.",
+    say: "The fusiform gyrus is part of the temporal and occipital lobes, involved in processing color information, face and body recognition, word recognition and identifying features within categories." },
+  { dur: 7, show: ["fusiform"], pos: [-160, -55, -70], target: [-35, -42, -22],
+    cap: "Left and right fusiform parcels on the ventral surface.",
+    say: "Here are the fusiform parcels. A patch in the right fusiform responds especially strongly to faces; a left-sided patch becomes specialized for written words in readers. Those patches are inside this parcel, not separate labels." },
+  { dur: 7, show: ["pericalcarine", "lingual", "lateraloccipital", "fusiform", "inferiortemporal"], pos: [-195, -95, -25], target: [-30, -65, -12],
+    cap: "The ventral what stream: V1 to lingual and occipital to fusiform to inferior temporal.",
+    say: "Visual information flows forward along the ventral stream from primary visual cortex through lingual and lateral occipital areas into fusiform and inferior temporal cortex, building increasingly specific object representations." },
+  { dur: 7, show: ["fusiform", "Amygdala", "temporalpole", "middletemporal"], pos: [-190, 10, -55], target: [-34, -18, -26],
+    cap: "Recognition links to emotion and meaning in amygdala and temporal pole.",
+    say: "Fusiform output connects with the amygdala for emotional salience of faces and with temporal pole and middle temporal cortex for names and semantic knowledge, described here rather than drawn." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Where seeing becomes recognizing.",
+    say: "Back at the whole brain: this ventral strip is why a face is instantly someone you know, not just a pattern of light." },
+  ] },
+  { id: "hypothalamus", title: "Hypothalamus & ventral diencephalon", group: "Homeostasis and senses", groupNote: "body regulation, vision input and CSF production",
+    short: "Hunger, thirst, temperature, hormones",
+    atlas: "VentralDC (ventral diencephalon) labels, left and right, with thalamus, optic chiasm, third ventricle, amygdala and brainstem at circuit stops.",
+    limits: "The hypothalamus and its nuclei are inside the VentralDC label, not separately segmented; mammillary bodies and pituitary are not drawn.",
+    sourceLabel: "Wikipedia: Hypothalamus", sourceUrl: "https://en.wikipedia.org/wiki/Hypothalamus",
+    steps: [
+  { dur: 6, show: null, pos: [-180, 60, -20], target: [0, -12, -10],
+    cap: "A few grams of tissue regulate hunger, thirst, temperature and hormones.",
+    say: "The hypothalamus is a small region below the thalamus that links the nervous system to the endocrine system via the pituitary gland, regulating metabolic processes, temperature, hunger, thirst, sleep and circadian rhythms." },
+  { dur: 7, show: ["VentralDC", "3rd-Ventricle", "Optic-Chiasm"], pos: [-135, 45, -25], target: [-6, -12, -12],
+    cap: "VentralDC labels flank the third ventricle; the hypothalamus lives inside them.",
+    say: "In this atlas the hypothalamus is inside the ventral diencephalon labels flanking the third ventricle, above the optic chiasm. Its nuclei, each with distinct jobs, are described rather than drawn." },
+  { dur: 7, show: ["VentralDC", "Thalamus", "Brain-Stem"], pos: [-160, 10, 25], target: [-8, -18, -8],
+    cap: "It sits between thalamus above and brainstem autonomic centers below.",
+    say: "Hypothalamic output descends to brainstem autonomic centers controlling heart rate, blood pressure and digestion, while ascending arousal systems pass nearby toward thalamus and cortex." },
+  { dur: 7, show: ["VentralDC", "Amygdala", "Hippocampus", "insula", "orbitofrontal"], pos: [-175, 70, -5], target: [-16, -6, -14],
+    cap: "Limbic input tells it what the body needs and what is worth pursuing.",
+    say: "Amygdala, hippocampus, insula and orbitofrontal cortex report emotion, memory, bodily state and value to the hypothalamus, which converts them into drives and hormonal commands." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The body's thermostat, clock and appetite controller.",
+    say: "Back at the whole brain: beneath all of cognition, this small region keeps the internal environment stable enough for cognition to happen." },
+  ] },
+  { id: "optic-pathway", title: "The optic pathway", group: "Homeostasis and senses", groupNote: "body regulation, vision input and CSF production",
+    short: "Retina to chiasm to thalamus to V1",
+    atlas: "Optic chiasm label, thalamus, and pericalcarine, lingual and cuneus parcels, with cerebral white matter at circuit stops.",
+    limits: "Optic nerves, tracts and radiations and the lateral geniculate nucleus are not separately segmented; only the chiasm, thalamus and visual cortex labels are shown.",
+    sourceLabel: "Wikipedia: Optic chiasm", sourceUrl: "https://en.wikipedia.org/wiki/Optic_chiasm",
+    steps: [
+  { dur: 6, show: null, pos: [-170, 120, -30], target: [0, -5, -12],
+    cap: "Vision enters the brain at the optic chiasm, beneath the hypothalamus.",
+    say: "The optic chiasm is the part of the brain where the optic nerves partially cross. Fibers from the nasal half of each retina cross to the opposite side, so each hemisphere sees the opposite visual field." },
+  { dur: 7, show: ["Optic-Chiasm", "VentralDC", "3rd-Ventricle"], pos: [-110, 75, -45], target: [0, 0, -16],
+    cap: "The small chiasm label: a few hundred blocks where the visual fields swap sides.",
+    say: "This small label is the chiasm itself, a few hundred blocks. The optic nerves in front of it and tracts behind it are not segmented in this atlas, so the route is described from here." },
+  { dur: 7, show: ["Optic-Chiasm", "Thalamus", "Brain-Stem"], pos: [-165, 35, 5], target: [-8, -14, -6],
+    cap: "Optic tracts relay in the lateral geniculate nucleus of the thalamus.",
+    say: "Most retinal output relays in the lateral geniculate nucleus, inside the thalamus label here, while other fibers reach brainstem centers for pupil reflexes and eye movements." },
+  { dur: 7, show: ["Thalamus", "pericalcarine", "lingual", "cuneus", "Cerebral-White-Matter"], pos: [-190, -80, 45], target: [-18, -60, 8],
+    cap: "Optic radiations sweep through white matter to calcarine cortex.",
+    say: "From the thalamus, optic radiations fan through cerebral white matter to primary visual cortex around the calcarine sulcus. The radiations are described, not drawn; the white matter they traverse is shown." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A crossed, relayed, mapped route from eye to cortex.",
+    say: "Back at the whole brain: every visual scene arrives through this crossing, relay and fan of fibers before cortex begins to interpret it." },
+  ] },
+  { id: "choroid", title: "Choroid plexus & CSF production", group: "Homeostasis and senses", groupNote: "body regulation, vision input and CSF production",
+    short: "Where cerebrospinal fluid is made",
+    atlas: "Choroid plexus labels, left and right, with lateral, third and fourth ventricles and hippocampus at circuit stops.",
+    limits: "Choroid plexus epithelium and its capillaries are far below 1 mm; the label is the whole plexus tissue in the ventricles.",
+    sourceLabel: "Wikipedia: Choroid plexus", sourceUrl: "https://en.wikipedia.org/wiki/Choroid_plexus",
+    steps: [
+  { dur: 6, show: null, pos: [-200, 40, 60], target: [-10, -18, 6],
+    cap: "Most cerebrospinal fluid is secreted by the choroid plexus inside the ventricles.",
+    say: "The choroid plexus is a network of cells in the ventricles of the brain that produces most of the cerebrospinal fluid, secreting it from filtered blood plasma through a specialized epithelium." },
+  { dur: 7, show: ["choroid-plexus", "Lateral-Ventricle"], pos: [-165, 25, 55], target: [-14, -18, 9],
+    cap: "Plexus fronds hang inside each lateral ventricle.",
+    say: "Here are the plexus labels inside the lateral ventricles. Despite weighing only a few grams, this tissue produces roughly half a liter of CSF per day, turning over the total volume several times daily." },
+  { dur: 7, show: ["choroid-plexus", "3rd-Ventricle", "4th-Ventricle", "Hippocampus"], pos: [-175, -35, 45], target: [-8, -28, -6],
+    cap: "CSF flows lateral to third to fourth ventricle, then around the brain.",
+    say: "Fresh CSF flows from the lateral ventricles through the third and fourth, then into the subarachnoid space around brain and spinal cord, cushioning tissue and carrying away waste. Try the transport lab to simulate that exchange." },
+  { dur: 7, show: ["choroid-plexus", "Thalamus", "Caudate", "Hippocampus"], pos: [-170, 45, 35], target: [-14, -12, 2],
+    cap: "The blood-CSF barrier: plexus epithelium tightly controls what enters.",
+    say: "The plexus is also a barrier and immune interface: its epithelial tight junctions form the blood-CSF barrier, regulating which molecules and cells reach the fluid bathing the brain." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "A small secretory organ keeps the brain bathed and buoyant.",
+    say: "Back at the whole brain: this frilly tissue inside the ventricles manufactures the fluid the whole brain floats in." },
+  ] },
+  { id: "white-matter", title: "Cerebral white matter", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "600,000 blocks of myelinated axons",
+    atlas: "Left and right cerebral white matter and corpus callosum segments, with cortical and subcortical labels at circuit stops.",
+    limits: "Individual tracts (arcuate, corticospinal, optic radiations and others) are not separately segmented; no fiber direction is measured in this dataset.",
+    sourceLabel: "Wikipedia: White matter", sourceUrl: "https://en.wikipedia.org/wiki/White_matter",
+    steps: [
+  { dur: 6, show: null, pos: [-230, 90, 90], target: [0, -10, 0],
+    cap: "Nearly half the blocks in this model are white matter.",
+    say: "White matter is the tissue of myelinated axons connecting gray matter regions. In this atlas the two cerebral white matter labels alone contain about 600,000 of the 1.4 million blocks." },
+  { dur: 7, show: ["Cerebral-White-Matter"], pos: [-205, 45, 85], target: [-24, -18, 20],
+    cap: "Left and right cerebral white matter: the brain's cabling volume.",
+    say: "Here is that cabling volume. Myelin sheaths insulate axons and speed conduction up to a hundredfold, which is why white matter integrity matters for processing speed across the lifespan." },
+  { dur: 7, show: ["Cerebral-White-Matter", "CC_"], pos: [-185, 15, 95], target: [-14, -8, 20],
+    cap: "The corpus callosum segments are its largest single tract.",
+    say: "The corpus callosum, shown in its five segments, is the largest white matter tract. Other great tracts, the corticospinal, arcuate and optic radiations among them, run through this same volume but are not separately labeled." },
+  { dur: 7, show: ["Cerebral-White-Matter", "Caudate", "Putamen", "Thalamus", "precentral"], pos: [-195, 55, 75], target: [-24, -2, 16],
+    cap: "Projection fibers funnel between cortex, basal ganglia, thalamus and cord.",
+    say: "Projection fibers funnel through the internal capsule between basal ganglia and thalamus, linking cortex with brainstem and spinal cord. In the transport lab this compartment carries its own modeled diffusivity, isotropic because fiber direction is unknown here." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Gray matter computes; white matter connects.",
+    say: "Back at the whole brain: cognition lives in the connections as much as in the regions, and this is the tissue that carries them." },
+  ] },
+  { id: "default-mode", title: "Default mode network", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "The resting, self-referential network",
+    atlas: "Posterior cingulate, precuneus, medial orbitofrontal, inferior parietal and middle temporal parcels, with hippocampus at circuit stops.",
+    limits: "Network membership is functional, defined by correlated activity in fMRI, not by anatomy; parcels approximate its main nodes and no connectivity is drawn.",
+    sourceLabel: "Wikipedia: Default mode network", sourceUrl: "https://en.wikipedia.org/wiki/Default_mode_network",
+    steps: [
+  { dur: 6, show: null, pos: [-215, -60, 100], target: [-10, -25, 22],
+    cap: "When the mind wanders, a specific network switches on.",
+    say: "The default mode network is a large-scale brain network active when a person is not focused on the outside world, during mind-wandering, remembering the past and imagining the future." },
+  { dur: 7, show: ["posteriorcingulate", "precuneus", "isthmuscingulate"], pos: [-175, -95, 95], target: [-8, -48, 30],
+    cap: "Posterior cingulate and precuneus: its posterior hub.",
+    say: "The posterior hub, posterior cingulate cortex and precuneus, is among the most connected and metabolically active cortex at rest, and its activity falls when demanding external tasks begin." },
+  { dur: 7, show: ["medialorbitofrontal", "rostralanteriorcingulate", "frontalpole"], pos: [-165, 115, 25], target: [-8, 40, -4],
+    cap: "Medial prefrontal cortex: its anterior hub for self-referential thought.",
+    say: "The anterior hub in medial prefrontal cortex supports self-referential processing and social cognition, evaluating information in relation to oneself." },
+  { dur: 7, show: ["inferiorparietal", "middletemporal", "Hippocampus", "parahippocampal"], pos: [-205, -55, 45], target: [-40, -48, 8],
+    cap: "Inferior parietal, temporal and hippocampal nodes supply memory and meaning.",
+    say: "Lateral parietal and temporal nodes and the hippocampal formation supply episodic memory and semantic content, letting the network simulate scenes from the past and future. The correlations that define this network are functional; nothing here is drawn as wiring." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "The network behind daydreaming and autobiography.",
+    say: "Back at the whole brain: rest is not idleness; this network is busy constructing the story of the self. Activate the memory preset in the perfusion lab to see its blood-flow signature modeled." },
+  ] },
+  { id: "attention-network", title: "Attention networks", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "Dorsal focus and ventral reorienting",
+    atlas: "Superior and inferior parietal, caudal middle frontal, supramarginal, insula and cingulate parcels, with visual parcels at circuit stops.",
+    limits: "Attention networks are functional systems defined by task fMRI; parcels approximate their nodes and no connectivity is drawn.",
+    sourceLabel: "Wikipedia: Attention", sourceUrl: "https://en.wikipedia.org/wiki/Attention",
+    steps: [
+  { dur: 6, show: null, pos: [-225, -20, 115], target: [-20, -25, 35],
+    cap: "Attention is steered by frontoparietal networks, not a single center.",
+    say: "Attention, the selective concentration on discrete information while ignoring other perceivable information, is controlled by interacting dorsal and ventral frontoparietal networks." },
+  { dur: 7, show: ["superiorparietal", "caudalmiddlefrontal", "precentral"], pos: [-210, -25, 125], target: [-30, -30, 48],
+    cap: "Dorsal network: superior parietal and frontal eye-field regions aim attention.",
+    say: "The dorsal attention network, superior parietal cortex with frontal regions near the eye fields, voluntarily aims attention and prepares eye movements toward chosen locations." },
+  { dur: 7, show: ["supramarginal", "inferiorparietal", "insula", "caudalanteriorcingulate"], pos: [-210, -35, 70], target: [-42, -28, 22],
+    cap: "Ventral network: supramarginal, insula and cingulate reorient to the unexpected.",
+    say: "The ventral attention network, centered on supramarginal gyrus, insula and cingulate, interrupts the dorsal system when something salient or unexpected appears, the circuit-breaker of attention." },
+  { dur: 7, show: ["superiorparietal", "inferiorparietal", "lateraloccipital", "pericalcarine"], pos: [-205, -85, 85], target: [-28, -65, 30],
+    cap: "Attention amplifies sensory cortex for attended locations and features.",
+    say: "These networks bias sensory cortex itself, amplifying responses to attended locations and features in visual areas. That gain change is one reason attended stimuli literally look clearer." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Two systems: aim, and be interrupted.",
+    say: "Back at the whole brain: focused work and noticing the unexpected are two cooperating attention systems. Try the attention preset in the perfusion lab." },
+  ] },
+  { id: "dopamine", title: "Dopamine pathways", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "Reward, motivation and movement chemistry",
+    atlas: "Brain-Stem and VentralDC labels (where midbrain dopamine neurons live), nucleus accumbens, caudate, putamen, pallidum and prefrontal parcels.",
+    limits: "VTA and substantia nigra are not separately segmented; they lie inside the Brain-Stem and VentralDC labels and are described, not drawn. No transmitter is measured.",
+    sourceLabel: "Wikipedia: Mesolimbic pathway", sourceUrl: "https://en.wikipedia.org/wiki/Mesolimbic_pathway",
+    steps: [
+  { dur: 6, show: null, pos: [-205, 45, 35], target: [-10, -8, -6],
+    cap: "A few tens of thousands of midbrain neurons modulate the whole forebrain.",
+    say: "Dopamine pathways are projection systems from midbrain neurons that modulate reward, motivation, movement and cognition. The mesolimbic pathway, from ventral tegmental area to nucleus accumbens, is central to incentive salience and reinforcement learning." },
+  { dur: 7, show: ["Brain-Stem", "VentralDC"], pos: [-150, -15, -15], target: [-6, -24, -22],
+    cap: "VTA and substantia nigra live inside these labels, not separately segmented.",
+    say: "The dopamine cell groups, ventral tegmental area and substantia nigra pars compacta, sit inside the brainstem and ventral diencephalon labels shown here. This atlas cannot separate them, so they are named rather than faked." },
+  { dur: 7, show: ["Accumbens", "Amygdala", "orbitofrontal", "rostralanteriorcingulate"], pos: [-175, 80, -5], target: [-16, 12, -12],
+    cap: "Mesolimbic targets: accumbens, amygdala and orbitofrontal cortex.",
+    say: "Mesolimbic projections reach nucleus accumbens, amygdala and orbitofrontal cortex, stamping cues with motivational value and teaching the brain which actions paid off." },
+  { dur: 7, show: ["Caudate", "Putamen", "Pallidum", "middlefrontal"], pos: [-190, 45, 55], target: [-24, 4, 6],
+    cap: "Nigrostriatal dopamine tunes movement; mesocortical tunes prefrontal control.",
+    say: "Nigrostriatal dopamine to caudate and putamen tunes action selection, and its loss produces Parkinson's disease. Mesocortical projections to prefrontal cortex modulate working memory and cognitive control." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Small nuclei, brain-wide modulation.",
+    say: "Back at the whole brain: dopamine does not carry sensations or commands; it adjusts the gain on circuits that do. Try the reward preset in the perfusion lab." },
+  ] },
+  { id: "glymphatic", title: "Glymphatic flow & clearance", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "How the brain rinses itself",
+    atlas: "Lateral ventricles and choroid plexus, cortex and cerebral white matter compartments, with hippocampus and cingulate at circuit stops.",
+    limits: "Perivascular spaces and astrocyte endfeet are far below 1 mm; flow here is a compartment schematic and the transport lab's effective-diffusivity model, not measured flow.",
+    sourceLabel: "Wikipedia: Glymphatic system", sourceUrl: "https://en.wikipedia.org/wiki/Glymphatic_system",
+    steps: [
+  { dur: 6, show: null, pos: [-215, 60, 75], target: [-8, -15, 8],
+    cap: "The brain has no conventional lymphatics; it rinses itself with CSF.",
+    say: "The glymphatic system is a waste-clearance pathway in which cerebrospinal fluid enters brain tissue along periarterial spaces, exchanges with interstitial fluid, and exits along perivenous routes, carrying solutes such as amyloid-beta with it." },
+  { dur: 7, show: ["Lateral-Ventricle", "choroid-plexus", "3rd-Ventricle", "4th-Ventricle"], pos: [-180, 20, 60], target: [-10, -20, 4],
+    cap: "CSF is made in the ventricles and reaches the surface around arteries.",
+    say: "CSF produced by the choroid plexus reaches the subarachnoid space and is driven into periarterial spaces, helped by arterial pulsation, which the perfusion lab models and can couple to transport." },
+  { dur: 7, show: ["superiorfrontal", "precuneus", "posteriorcingulate", "middletemporal"], pos: [-205, -15, 95], target: [-25, -12, 28],
+    cap: "Exchange happens through cortical interstitium, fastest during sleep.",
+    say: "In cortex, CSF and interstitial fluid exchange across astrocyte endfeet. In animal studies this clearance is far more active during sleep, one proposed reason sleep protects against waste accumulation." },
+  { dur: 7, show: ["Cerebral-White-Matter", "Hippocampus", "Thalamus"], pos: [-190, 35, 55], target: [-22, -14, 8],
+    cap: "Deep tissue drains more slowly; the transport lab quantifies the spread.",
+    say: "Deep structures such as hippocampus and thalamus clear more slowly than surface cortex. The solute transport lab above this tour solves that exchange on the block grid itself, comparing diffusion only against effective perivascular transport." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Influx, exchange, efflux: a plumbing system at microscopic scale.",
+    say: "Back at the whole brain: turn on the glymphatic particles and the pumping coupling to watch pulsation, flow and solute clearance interact." },
+  ] },
+  { id: "arterial", title: "Arterial territories & blood supply", group: "Networks and systems", groupNote: "wiring, networks, flow and blood supply",
+    short: "ACA, MCA, PCA and vertebrobasilar supply",
+    atlas: "Cortical and subcortical parcels grouped by approximate territory: medial ACA, lateral MCA, posterior PCA, posterior-fossa vertebrobasilar, basal-ganglia perforators.",
+    limits: "Territories are textbook approximations mapped onto parcels, border zones simplified; no arteries are segmented in this atlas and real supply varies by person.",
+    sourceLabel: "Wikipedia: Circle of Willis", sourceUrl: "https://en.wikipedia.org/wiki/Circle_of_Willis",
+    steps: [
+  { dur: 6, show: null, pos: [-215, 70, 60], target: [0, -12, 5],
+    cap: "Four great arterial systems feed the brain; each has its territory.",
+    say: "The brain is supplied by the internal carotid and vertebral arteries, joined at the base by the circle of Willis. From there the anterior, middle and posterior cerebral arteries and the vertebrobasilar system each irrigate a characteristic territory." },
+  { dur: 7, show: ["superiorfrontal", "paracentral", "precuneus", "posteriorcingulate", "rostralanteriorcingulate"], pos: [-175, 25, 105], target: [-10, 2, 36],
+    cap: "ACA territory: medial frontal and parietal cortex, leg motor area included.",
+    say: "The anterior cerebral artery supplies medial frontal and parietal cortex, including the paracentral lobule where the leg is represented, which is why ACA strokes weaken the opposite leg most." },
+  { dur: 7, show: ["precentral", "postcentral", "insula", "superiortemporal", "inferiorparietal", "middlefrontal"], pos: [-220, 5, 65], target: [-42, -12, 22],
+    cap: "MCA territory: the lateral convexity, insula and deep perforators.",
+    say: "The middle cerebral artery supplies most of the lateral convexity, the insula, and through lenticulostriate perforators the basal ganglia. It is the commonest site of large ischemic stroke, threatening face and arm movement and language." },
+  { dur: 7, show: ["pericalcarine", "lingual", "fusiform", "Hippocampus", "Thalamus", "Cerebellum-Cortex", "Brain-Stem"], pos: [-195, -85, 25], target: [-16, -55, -8],
+    cap: "PCA supplies occipital and medial temporal; vertebrobasilar the posterior fossa.",
+    say: "The posterior cerebral artery supplies occipital visual cortex, medial temporal lobe and thalamus, while the vertebrobasilar system supplies cerebellum and brainstem. PCA strokes classically cut the opposite visual field." },
+  { dur: 5, show: null, pos: [-230, 130, 110], target: [0, -10, 0],
+    cap: "Now watch each heartbeat enter these territories in the perfusion lab.",
+    say: "Back at the whole brain: open the perfusion and pressure-wave lab, show the arterial territories, and activate a task to see demand draw blood through the feeding system. Territories there are the same approximations as this tour." },
   ] },
 ];
 
@@ -8651,11 +9973,13 @@ $("#stats").innerHTML = `${meta.n_blocks.toLocaleString()} blocks at ${meta.spac
 const info = document.createElement("div"); info.id = "srcinfo"; info.className = "small"; info.style.cssText = "max-width:260px;text-align:right;background:rgba(20,24,33,.8);padding:6px 8px;border-radius:6px";
 info.textContent = `Source: ${meta.source}. ${meta.n_blocks.toLocaleString()} blocks at ${meta.spacing_mm.join("×")} mm. Single average brain: structure boundaries are atlas-derived, not a measurement of any individual.`;
 $("#top").appendChild(info);
-let t0 = performance.now();
+let t0 = performance.now(), lastMapDraw = 0;
 renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0 = t;
-  if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
+  if (flight.active) flightStep(dt); else if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
   if (transportTick) transportTick(dt);
-  updateCutaway(); updateNavReadout(t);
+  if (perfTick) perfTick(dt);
+  updateCutaway(); updateNavReadout(t); updateCompass(t); updateProximity(t); updateTrail(t);
+  if ((fly || flight.active) && t - lastMapDraw > 400) { lastMapDraw = t; drawMinimap(); }
   renderer.render(scene, camera); });
 
 // ---------- view presets + fly touch pad (touch-friendly additions) ----------
