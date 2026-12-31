@@ -304,6 +304,30 @@ on CPU; `recon-all` is hours per subject. A 464 subject cohort is days of CPU ti
 cluster run. Population numbers should not be promised before that compute is budgeted, and the full chain should
 be tested on one subject (the ds000030 sample above is a suitable test case) before any batch run.
 
+## Anatomy-expansion and resolution sources
+
+The explorer labels the optic chiasm and ventricles from the demo segmentation. Optic nerves, subarachnoid
+and spinal CSF compartments, spinal cord, large vessels and arterial territories are modeled overlays, and
+cortical layers, layer-specific projections and neuropathology are schematic (SCOPE.md, ANATOMY_EXPANSION.md).
+Candidate open upgrades, with redistribution terms checked separately from download access:
+
+| Need | Candidate source | Terms to verify at source | Honest label after incorporation |
+|---|---|---|---|
+| Optic chiasm + tracts | CerebrA atlas on MNI152 template | CC0 labels; MNI permissive notice | Data-derived |
+| Subarachnoid CSF shell | MNI ICBM152 CSF tissue-probability map | MNI permissive notice, copyright retained | Modeled-from-data (threshold) |
+| Optic nerves, major vessels, cord stub | Reference-anatomy meshes (BodyParts3D / Z-Anatomy class) | CC BY 4.0 / CC BY-SA 4.0, attribution; share-alike files segregated | Modeled placement |
+| Arterial territories | Published MNI arterial-territories atlas (Liu et al. 2023) | CC BY-SA 4.0 for atlas files | Data-derived |
+| Subcortical nuclei | CIT168 probabilistic atlas | CC BY 4.0 | Data-derived (threshold choice) |
+| Cortical layer thickness | BigBrain histology + laminar segmentation | CC BY-NC-SA 4.0 data terms; segregated derivative | Data-derived overlay, non-commercial |
+| White-matter bundles | Population tractography atlas (87 bundles) | CC BY-SA 4.0 plus acknowledgment terms | Modeled (directionless, layer-blind) |
+| Neuropathology panels | Per-file openly licensed micrographs; CC BY whole-slide crops | Per-file CC0/CC BY verification | Present as panels, not blocks |
+| 7T / finer geometry | AHEAD 7T template and slab; ex vivo 7T donor volume | AHEAD exact release terms verified first; ex vivo volume CC0 | Offline selected-structure detail |
+
+Not incorporated: spinal-cord templates or optic-nerve atlases whose redistribution terms are ambiguous or
+institutional, raw terms-gated cohort data, and any finer grid made by subdividing 1 mm labels. Finer-than-1 mm
+geometry is offline and audited against the 1 mm labels (RESOLUTION_7T.md); transport remains on a 1-4 mm grid.
+
+
 ## Priority summary
 
 1. CerebrA on MNI152 for a clean public demo. No DUA, no fee, redistributable.
@@ -311,5 +335,7 @@ be tested on one subject (the ds000030 sample above is a suitable test case) bef
 3. IXI as a separate CC BY-SA artifact if more healthy adults are wanted.
 4. AHEAD for subcortical and quantitative maps, after confirming the Figshare item license.
 5. BigBrain for laminar depth profiles only, as a non-commercial share-alike derivative.
-6. OASIS-3, ADNI, HCP, Cam-CAN: cataloged, application steps documented, not incorporated.
+6. Anatomy overlays above, in licence-clean order: data-derived CSF shell and territories, attributed mesh
+   overlays, micrograph panels. Ambiguous-terms templates stay out until terms are confirmed.
+7. OASIS-3, ADNI, HCP, Cam-CAN: cataloged, application steps documented, not incorporated.
    UK Biobank: out of scope on cost and access terms.

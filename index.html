@@ -354,6 +354,32 @@
     #btnOrbit, #pauseMenu .mc-btn { min-height:46px; margin-top:9px; padding:9px 14px; font-size:14px; }
     .controls-line { margin-top:12px; font-size:12px; line-height:1.9; }
   }
+
+  /* Surface / CSF / vessels / resolution / education panels */
+  .adv details { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:8px 0; background:#10141d; }
+  .adv summary { cursor:pointer; font-weight:650; color:var(--fg); }
+  .adv h3 { font-size:.95em; margin:10px 0 4px; }
+  .adv table { width:100%; border-collapse:collapse; font-size:.86em; margin:6px 0; }
+  .adv th, .adv td { border-bottom:1px solid var(--line); padding:4px 5px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+  .adv th { color:var(--dim); font-weight:600; }
+  .adv .metricgrid { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin:7px 0; }
+  .adv .metricgrid div { background:#0d1017; border:1px solid var(--line); border-radius:8px; padding:6px 8px; min-width:0; }
+  .adv .metricgrid .k { color:var(--dim); display:block; font-size:.82em; }
+  .adv .metricgrid .v { font-weight:650; overflow-wrap:anywhere; }
+  .adv input[type=range] { flex:1; min-width:70px; }
+  .adv .val { color:var(--dim); white-space:nowrap; font-size:.9em; }
+  .adv .status { color:var(--dim); font-size:.88em; line-height:1.5; margin:6px 0; }
+  .adv .tag { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:0 7px; font-size:.8em; color:#bcd6ff; margin:1px 2px 1px 0; }
+  .adv .tag.modeled { color:#ffd9a0; } .adv .tag.measured { color:#a8e6b0; } .adv .tag.missing { color:#ff9d9d; }
+  .layerstack { display:grid; gap:2px; margin:7px 0; }
+  .layerband { display:flex; justify-content:space-between; gap:8px; border-radius:5px; padding:3px 8px; color:#0b0d12; font-weight:650; font-size:.88em; }
+  .layerband span:last-child { font-weight:500; text-align:right; }
+  .adv svg.schematic { width:100%; height:auto; background:#0d1017; border:1px solid var(--line); border-radius:10px; }
+  #advLabels { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:4; display:none; }
+  .advlab { position:absolute; transform:translate(-50%,-130%); background:rgba(13,16,23,.88); border:1px solid var(--line);
+    border-radius:999px; padding:1px 8px; font-size:11px; color:var(--fg); white-space:nowrap; }
+  .advlab.modeled { border-color:#8a6a35; color:#ffe1b0; }
+  @media (max-width:760px){ .adv .metricgrid { grid-template-columns:1fr; } .adv table { font-size:.8em; } }
 </style>
 </head>
 <body>
@@ -371,22 +397,173 @@
     <details class="about"><summary>About this model and its limits</summary>
       <ul>
         <li><b>Data.</b> FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain (35 MRI scans averaged; via atlasreader). Fischl et al. 2002; Desikan et al. 2006. Boundaries are atlas estimates, not a measurement of any individual.</li>
-        <li><b>Model.</b> 1,423,745 blocks at 1&nbsp;mm, labeled into 112 structures. Nothing is drawn in by hand. Nucleus accumbens is labeled (left and right); VTA and substantia nigra are not separately segmented and stay inside the Brain-Stem / VentralDC labels.</li>
-        <li><b>Modeled layers.</b> DWI material, synapse density, perfusion, pressure wave and activity demand are modeled estimates; arterial territories are approximate; transport concentration is simulated. The legend under <i>Color by</i> states the basis for each. No FA/MD, vessels, flow or activity are measured in this dataset.</li>
-        <li><b>CSF shell.</b> A 2&nbsp;mm dilation of the segmentation mask: an approximation of the subarachnoid space, not segmented CSF. Ventricular CSF is labeled in the atlas.</li>
-        <li><b>Resolution.</b> 1&nbsp;mm MRI cannot resolve cortical layers, synapses, perivascular spaces or axonal tracts. Tour connections are described, never drawn.</li>
+        <li><b>Model.</b> 1,423,745 blocks at 1&nbsp;mm, labeled into 112 structures. Nothing in the segmentation is drawn in by hand; modeled overlays are labeled separately below. Nucleus accumbens is labeled (left and right); VTA and substantia nigra are not separately segmented and stay inside the Brain-Stem / VentralDC labels.</li>
+        <li><b>Modeled layers.</b> DWI material, synapse density, perfusion, pressure wave and activity demand are modeled estimates; arterial territories are approximate; transport concentration is simulated. Named cortical vessels, projection pathways, the spinal cord and CSF flow paths are modeled geometry in approximate anatomical positions, not segmented. The legend under <i>Color by</i> states the basis for each. No FA/MD, microvessels, flow or activity are measured in this dataset.</li>
+        <li><b>CSF compartments.</b> Ventricular CSF is labeled in the atlas. The subarachnoid space is a 2&nbsp;mm dilation of the segmentation mask, an approximation that overestimates its volume. The spinal cord and spinal subarachnoid extension below the foramen magnum are modeled tapered geometry, not segmented, and compartment flow rates are textbook-scale model parameters.</li>
+        <li><b>Resolution.</b> 1&nbsp;mm MRI cannot resolve cortical layers, synapses, perivascular spaces or axonal tracts. Layer bands, tract curves and neuropathology markers are schematic teaching overlays. Finer voxels (0.5&nbsp;mm and below, as at 7T) multiply blocks 8&times; to 64&times; and belong offline, not on the web; subdividing labels adds no anatomy.</li>
         <li><b>Transport lab.</b> Finite differences on the block grid, with effective diffusivities from Ray et al. 2021 (mouse tracer values on human average geometry): a method sandbox, not a human measurement. The amyloid-style scenario is illustrative, not a disease model.</li>
         <li><b>Perfusion lab.</b> Heartbeat pulses enter approximate arterial territories and propagate as a time-dilated modeled wave; activity presets raise modeled flow with a delayed BOLD-like trace.</li>
+        <li><b>Surfaces.</b> Smooth (SDF) and tetrahedral views extract a single coincident interface mesh from a margin-competition signed-distance field built from the same labels, so neighboring structures share interfaces with no gaps or overlaps. That is display smoothing with measured Dice, volume change and area ratio in the panel; the cube view remains the 1&nbsp;mm ground truth. The optic chiasm is atlas-labeled; the optic nerve and tract are modeled.</li>
         <li><b>Engine.</b> Three.js/WebGL in the browser. The smoothed-edge overlay changes shading only; the unit stays 1&nbsp;mm.</li>
       </ul>
     </details>
     <details class="about"><summary>Next steps</summary>
       <ul>
         <li>Validate one or two features against real data: transport curves against published measurements, and perfusion defaults against literature pulse-wave and neurovascular-coupling values, with citations in the panel.</li>
-        <li>Replace modeled layers with measured ones where open data allows: a registered DWI template, a vascular atlas, and dedicated subcortical atlases for VTA / substantia nigra.</li>
+        <li>Replace modeled layers with measured ones where open data allows: a registered DWI template for tracts, a vascular atlas for vessels, phase-contrast MRI for CSF flow, and dedicated subcortical atlases for VTA / substantia nigra.</li>
+        <li>Register histology and higher-field (7T) data offline at 0.5&nbsp;mm or finer, then publish derived surfaces and fields to the web model instead of raw blocks.</li>
+        <li>Validate the compartment CSF model (ventricles, subarachnoid space, spinal reservoir, outflow) against tracer time curves, and report surface Dice/volume error alongside every smooth figure.</li>
         <li>Add more MRI datasets and individual brains, so variation is visible instead of averaged away.</li>
       </ul>
     </details>
+        <div class="block adv" id="advanced">
+      <h2>Surfaces, CSF, vessels &amp; education</h2>
+      <div class="small">Five additions on top of the 1&nbsp;mm block model: signed-distance smooth and tetrahedral
+      surfaces, labeled CSF compartments with a modeled spinal cord and flow, modeled cortical vessels, a
+      higher-resolution (7T) feasibility panel, and an educational success-metrics dashboard. The voxel view
+      stays the ground truth; every addition is labeled <span class="tag measured">atlas</span>
+      <span class="tag modeled">modeled</span> or <span class="tag missing">missing</span>.</div>
+
+      <details id="advSurface" open>
+        <summary>1 · Smooth (SDF) and tetrahedral surfaces</summary>
+        <div class="small">A margin-competition signed-distance field is built from the label grid: each point
+        scores every nearby structure by signed distance, the highest score wins, and interfaces are extracted
+        where two scores tie, so neighboring surfaces coincide with no gaps or overlaps. This is display
+        smoothing of the same 1&nbsp;mm segmentation, not new anatomy. Full 112-structure Smooth (SDF) runs on a 2&nbsp;mm coarse grid and Tetrahedral on a 3&nbsp;mm grid for speed; a single selected structure can run at 1&nbsp;mm.</div>
+        <div class="row wrap" role="group" aria-label="Rendering mode">
+          <span class="seg" id="renderModeSeg">
+            <button data-rmode="cubes" aria-pressed="true">Cubes</button>
+            <button data-rmode="smooth" aria-pressed="false">Smooth (SDF)</button>
+            <button data-rmode="tetra" aria-pressed="false">Tetrahedral</button>
+          </span>
+        </div>
+        <div class="row wrap"><label for="surfScope" style="width:auto">Scope</label>
+          <select id="surfScope">
+            <option value="visible">Visible structures (multi-label interfaces)</option>
+            <option value="selected">Selected structure (tracked below)</option>
+            <option value="whole">Whole-brain outer surface</option>
+          </select></div>
+        <div class="row"><label for="surfSigma" style="width:auto">Smoothing &sigma;</label>
+          <input type="range" id="surfSigma" min="0" max="2.4" step="0.1" value="1.2"><span class="val" id="surfSigmaVal">1.2 mm</span></div>
+        <div class="row"><label for="surfGap" style="width:auto">Interface offset (gap)</label>
+          <input type="range" id="surfGap" min="-0.8" max="0.8" step="0.1" value="0"><span class="val" id="surfGapVal">0.0 mm</span></div>
+        <div class="small">Positive offset shrinks each labeled region toward its interior (a gap at the outer
+        surface; internal interfaces shift toward the shrinking side in this single coincident mesh).
+        Negative offset expands regions. &sigma; blurs the signed-distance margin and relaxes surface vertices.</div>
+        <div class="metricgrid" id="surfMetrics" aria-live="polite"></div>
+        <div class="status" id="surfStatus">Cube view is the 1 mm ground truth. Pick Smooth (SDF) or Tetrahedral to build a surface lazily.</div>
+      </details>
+
+      <details id="advCsf">
+        <summary>2 · Subarachnoid space, spinal cord &amp; CSF flow</summary>
+        <div class="small">Compartments for the solute-transport extension: ventricles
+        <span class="tag measured">atlas-labeled CSF</span>, subarachnoid space
+        <span class="tag modeled">2 mm mask dilation</span>, spinal cord and spinal subarachnoid extension below
+        the foramen magnum <span class="tag modeled">modeled tapered geometry, not segmented</span>.</div>
+        <div class="row wrap">
+          <button id="btnCsfCompartments" aria-pressed="false">CSF compartments + spinal cord</button>
+          <button id="btnCsfFlow" aria-pressed="false">CSF flow particles</button>
+          <button id="btnCsfLabels" aria-pressed="false">Compartment labels</button>
+        </div>
+        <div class="row wrap">
+          <button id="btnShowVentricles">Show ventricles only</button>
+          <button id="btnShowAllStructs">Restore all structures</button>
+          <button id="btnFlyCord">Fly to spinal cord</button>
+        </div>
+        <table id="csfVolumes" aria-label="CSF compartment volumes"></table>
+        <h3>Flow rates (modeled, textbook scale)</h3>
+        <div class="row"><label for="qProd" style="width:auto">Production into ventricles</label>
+          <input type="range" id="qProd" min="0" max="1" step="0.05" value="0.35"><span class="val" id="qProdVal"></span></div>
+        <div class="row"><label for="qVent" style="width:auto">Ventricles &rarr; subarachnoid</label>
+          <input type="range" id="qVent" min="0" max="1" step="0.05" value="0.35"><span class="val" id="qVentVal"></span></div>
+        <div class="row"><label for="qSpinal" style="width:auto">Subarachnoid &rarr; spinal</label>
+          <input type="range" id="qSpinal" min="0" max="1" step="0.05" value="0.15"><span class="val" id="qSpinalVal"></span></div>
+        <div class="row"><label for="qOut" style="width:auto">Absorption / outflow</label>
+          <input type="range" id="qOut" min="0" max="1" step="0.05" value="0.35"><span class="val" id="qOutVal"></span></div>
+        <div class="small">Typical human CSF production is about 0.35 mL/min (about 500 mL/day). Flow here is a
+        compartment model, not a measured velocity field; particle speed scales with these rates.</div>
+        <div class="row wrap">
+          <button id="btnCsfCouple" aria-pressed="false">Couple compartment flow to solute lab</button>
+          <button id="btnManifest">Export run manifest (JSON)</button>
+        </div>
+        <div class="small">Coupling adds compartment exchange (ventricles &rarr; subarachnoid &rarr; spinal
+        reservoir &rarr; outflow) on top of the grid solver each simulated minute, with mass balance tracked
+        below and in the solute lab readout.</div>
+        <div class="metricgrid" id="csfOdeReadout" aria-live="polite"></div>
+        <div class="status" id="csfAdvStatus">Spinal cord geometry is modeled: a tapered tube continuing from the medulla, shown for about 130 mm below the foramen magnum. It is not in the MRI segmentation.</div>
+      </details>
+
+      <details id="advVessels">
+        <summary>3 · Cortical blood vessels (modeled)</summary>
+        <div class="small">Major named arteries, the circle of Willis, dural venous sinuses and cortical surface
+        veins as tube geometry in approximate anatomical courses
+        <span class="tag modeled">modeled placement, not segmented</span>. The atlas itself labels only
+        112 vessel blocks. <span class="tag missing">Microvessels and perivascular spaces are missing</span>:
+        they are far below 1&nbsp;mm resolution.</div>
+        <div class="row wrap">
+          <button id="btnVessels" aria-pressed="false">Blood vessels</button>
+          <button id="btnVesselLabels" aria-pressed="false">Vessel labels</button>
+          <button id="btnFlyWillis">Fly to circle of Willis</button>
+        </div>
+        <div class="status" id="vesselStatus"></div>
+        <table id="vesselTable" aria-label="Modeled vessels"></table>
+      </details>
+
+      <details id="advResolution">
+        <summary>4 · Higher field strength (7T) and smaller voxels</summary>
+        <div class="small">Smaller voxels multiply computation fast. Halving the voxel edge gives 8&times; the
+        blocks; quartering gives 64&times;. That belongs offline, not on the web. Subdividing the current
+        1&nbsp;mm labels adds no anatomy: each subdivided block inherits its parent label.</div>
+        <table id="resTable" aria-label="Resolution scaling estimates"></table>
+        <div class="row wrap">
+          <button id="btnSubdiv" aria-pressed="false">0.5 mm subdivision preview (small region)</button>
+        </div>
+        <div class="status" id="resStatus">Preview subdivides a 24 mm cube around the tracked structure into
+        0.5 mm blocks in place. Same labels, eight times the blocks, no new detail. A real 7T dataset would
+        need its own segmentation and offline meshing/solver runs.</div>
+      </details>
+
+      <details id="advEdu">
+        <summary>5 · Educational success metrics</summary>
+        <div class="small">How to tell whether this model succeeds as a teaching tool, and what is still
+        schematic. Smoother surfaces are measured in panel 1; coverage, pathways and detail beyond MRI are
+        checked here.</div>
+        <div class="metricgrid" id="eduMetrics"></div>
+        <h3>Optic pathway check</h3>
+        <div class="status" id="opticStatus"></div>
+        <div class="row wrap">
+          <button id="btnOptic" aria-pressed="false">Optic pathway (nerve / chiasm / tract)</button>
+          <button id="btnFlyChiasm">Fly to optic chiasm</button>
+        </div>
+        <h3>Cortical layers I&ndash;VI (schematic)</h3>
+        <div class="small">Textbook relative thickness for typical six-layer cortex. Layer IV is thin or absent
+        in motor cortex and thick in visual cortex, so proportions vary by area. 1&nbsp;mm MRI does not resolve
+        layers; the overlay bands the atlas relative-depth value into six schematic bands
+        <span class="tag modeled">schematic, not MRI-resolved</span>.</div>
+        <div class="layerstack" id="layerStack" aria-label="Cortical layer schematic"></div>
+        <div class="row wrap"><button id="btnLayers" aria-pressed="false">Layer-band overlay on cortex</button></div>
+        <h3>Axon projection pathways (modeled curves)</h3>
+        <div class="small">Major tracts drawn as modeled curves through approximate waypoints
+        <span class="tag modeled">not tractography</span>: optic radiation, corticospinal tract, corpus
+        callosum, arcuate fasciculus, fornix, layer V output to brainstem/cord, and layer VI feedback to
+        thalamus.</div>
+        <div class="row wrap">
+          <button id="btnTracts" aria-pressed="false">Projection pathways</button>
+          <button id="btnTractLabels" aria-pressed="false">Pathway labels</button>
+        </div>
+        <table id="tractTable" aria-label="Modeled projection pathways"></table>
+        <h3>Neuropathology detail beyond MRI (illustration)</h3>
+        <div class="small">Histology sees structures 10&ndash;1000&times; smaller than a 1&nbsp;mm block: an
+        amyloid plaque is roughly 20&ndash;100 &micro;m across, a neuron soma about 10&ndash;30 &micro;m, a
+        synapse under 1 &micro;m. The drawing below is a labeled illustration, not a micrograph, and no
+        plaque or tangle is segmented in this dataset.</div>
+        <div id="neuropathSvg"></div>
+        <div class="row wrap"><button id="btnPlaques" aria-pressed="false">Schematic plaque markers in cortex (exaggerated)</button></div>
+        <div class="status" id="plaqueStatus">Markers, when on, sit in posterior cingulate / precuneus cortex at
+        about 20&times; real plaque size so they are visible at all. Placement is schematic.</div>
+      </details>
+    </div>
+
     <div class="block" id="transport">
       <h2>Solute transport lab</h2>
       <div class="small">Finite-difference transport on the block grid. Effective diffusivities follow
@@ -539,6 +716,7 @@
     <div id="minimapWrap" aria-hidden="true"><canvas id="minimap" width="118" height="150"></canvas><div class="mmk">axial map · A up · R right</div></div>
     <div id="speedfx" aria-hidden="true"></div>
     <div id="proxLabels" aria-hidden="true"></div>
+    <div id="advLabels" aria-hidden="true"></div>
     <div id="compass" aria-hidden="true"><div id="compassStrip"></div><div id="compassNeedle">&#9660;</div></div>
     <div id="flightCap" aria-live="polite"></div>
     <div id="crosshair" aria-hidden="true">+</div>
@@ -6605,6 +6783,8 @@ let transportRecolor = null, transportTick = null, transportClickHook = null, si
    pumpGain scales transport exchange when perivascular-pumping coupling
    is on; it is 1 (no effect) otherwise. */
 let perfRecolor = null, perfTick = null, perfAtVoxel = null, perfOnGridRebuilt = null;
+/* Hooks assigned by the surface / CSF / vessel / education panels. */
+let advancedRenderHook = null, advancedTick = null, csfOdeStepHook = null, csfOdeResetHook = null;
 let pumpGain = 1;
 const colorFns = {
   region: (r) => hex(byIndex[r].color),
@@ -6744,6 +6924,7 @@ function rebuild() {
   mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh); quadVoxel = g.quadVoxel;
   $("#hud").dataset.quads = g.nQuads;
   if (csfOn) rebuildShell();
+  if (advancedRenderHook) advancedRenderHook();
   if (transportRecolor) transportRecolor();
   if (perfRecolor) perfRecolor(true);
 }
@@ -7936,6 +8117,7 @@ async function stepSim(dtMin) {
     sim.time += dtMin;
     sim.produced += dtMin * srcTotal * sim.dx * sim.dx * sim.dx;
     sim.cleared += clearedStep * sim.dx * sim.dx * sim.dx;
+    if (csfOdeStepHook) csfOdeStepHook(dtMin);
     const mNow = recordHistory();
     updateSimReadout(mNow); drawSimChart(); renderCompare(mNow);
     if (heatOn && transportRecolor) transportRecolor();
@@ -7949,6 +8131,7 @@ function resetSim(note) {
   if (simParams.scenario !== "amyloid") {
     for (const i of injectCells()) sim.c[i] = 1;
   }
+  if (csfOdeResetHook) csfOdeResetHook();
   const m = recordHistory();
   sim.initialMass = m.mass;
   lastStepInfo = "reset";
@@ -10166,6 +10349,1271 @@ function makeStructureTour(g) {
   };
 })();
 
+
+
+/* ---------- Surfaces, CSF compartments, vessels, resolution, education ----------
+   Display and teaching layers on top of the 1 mm voxel model. The voxel
+   grid remains the ground truth: smooth/tetrahedral surfaces are extracted
+   from the same labels, vessels/tracts/spinal cord are modeled geometry in
+   approximate anatomical positions, and schematic insets are labeled as
+   illustrations. Nothing here is presented as measured anatomy. */
+
+/* Pure margin-competition field + surface extraction (no DOM / three.js).
+   Input: category grid cat[] (0 = background, otherwise a structure id),
+   dims [nx,ny,nz], spacing h (mm), node origin in mm, and a color lookup
+   colorOf(cat) -> [r,g,b]. A chamfer distance transform keeps, per node,
+   the two nearest categories and their distances (d1 <= d2). The signed
+   margin (d2-d1)/2 is the signed distance to the nearest interface for the
+   winning category; the runner-up score is its negative, so interfaces sit
+   where scores tie and neighboring surfaces coincide by construction. */
+function advMarginField(cat, dims, h) {
+  const [nx, ny, nz] = dims, N = nx * ny * nz;
+  const d1 = new Float32Array(N), d2 = new Float32Array(N).fill(1e9);
+  const o1 = new Uint8Array(N), o2 = new Uint8Array(N).fill(255);
+  for (let n = 0; n < N; n++) o1[n] = cat[n];
+  const offs = [];
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+    if (!a && !b && !c) continue;
+    offs.push([a, b, c, (a * ny + b) * nz + c, h * Math.hypot(a, b, c)]);
+  }
+  const fwd = offs.filter(([a, b, c]) => a < 0 || (a === 0 && (b < 0 || (b === 0 && c < 0))));
+  const bwd = offs.filter(([a, b, c]) => a > 0 || (a === 0 && (b > 0 || (b === 0 && c > 0))));
+  const pass = (forward) => {
+    const list = forward ? fwd : bwd;
+    const i0 = forward ? 0 : nx - 1, i1 = forward ? nx : -1, is = forward ? 1 : -1;
+    const j0 = forward ? 0 : ny - 1, j1 = forward ? ny : -1, js = forward ? 1 : -1;
+    const k0 = forward ? 0 : nz - 1, k1 = forward ? nz : -1, ks = forward ? 1 : -1;
+    for (let i = i0; i !== i1; i += is)
+      for (let j = j0; j !== j1; j += js)
+        for (let k = k0; k !== k1; k += ks) {
+          const n = (i * ny + j) * nz + k;
+          let co1 = o1[n], co2 = o2[n], cd1 = d1[n], cd2 = d2[n];
+          for (let t = 0; t < list.length; t++) {
+            const o = list[t], ii = i + o[0], jj = j + o[1], kk = k + o[2];
+            if (ii < 0 || jj < 0 || kk < 0 || ii >= nx || jj >= ny || kk >= nz) continue;
+            const m = n + o[3], w = o[4];
+            for (let q = 0; q < 2; q++) {
+              const owner = q ? o2[m] : o1[m];
+              if (owner === 255) continue;
+              const dist = (q ? d2[m] : d1[m]) + w;
+              if (owner === co1) { if (dist < cd1) cd1 = dist; }
+              else if (dist < cd1) { co2 = co1; cd2 = cd1; co1 = owner; cd1 = dist; }
+              else if (owner === co2) { if (dist < cd2) cd2 = dist; }
+              else if (dist < cd2) { co2 = owner; cd2 = dist; }
+            }
+          }
+          o1[n] = co1; o2[n] = co2; d1[n] = cd1; d2[n] = cd2;
+        }
+  };
+  pass(true); pass(false);
+  const margin = new Float32Array(N);
+  for (let n = 0; n < N; n++) margin[n] = Math.min((d2[n] - d1[n]) / 2, 4 * h + 4);
+  return { d1, d2, o1, o2, margin };
+}
+function advBlurField(src, dims, sigmaNodes) {
+  if (sigmaNodes <= 0.05) return Float32Array.from(src);
+  const [nx, ny, nz] = dims;
+  const rad = Math.max(1, Math.ceil(2 * sigmaNodes));
+  const kern = new Float32Array(2 * rad + 1);
+  let ksum = 0;
+  for (let t = -rad; t <= rad; t++) { const w = Math.exp(-(t * t) / (2 * sigmaNodes * sigmaNodes)); kern[t + rad] = w; ksum += w; }
+  for (let t = 0; t < kern.length; t++) kern[t] /= ksum;
+  let cur = Float32Array.from(src);
+  const blurAxis = (size, stride, lines) => {
+    const out = new Float32Array(cur.length);
+    for (const base of lines) {
+      for (let c = 0; c < size; c++) {
+        let sum = 0;
+        for (let t = -rad; t <= rad; t++) {
+          const cc = c + t < 0 ? 0 : c + t >= size ? size - 1 : c + t;
+          sum += kern[t + rad] * cur[base + cc * stride];
+        }
+        out[base + c * stride] = sum;
+      }
+    }
+    cur = out;
+  };
+  let lines = [];
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) lines.push((i * ny + j) * nz);
+  blurAxis(nz, 1, lines);
+  lines = [];
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) lines.push(i * ny * nz + k);
+  blurAxis(ny, nz, lines);
+  lines = [];
+  for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) lines.push(j * nz + k);
+  blurAxis(nx, ny * nz, lines);
+  return cur;
+}
+/* Extract one coincident interface mesh. mode "smooth": surface nets on
+   cube cells. mode "tetra": dual mesh of the 6-tetrahedron subdivision of
+   each mixed cell, so interfaces can run diagonally through cells. */
+function advExtractSurface(cat, dims, h, origin, field, opts) {
+  const [nx, ny, nz] = dims;
+  const gap = opts.gap || 0, mode = opts.mode || "smooth";
+  const mb = field.marginBlur;
+  const nodePos = (i, j, k) => [origin[0] + i * h, origin[1] + j * h, origin[2] + k * h];
+  const nodeX = new Float32Array(nx * ny * nz), nodeY = new Float32Array(nx * ny * nz), nodeZ = new Float32Array(nx * ny * nz);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+    const n = (i * ny + j) * nz + k;
+    nodeX[n] = origin[0] + i * h; nodeY[n] = origin[1] + j * h; nodeZ[n] = origin[2] + k * h;
+  }
+  const nid = (i, j, k) => (i * ny + j) * nz + k;
+  const crossing = (a, b) => {
+    const fa = mb[a] - gap, fb = -mb[b] - gap;
+    let t = (fa - fb) !== 0 ? fa / (fa - fb) : 0.5;
+    t = Math.min(0.95, Math.max(0.05, t));
+    return [nodeX[a] + (nodeX[b] - nodeX[a]) * t,
+            nodeY[a] + (nodeY[b] - nodeY[a]) * t,
+            nodeZ[a] + (nodeZ[b] - nodeZ[a]) * t];
+  };
+  const CORNERS = [[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+  const CELL_EDGES = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+  const positions = [], colors = [], indices = [];
+  const addVertex = (p, col) => { positions.push(p[0], p[1], p[2]); colors.push(col[0], col[1], col[2]); return positions.length / 3 - 1; };
+  const colorCache = new Map();
+  const cornerColor = (ids) => {
+    let r = 0, g = 0, b = 0, w = 0;
+    for (const id of ids) {
+      if (!cat[id]) continue;
+      let c = colorCache.get(cat[id]);
+      if (!c) { c = opts.colorOf(cat[id]); colorCache.set(cat[id], c); }
+      r += c[0]; g += c[1]; b += c[2]; w++;
+    }
+    if (!w) return [140, 150, 165];
+    return [r / w, g / w, b / w];
+  };
+  let cubeInterfacePairs = 0;
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+    const n = nid(i, j, k);
+    if (i + 1 < nx && cat[n] !== cat[nid(i + 1, j, k)]) cubeInterfacePairs++;
+    if (j + 1 < ny && cat[n] !== cat[nid(i, j + 1, k)]) cubeInterfacePairs++;
+    if (k + 1 < nz && cat[n] !== cat[nid(i, j, k + 1)]) cubeInterfacePairs++;
+  }
+  if (mode === "smooth") {
+    const cellVert = new Int32Array((nx - 1) * (ny - 1) * (nz - 1)).fill(-1);
+    const cid = (i, j, k) => (i * (ny - 1) + j) * (nz - 1) + k;
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) for (let k = 0; k < nz - 1; k++) {
+      const ids = CORNERS.map(([a, b, c]) => nid(i + a, j + b, k + c));
+      if (ids.every(id => cat[id] === cat[ids[0]])) continue;
+      const pts = [];
+      for (const [a, b] of CELL_EDGES) if (cat[ids[a]] !== cat[ids[b]]) pts.push(crossing(ids[a], ids[b]));
+      if (!pts.length) continue;
+      const p = [0, 0, 0];
+      pts.forEach(q => { p[0] += q[0] / pts.length; p[1] += q[1] / pts.length; p[2] += q[2] / pts.length; });
+      cellVert[cid(i, j, k)] = addVertex(p, cornerColor(ids));
+    }
+    const quad = (v0, v1, v2, v3, dir) => {
+      if (v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return;
+      const P = v => [positions[v * 3], positions[v * 3 + 1], positions[v * 3 + 2]];
+      const a = P(v0), b = P(v1), d = P(v3);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+      const nrm = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      if (nrm[0] * dir[0] + nrm[1] * dir[1] + nrm[2] * dir[2] < 0) indices.push(v0, v3, v2, v0, v2, v1);
+      else indices.push(v0, v1, v2, v0, v2, v3);
+    };
+    const edgeDir = (lo, hi, axis) => {
+      const sgn = (cat[lo] && !cat[hi]) ? 1 : (!cat[lo] && cat[hi]) ? -1 : 1;
+      const d = [0, 0, 0]; d[axis] = sgn; return d;
+    };
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) {
+      const n = nid(i, j, k);
+      if (i + 1 < nx && cat[n] !== cat[nid(i + 1, j, k)] && j > 0 && j < ny - 1 && k > 0 && k < nz - 1)
+        quad(cellVert[cid(i, j - 1, k - 1)], cellVert[cid(i, j, k - 1)], cellVert[cid(i, j, k)], cellVert[cid(i, j - 1, k)], edgeDir(n, nid(i + 1, j, k), 0));
+      if (j + 1 < ny && cat[n] !== cat[nid(i, j + 1, k)] && i > 0 && i < nx - 1 && k > 0 && k < nz - 1)
+        quad(cellVert[cid(i - 1, j, k - 1)], cellVert[cid(i, j, k - 1)], cellVert[cid(i, j, k)], cellVert[cid(i - 1, j, k)], edgeDir(n, nid(i, j + 1, k), 1));
+      if (k + 1 < nz && cat[n] !== cat[nid(i, j, k + 1)] && i > 0 && i < nx - 1 && j > 0 && j < ny - 1)
+        quad(cellVert[cid(i - 1, j - 1, k)], cellVert[cid(i, j - 1, k)], cellVert[cid(i, j, k)], cellVert[cid(i - 1, j, k)], edgeDir(n, nid(i, j, k + 1), 2));
+    }
+  } else {
+    /* Kuhn 6-tetrahedron subdivision around the (0,0,0)-(1,1,1) diagonal. */
+    const TETS = [[0,1,3,7],[0,1,5,7],[0,2,3,7],[0,2,6,7],[0,4,5,7],[0,4,6,7]];
+    const tetVert = [], tetNodes = [];
+    const edgeTets = new Map();
+    const Nnodes = nx * ny * nz;
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) for (let k = 0; k < nz - 1; k++) {
+      const ids = CORNERS.map(([a, b, c]) => nid(i + a, j + b, k + c));
+      if (ids.every(id => cat[id] === cat[ids[0]])) continue;
+      for (const tet of TETS) {
+        const tn = tet.map(c => ids[c]);
+        if (tn.every(id => cat[id] === cat[tn[0]])) continue;
+        const pts = [];
+        for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++)
+          if (cat[tn[a]] !== cat[tn[b]]) pts.push(crossing(tn[a], tn[b]));
+        if (!pts.length) continue;
+        const p = [0, 0, 0];
+        pts.forEach(q => { p[0] += q[0] / pts.length; p[1] += q[1] / pts.length; p[2] += q[2] / pts.length; });
+        const vi = addVertex(p, cornerColor(tn));
+        const ti = tetVert.length;
+        tetVert.push(vi); tetNodes.push(tn);
+        for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
+          if (cat[tn[a]] === cat[tn[b]]) continue;
+          const lo = Math.min(tn[a], tn[b]), hi = Math.max(tn[a], tn[b]);
+          const key = lo * Nnodes + hi;
+          if (!edgeTets.has(key)) edgeTets.set(key, []);
+          edgeTets.get(key).push(ti);
+        }
+      }
+    }
+    const posOf = (id) => [nodeX[id], nodeY[id], nodeZ[id]];
+    for (const [key, tis] of edgeTets) {
+      const lo = Math.floor(key / Nnodes), hi = key % Nnodes;
+      if (cat[lo] === cat[hi] || tis.length < 3) continue;
+      const pa = posOf(lo), pb = posOf(hi);
+      const axis = [pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]];
+      const al = Math.hypot(...axis) || 1;
+      const ax = axis.map(v => v / al);
+      const ref = Math.abs(ax[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const u = [ax[1] * ref[2] - ax[2] * ref[1], ax[2] * ref[0] - ax[0] * ref[2], ax[0] * ref[1] - ax[1] * ref[0]];
+      const ul = Math.hypot(...u) || 1; u.forEach((v, t) => u[t] = v / ul);
+      const w = [ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0]];
+      const mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2];
+      const ring = tis.map(ti => {
+        const vi = tetVert[ti];
+        const d = [positions[vi * 3] - mid[0], positions[vi * 3 + 1] - mid[1], positions[vi * 3 + 2] - mid[2]];
+        return { vi, ang: Math.atan2(d[0] * w[0] + d[1] * w[1] + d[2] * w[2],
+                                     d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) };
+      }).sort((a, b) => a.ang - b.ang);
+      const sgn = (cat[lo] && !cat[hi]) ? 1 : (!cat[lo] && cat[hi]) ? -1 : 1;
+      const desired = axis.map(v => v * sgn);
+      let nx2 = 0, ny2 = 0, nz2 = 0;
+      for (let t = 0; t < ring.length; t++) {
+        const a = ring[t].vi * 3, b = ring[(t + 1) % ring.length].vi * 3;
+        nx2 += (positions[a + 1] - positions[b + 1]) * (positions[a + 2] + positions[b + 2]);
+        ny2 += (positions[a + 2] - positions[b + 2]) * (positions[a] + positions[b]);
+        nz2 += (positions[a] - positions[b]) * (positions[a + 1] + positions[b + 1]);
+      }
+      const flip = nx2 * desired[0] + ny2 * desired[1] + nz2 * desired[2] < 0;
+      for (let t = 1; t + 1 < ring.length; t++) {
+        if (flip) indices.push(ring[0].vi, ring[t + 1].vi, ring[t].vi);
+        else indices.push(ring[0].vi, ring[t].vi, ring[t + 1].vi);
+      }
+    }
+  }
+  /* Laplacian relaxation, strength set by sigma. One shared mesh, so
+     relaxation cannot open gaps between neighboring structures. */
+  const pos = Float32Array.from(positions);
+  let meanDisplacement = 0;
+  const iterations = Math.min(8, Math.round((opts.sigma || 0) / h * 2));
+  if (iterations > 0 && indices.length) {
+    const nv = pos.length / 3;
+    const before = Float32Array.from(pos);
+    const sum = new Float32Array(pos.length), cnt = new Float32Array(nv);
+    for (let it = 0; it < iterations; it++) {
+      sum.fill(0); cnt.fill(0);
+      for (let t = 0; t < indices.length; t += 3) {
+        for (let a = 0; a < 3; a++) {
+          const u = indices[t + a];
+          for (let b = 0; b < 3; b++) {
+            if (a === b) continue;
+            const v = indices[t + b];
+            sum[u * 3] += pos[v * 3]; sum[u * 3 + 1] += pos[v * 3 + 1]; sum[u * 3 + 2] += pos[v * 3 + 2];
+            cnt[u]++;
+          }
+        }
+      }
+      const lam = 0.45;
+      for (let v = 0; v < nv; v++) {
+        if (!cnt[v]) continue;
+        pos[v * 3] += lam * (sum[v * 3] / cnt[v] - pos[v * 3]);
+        pos[v * 3 + 1] += lam * (sum[v * 3 + 1] / cnt[v] - pos[v * 3 + 1]);
+        pos[v * 3 + 2] += lam * (sum[v * 3 + 2] / cnt[v] - pos[v * 3 + 2]);
+      }
+    }
+    let tot = 0;
+    for (let v = 0; v < nv; v++)
+      tot += Math.hypot(pos[v * 3] - before[v * 3], pos[v * 3 + 1] - before[v * 3 + 1], pos[v * 3 + 2] - before[v * 3 + 2]);
+    meanDisplacement = nv ? tot / nv : 0;
+  }
+  let area = 0, signedVolume = 0;
+  for (let t = 0; t < indices.length; t += 3) {
+    const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    area += 0.5 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+    signedVolume += (pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1])
+      - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c])
+      + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c])) / 6;
+  }
+  /* Coarse-grid classification metrics: a node keeps its winning category
+     while its blurred margin exceeds the gap, otherwise it flips to the
+     runner-up category. Dice and volume change follow from that. */
+  let origTarget = 0, predTarget = 0, bothTarget = 0, exact = 0;
+  for (let n = 0; n < cat.length; n++) {
+    const pred = mb[n] > gap ? field.o1[n] : (field.o2[n] === 255 ? field.o1[n] : field.o2[n]);
+    if (cat[n]) origTarget++;
+    if (pred) predTarget++;
+    if (cat[n] && pred) bothTarget++;
+    if (pred === cat[n]) exact++;
+  }
+  return {
+    positions: pos, colors: Uint8Array.from(colors.map(v => Math.max(0, Math.min(255, Math.round(v))))),
+    indices: Uint32Array.from(indices),
+    metrics: {
+      vertices: pos.length / 3, triangles: indices.length / 3,
+      areaMm2: area, cubeInterfaceMm2: cubeInterfacePairs * h * h,
+      areaRatio: cubeInterfacePairs ? area / (cubeInterfacePairs * h * h) : 0,
+      signedVolumeMm3: signedVolume,
+      dice: (origTarget + predTarget) ? 2 * bothTarget / (origTarget + predTarget) : 1,
+      labelAgreement: cat.length ? exact / cat.length : 1,
+      volumeChangePct: origTarget ? (predTarget - origTarget) / origTarget * 100 : 0,
+      origTargetNodes: origTarget, predTargetNodes: predTarget,
+      meanDisplacementMm: meanDisplacement, relaxIterations: iterations,
+    },
+  };
+}
+
+/* ----- shared helpers: projected labels and modeled tubes ----- */
+const advLabelItems = [];
+function advAddLabel(group, text, pos, modeled) {
+  const host = $("#advLabels");
+  const el = document.createElement("div");
+  el.className = "advlab" + (modeled ? " modeled" : "");
+  el.textContent = text; el.style.display = "none";
+  host.appendChild(el);
+  const item = { group, el, pos: new THREE.Vector3(...pos), on: false };
+  advLabelItems.push(item);
+  return item;
+}
+function advSetLabelGroup(group, on) {
+  advLabelItems.forEach(it => { if (it.group === group) it.on = on; });
+  $("#advLabels").style.display = advLabelItems.some(it => it.on) ? "block" : "none";
+}
+const advProjV = new THREE.Vector3();
+function advUpdateLabels() {
+  if (!advLabelItems.some(it => it.on)) return;
+  const main = $("#main"), W = main.clientWidth, H = main.clientHeight;
+  for (const it of advLabelItems) {
+    if (!it.on) { it.el.style.display = "none"; continue; }
+    advProjV.copy(it.pos).project(camera);
+    if (advProjV.z > 1 || advProjV.z < -1 || Math.abs(advProjV.x) > 1.02 || Math.abs(advProjV.y) > 1.02) {
+      it.el.style.display = "none"; continue;
+    }
+    it.el.style.display = "block";
+    it.el.style.left = ((advProjV.x * 0.5 + 0.5) * W) + "px";
+    it.el.style.top = ((-advProjV.y * 0.5 + 0.5) * H) + "px";
+  }
+}
+function advTube(points, radius, color, opts) {
+  opts = opts || {};
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const geo = new THREE.TubeGeometry(curve, opts.segments || Math.max(24, points.length * 10),
+    radius, opts.radial || 10, false);
+  const material = new THREE.MeshLambertMaterial({ color, transparent: !!opts.opacity,
+    opacity: opts.opacity || 1, depthWrite: opts.opacity ? false : true, clippingPlanes: [clipPlane] });
+  const meshObj = new THREE.Mesh(geo, material);
+  meshObj.frustumCulled = false;
+  return meshObj;
+}
+function advTaperedTube(points, radiusFn, color, opts) {
+  opts = opts || {};
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const tubular = opts.segments || 64, radial = opts.radial || 18;
+  const frames = curve.computeFrenetFrames(tubular, false);
+  const pos = [], idx = [];
+  for (let t = 0; t <= tubular; t++) {
+    const u = t / tubular, p = curve.getPointAt(u), r = radiusFn(u);
+    const N = frames.normals[t], B = frames.binormals[t];
+    for (let s = 0; s <= radial; s++) {
+      const a = s / radial * Math.PI * 2, sin = Math.sin(a), cos = Math.cos(a);
+      pos.push(p.x + r * (cos * N.x + sin * B.x) * (opts.scaleX || 1),
+               p.y + r * (cos * N.y + sin * B.y),
+               p.z + r * (cos * N.z + sin * B.z));
+    }
+  }
+  for (let t = 0; t < tubular; t++) for (let s = 0; s < radial; s++) {
+    const a = t * (radial + 1) + s, b = a + radial + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(pos), 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const meshObj = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color,
+    transparent: !!opts.opacity, opacity: opts.opacity || 1,
+    depthWrite: opts.opacity ? false : true, side: THREE.DoubleSide, clippingPlanes: [clipPlane] }));
+  meshObj.frustumCulled = false;
+  return meshObj;
+}
+const advFmt = (v, d) => Number(v).toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d });
+function advMetricGrid(el, pairs) {
+  el.innerHTML = pairs.map(([k, v]) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+}
+
+/* ----- 1. render modes: cubes / smooth (SDF) / tetrahedral ----- */
+let renderMode = "cubes", surfMesh = null, surfBuildToken = 0, surfLast = null, surfTimer = null;
+function advCategoryGrid(scope, mode) {
+  /* Tight bounding box of the target at 1 mm, then a coarse node grid.
+     h = 1 mm only when the box is small enough (single structure);
+     whole-brain / multi-label scopes use h = 2 mm and say so. */
+  const sel = selectedRegion();
+  const isTarget = (reg) => {
+    if (!reg) return false;
+    if (scope === "whole") return true;
+    if (scope === "selected") return reg === sel.index;
+    return !!visible[reg];
+  };
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], targetVoxels = 0;
+  const YZ = vol.Y * vol.Z;
+  for (let i = box[0]; i <= box[1]; i++) for (let j = box[2]; j <= box[3]; j++) {
+    const base = (i * vol.Y + j) * vol.Z;
+    for (let k = box[4]; k <= box[5]; k++) {
+      if (!isTarget(vol.region[base + k])) continue;
+      targetVoxels++;
+      if (i < lo[0]) lo[0] = i; if (i > hi[0]) hi[0] = i;
+      if (j < lo[1]) lo[1] = j; if (j > hi[1]) hi[1] = j;
+      if (k < lo[2]) lo[2] = k; if (k > hi[2]) hi[2] = k;
+    }
+  }
+  if (!targetVoxels) return null;
+  const span = [hi[0] - lo[0] + 1, hi[1] - lo[1] + 1, hi[2] - lo[2] + 1];
+  const h = (span[0] * span[1] * span[2] <= 900000) ? 1 : (mode === "tetra" ? 3 : 2);
+  const pad = 3;
+  const start = lo.map(v => v - pad * h), dims = span.map(v => Math.ceil(v / h) + 2 * pad + 1);
+  const cat = new Uint8Array(dims[0] * dims[1] * dims[2]);
+  const labelAt = new Uint8Array(cat.length);
+  for (let i = 0; i < dims[0]; i++) for (let j = 0; j < dims[1]; j++) for (let k = 0; k < dims[2]; k++) {
+    const vi = start[0] + i * h, vj = start[1] + j * h, vk = start[2] + k * h;
+    const n = (i * dims[1] + j) * dims[2] + k;
+    if (vi < box[0] || vi > box[1] || vj < box[2] || vj > box[3] || vk < box[4] || vk > box[5] ||
+        vi < 0 || vj < 0 || vk < 0 || vi >= vol.X || vj >= vol.Y || vk >= vol.Z) continue;
+    const reg = vol.region[(vi * vol.Y + vj) * vol.Z + vk];
+    labelAt[n] = reg;
+    if (!isTarget(reg)) continue;
+    cat[n] = scope === "visible" ? reg : 1;
+  }
+  const origin = voxelToMm(vol, start[0], start[1], start[2]);
+  const colorOf = (c) => {
+    if (scope === "selected") return hex(sel.color);
+    if (scope === "whole") return [196, 168, 150];
+    return byIndex[c] ? hex(byIndex[c].color) : [160, 160, 160];
+  };
+  return { cat, dims, h, origin, targetVoxels, colorOf, selName: displayName(sel),
+           visibleCount: regions.filter(r => visible[r.index]).length };
+}
+function advBuildSurface() {
+  const token = ++surfBuildToken;
+  const scope = $("#surfScope").value;
+  const sigma = +$("#surfSigma").value, gap = +$("#surfGap").value;
+  $("#surfStatus").textContent = `Building ${renderMode === "tetra" ? "tetrahedral" : "smooth (SDF)"} surface (${scope})…`;
+  setTimeout(() => {
+    if (token !== surfBuildToken || renderMode === "cubes") return;
+    const t0 = performance.now();
+    const grid = advCategoryGrid(scope, renderMode);
+    if (!grid) { $("#surfStatus").textContent = "Nothing to surface: no target voxels are visible in the current dissect box."; return; }
+    const field = advMarginField(grid.cat, grid.dims, grid.h);
+    field.marginBlur = advBlurField(field.margin, grid.dims, sigma / grid.h);
+    const out = advExtractSurface(grid.cat, grid.dims, grid.h, grid.origin, field,
+      { mode: renderMode, sigma, gap, colorOf: grid.colorOf });
+    const buildMs = performance.now() - t0;
+    if (token !== surfBuildToken) return;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(out.positions, 3));
+    const col4 = new Uint8Array(out.colors.length / 3 * 4);
+    for (let v = 0; v < out.colors.length / 3; v++) {
+      col4[v * 4] = out.colors[v * 3]; col4[v * 4 + 1] = out.colors[v * 3 + 1];
+      col4[v * 4 + 2] = out.colors[v * 3 + 2]; col4[v * 4 + 3] = 255;
+    }
+    geo.setAttribute("color", new THREE.BufferAttribute(col4, 4, true));
+    geo.setIndex(new THREE.BufferAttribute(out.indices, 1));
+    geo.computeVertexNormals();
+    if (surfMesh) { surfMesh.geometry.dispose(); scene.remove(surfMesh); }
+    surfMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true,
+      side: THREE.DoubleSide, clippingPlanes: [clipPlane] }));
+    surfMesh.frustumCulled = false;
+    scene.add(surfMesh);
+    if (mesh) mesh.visible = false;
+    const m = out.metrics;
+    surfLast = { mode: renderMode, scope, sigma, gap, h: grid.h, buildMs,
+      targetVoxels: grid.targetVoxels, ...m };
+    const binary = scope !== "visible";
+    advMetricGrid($("#surfMetrics"), [
+      ["Mode / scope", `${renderMode === "tetra" ? "Tetrahedral" : "Smooth (SDF)"} · ${scope}`],
+      ["Grid", `${grid.h} mm · ${grid.dims.join("×")} nodes`],
+      ["Build time (measured)", `${advFmt(buildMs)} ms`],
+      ["Triangles / vertices", `${advFmt(m.triangles)} / ${advFmt(m.vertices)}`],
+      ["Surface area", `${advFmt(m.areaMm2)} mm²`],
+      ["Cube-face interface area", `${advFmt(m.cubeInterfaceMm2)} mm²`],
+      ["Area ratio (smoothness)", m.areaRatio.toFixed(3)],
+      ["Dice vs coarse labels", m.dice.toFixed(4)],
+      ["Label agreement", (m.labelAgreement * 100).toFixed(2) + "%"],
+      ["Volume change (assignment)", (m.volumeChangePct >= 0 ? "+" : "") + m.volumeChangePct.toFixed(2) + "%"],
+      binary ? ["Enclosed volume", `${advFmt(Math.abs(m.signedVolumeMm3))} mm³ vs ${advFmt(grid.targetVoxels)} voxel mm³`]
+             : ["Target voxels (1 mm)", advFmt(grid.targetVoxels)],
+      ["Mean vertex relaxation", `${m.meanDisplacementMm.toFixed(2)} mm · ${m.relaxIterations} iterations`],
+    ]);
+    $("#surfStatus").textContent =
+      `${scope === "selected" ? grid.selName : scope === "whole" ? "Whole-brain outer surface" :
+        grid.visibleCount + " visible structures"} on a ${grid.h} mm grid, built in ${advFmt(buildMs)} ms. ` +
+      `Interfaces are single coincident surfaces (margin competition), so there are no gaps or overlaps ` +
+      `between neighbors. Display smoothing only: switch back to Cubes for the 1 mm ground truth.` +
+      (grid.h > 1 ? ` Thin structures under ${grid.h} mm can thin or vanish on this coarse grid; select one structure for a 1 mm surface.` : "");
+    advUpdateEduMetrics();
+  }, 30);
+}
+function advScheduleSurface() {
+  if (renderMode === "cubes") return;
+  clearTimeout(surfTimer);
+  surfTimer = setTimeout(advBuildSurface, 180);
+}
+function advSetRenderMode(mode) {
+  renderMode = mode;
+  document.querySelectorAll("#renderModeSeg button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.rmode === mode)));
+  if (mode === "cubes") {
+    surfBuildToken++;
+    if (surfMesh) { surfMesh.geometry.dispose(); scene.remove(surfMesh); surfMesh = null; }
+    if (mesh) mesh.visible = true;
+    $("#surfStatus").textContent = "Cube view: 1,423,745 blocks at 1 mm, the ground truth for every other view.";
+    advMetricGrid($("#surfMetrics"), [
+      ["Mode", "Cubes (1 mm voxels)"], ["Blocks", advFmt(meta.n_blocks)],
+      ["Structures", regions.length], ["Visible faces", advFmt(+($("#hud").dataset.quads || 0))],
+    ]);
+  } else {
+    advBuildSurface();
+  }
+}
+document.querySelectorAll("#renderModeSeg button").forEach(b =>
+  b.onclick = () => advSetRenderMode(b.dataset.rmode));
+$("#surfScope").onchange = advScheduleSurface;
+$("#simRegion").addEventListener("change", () => { if ($("#surfScope").value === "selected") advScheduleSurface(); });
+for (const [id, valId, unit] of [["#surfSigma", "#surfSigmaVal", "mm"], ["#surfGap", "#surfGapVal", "mm"]]) {
+  $(id).oninput = (e) => { $(valId).textContent = (+e.target.value).toFixed(1) + " " + unit; advScheduleSurface(); };
+}
+/* Cube rebuilds (visibility, dissect box, color) refresh the surface too,
+   and keep the cube mesh hidden while a surface mode is active. */
+advancedRenderHook = function () {
+  if (renderMode !== "cubes") { if (mesh) mesh.visible = false; advScheduleSurface(); }
+};
+
+/* ----- 2. CSF compartments, spinal cord, flow, compartment ODE ----- */
+const csfState = {
+  compartmentsOn: false, flowOn: false, labelsOn: false, coupleOn: false,
+  group: null, particles: null, particleData: null,
+  q: { prod: 0.35, vent: 0.35, spinal: 0.15, out: 0.35 },   // mL/min, modeled
+  spinalC: 0, spinalMass: 0, outflowMass: 0, exchangedMass: 0,
+  lastBalance: null,
+};
+function advCordStart() {
+  /* Lowest brainstem voxels mark the medulla / foramen magnum region. */
+  const bs = regions.find(r => r.name === "Brain-Stem");
+  let minK = 1e9;
+  for (let n = 0; n < vol.region.length; n++) if (vol.region[n] === bs.index) {
+    const k = n % vol.Z; if (k < minK) minK = k;
+  }
+  let sx = 0, sy = 0, cnt = 0;
+  for (let i = 0; i < vol.X; i++) for (let j = 0; j < vol.Y; j++)
+    for (let k = minK; k <= minK + 3; k++)
+      if (vol.region[(i * vol.Y + j) * vol.Z + k] === bs.index) { sx += i; sy += j; cnt++; }
+  const mm = voxelToMm(vol, cnt ? sx / cnt : vol.X / 2, cnt ? sy / cnt : vol.Y / 2, minK);
+  return mm;
+}
+function advCordCurve() {
+  const s = advCordStart();
+  return [
+    [s[0], s[1] + 6, s[2] + 14], [s[0], s[1] + 2, s[2] + 4], [s[0], s[1], s[2] - 6],
+    [s[0], s[1] - 3, s[2] - 34], [s[0], s[1] - 2, s[2] - 64],
+    [s[0], s[1] + 2, s[2] - 94], [s[0], s[1] + 6, s[2] - 124],
+  ];
+}
+function advBuildCsfGroup() {
+  if (csfState.group) return csfState.group;
+  const g = new THREE.Group();
+  const curvePts = advCordCurve();
+  /* Spinal subarachnoid space (outer, translucent) and cord (inner). */
+  g.add(advTaperedTube(curvePts, u => 10.5 - 3.5 * u, 0x59b8ff, { opacity: 0.28, segments: 72 }));
+  g.add(advTaperedTube(curvePts, u => 7 - 2.6 * u, 0xe8c9a0, { segments: 72 }));
+  /* Ventricle overlay from atlas-labeled CSF, extracted like panel 1. */
+  const csfIdx = new Set(regions.filter(r => r.tissue === "csf").map(r => r.index));
+  let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < vol.X; i++) for (let j = 0; j < vol.Y; j++) for (let k = 0; k < vol.Z; k++) {
+    if (!csfIdx.has(vol.region[(i * vol.Y + j) * vol.Z + k])) continue;
+    lo = [Math.min(lo[0], i), Math.min(lo[1], j), Math.min(lo[2], k)];
+    hi = [Math.max(hi[0], i), Math.max(hi[1], j), Math.max(hi[2], k)];
+  }
+  /* 2 mm overlay grid: the generic CSF label spans the whole brain, so a
+     1 mm extraction box would be the full volume for a translucent overlay. */
+  const pad = 3, step = 2;
+  const dims = hi.map((v, a) => Math.ceil((v - lo[a] + 1) / step) + 2 * pad);
+  const cat = new Uint8Array(dims[0] * dims[1] * dims[2]);
+  for (let i = 0; i < dims[0]; i++) for (let j = 0; j < dims[1]; j++) for (let k = 0; k < dims[2]; k++) {
+    const vi = lo[0] - pad * step + i * step, vj = lo[1] - pad * step + j * step, vk = lo[2] - pad * step + k * step;
+    if (vi < 0 || vj < 0 || vk < 0 || vi >= vol.X || vj >= vol.Y || vk >= vol.Z) continue;
+    if (csfIdx.has(vol.region[(vi * vol.Y + vj) * vol.Z + vk]))
+      cat[(i * dims[1] + j) * dims[2] + k] = 1;
+  }
+  const field = advMarginField(cat, dims, step);
+  field.marginBlur = advBlurField(field.margin, dims, 0.8);
+  const out = advExtractSurface(cat, dims, step,
+    voxelToMm(vol, lo[0] - pad * step, lo[1] - pad * step, lo[2] - pad * step),
+    field, { mode: "smooth", sigma: 1.6, gap: 0, colorOf: () => [90, 210, 235] });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(out.positions, 3));
+  const col4 = new Uint8Array(out.colors.length / 3 * 4);
+  for (let v = 0; v < out.colors.length / 3; v++) {
+    col4[v * 4] = out.colors[v * 3]; col4[v * 4 + 1] = out.colors[v * 3 + 1];
+    col4[v * 4 + 2] = out.colors[v * 3 + 2]; col4[v * 4 + 3] = 255;
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col4, 4, true));
+  geo.setIndex(new THREE.BufferAttribute(out.indices, 1));
+  geo.computeVertexNormals();
+  const ventMesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true,
+    transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, clippingPlanes: [clipPlane] }));
+  ventMesh.frustumCulled = false;
+  g.add(ventMesh);
+  g.visible = false;
+  scene.add(g);
+  csfState.group = g;
+  const s = advCordStart();
+  advAddLabel("csf", "Ventricles (atlas CSF)", [-12, -14, 26]);
+  advAddLabel("csf", "Subarachnoid space (modeled shell)", [52, 30, 58], true);
+  advAddLabel("csf", "Foramen magnum (approx.)", [s[0] + 16, s[1], s[2]], true);
+  advAddLabel("csf", "Spinal cord (modeled)", [s[0] + 18, s[1] - 2, s[2] - 58], true);
+  advAddLabel("csf", "Spinal subarachnoid space (modeled)", [s[0] - 24, s[1], s[2] - 92], true);
+  return g;
+}
+function advCsfVolumes() {
+  if (!shellMask) buildShellMask();
+  const ventMl = regions.filter(r => r.tissue === "csf")
+    .reduce((a, r) => a + r.volume_mm3, 0) / 1000;
+  const shellMl = shellCount / 1000;
+  /* Modeled spinal volumes from the tapered tube radii over ~130 mm. */
+  let cordMm3 = 0, spinalSasMm3 = 0;
+  const steps = 130;
+  for (let t = 0; t < steps; t++) {
+    const u = t / steps, rc = 7 - 2.6 * u, ro = 10.5 - 3.5 * u;
+    cordMm3 += Math.PI * rc * rc;
+    spinalSasMm3 += Math.PI * (ro * ro - rc * rc);
+  }
+  return { ventMl, shellMl, cordMl: cordMm3 / 1000, spinalSasMl: spinalSasMm3 / 1000 };
+}
+function advRenderCsfVolumes() {
+  const v = advCsfVolumes();
+  $("#csfVolumes").innerHTML =
+    `<tr><th>Compartment</th><th>Volume</th><th>Basis</th></tr>` +
+    `<tr><td>Ventricles</td><td>${v.ventMl.toFixed(1)} mL</td><td>Atlas-labeled CSF blocks</td></tr>` +
+    `<tr><td>Cranial subarachnoid space</td><td>${v.shellMl.toFixed(0)} mL</td><td>Modeled: mask dilated 2 mm (overestimates; sulci filled)</td></tr>` +
+    `<tr><td>Spinal subarachnoid space</td><td>${v.spinalSasMl.toFixed(0)} mL</td><td>Modeled tube, ~130 mm shown</td></tr>` +
+    `<tr><td>Spinal cord (shown segment)</td><td>${v.cordMl.toFixed(0)} mL</td><td>Modeled tapered tube, not segmented</td></tr>` +
+    `<tr><td>Total CSF shown</td><td>${(v.ventMl + v.shellMl + v.spinalSasMl).toFixed(0)} mL</td><td>Textbook total is ~150 mL; the dilated shell is the main excess</td></tr>`;
+  return v;
+}
+$("#btnCsfCompartments").onclick = (e) => {
+  csfState.compartmentsOn = !csfState.compartmentsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(csfState.compartmentsOn));
+  const g = advBuildCsfGroup();
+  g.visible = csfState.compartmentsOn;
+  if (csfState.compartmentsOn) {
+    advRenderCsfVolumes();
+    $("#csfAdvStatus").textContent = "Compartments on: cyan ventricles (atlas) and spinal cord + spinal subarachnoid extension below the foramen magnum (modeled). Add the translucent subarachnoid shell with its own toggle under Navigation and layers.";
+  } else {
+    $("#csfAdvStatus").textContent = "Compartments off. The subarachnoid shell toggle under Navigation and layers still works on its own.";
+  }
+};
+$("#btnCsfLabels").onclick = (e) => {
+  csfState.labelsOn = !csfState.labelsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(csfState.labelsOn));
+  if (csfState.labelsOn && !csfState.group) advBuildCsfGroup();
+  advSetLabelGroup("csf", csfState.labelsOn);
+};
+$("#btnShowVentricles").onclick = () => {
+  visible.fill(0);
+  regions.forEach(r => { if (r.tissue === "csf" || r.tissue === "choroid_plexus") visible[r.index] = 1; });
+  syncChecks(); queue();
+  $("#csfAdvStatus").textContent = "Showing only atlas-labeled CSF (ventricles) and choroid plexus blocks. Restore all structures to go back.";
+};
+$("#btnShowAllStructs").onclick = () => { $("#all").click(); };
+$("#btnFlyCord").onclick = () => {
+  if (!csfState.compartmentsOn) $("#btnCsfCompartments").click();
+  const s = advCordStart();
+  startFlight([{ pos: [s[0] - 150, s[1] + 60, s[2] - 40], target: [s[0], s[1], s[2] - 45],
+    label: "Spinal cord (modeled)", cap: "tapered tube below the foramen magnum, inside modeled spinal subarachnoid space" }],
+    "Teleport");
+};
+/* Flow particles along the CSF pathway. Paths are anatomical waypoints,
+   particle speed scales with the flow-rate sliders. */
+function advCsfPaths() {
+  const s = advCordStart();
+  const main = [[-12, -14, 14], [-6, -8, 8], [0, -10, -2], [0, -24, -14], [0, -44, -32],
+    [0, -54, -44], [0, -30, -52], [0, 8, -34], [0, 34, -6]];
+  return [
+    { pts: main, weight: 0.45 },
+    { pts: [...main.slice(0, 6), [-38, -58, -30], [-58, -30, 6], [-52, 16, 44], [-30, 44, 52]], weight: 0.2 },
+    { pts: [...main.slice(0, 6), [38, -58, -30], [58, -30, 6], [52, 16, 44], [30, 44, 52]], weight: 0.2 },
+    { pts: [...main.slice(0, 6), [s[0], s[1], s[2] - 30], [s[0], s[1] - 2, s[2] - 70], [s[0], s[1] + 4, s[2] - 118]], weight: 0.15 },
+  ].map(p => ({ curve: new THREE.CatmullRomCurve3(p.pts.map(q => new THREE.Vector3(...q))), weight: p.weight }));
+}
+function advBuildCsfParticles() {
+  if (csfState.particles) return;
+  const paths = advCsfPaths();
+  const N = 900, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const data = [];
+  for (let n = 0; n < N; n++) {
+    let r = Math.random(), pi = 0;
+    while (pi < paths.length - 1 && r > paths[pi].weight) { r -= paths[pi].weight; pi++; }
+    data.push({ path: pi, t: Math.random(), jitter: [(Math.random() - .5) * 5, (Math.random() - .5) * 5, (Math.random() - .5) * 5] });
+    const c = pi === 3 ? [0.4, 0.75, 1] : [0.35, 0.9, 1];
+    col.set(c, n * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 2.6, vertexColors: true,
+    transparent: true, opacity: 0.95, depthWrite: false, clippingPlanes: [clipPlane] }));
+  pts.frustumCulled = false; pts.visible = false;
+  scene.add(pts);
+  csfState.particles = pts;
+  csfState.particleData = { paths, data, pos };
+}
+$("#btnCsfFlow").onclick = (e) => {
+  csfState.flowOn = !csfState.flowOn;
+  e.currentTarget.setAttribute("aria-pressed", String(csfState.flowOn));
+  advBuildCsfParticles();
+  csfState.particles.visible = csfState.flowOn;
+  if (csfState.flowOn && !csfState.compartmentsOn) $("#btnCsfCompartments").click();
+  $("#csfAdvStatus").textContent = csfState.flowOn
+    ? "Flow on: particles travel ventricles → subarachnoid space → over the convexities and down the spinal subarachnoid space. Schematic paths; speed follows the flow sliders."
+    : "Flow particles off.";
+};
+for (const [id, key] of [["#qProd", "prod"], ["#qVent", "vent"], ["#qSpinal", "spinal"], ["#qOut", "out"]]) {
+  const input = $(id), val = $(id + "Val");
+  const sync = () => { val.textContent = csfState.q[key].toFixed(2) + " mL/min"; };
+  input.oninput = () => { csfState.q[key] = +input.value; sync(); advRenderOde(); };
+  sync();
+}
+/* Compartment ODE coupled to the grid solver. Each simulated minute,
+   solute mass moves ventricles -> shell -> spinal reservoir -> outflow
+   at Q * c_upstream. Grid concentrations are adjusted uniformly per
+   compartment by accessible volume; mass leaving/entering the grid is
+   booked into cleared/produced so the lab mass balance still closes. */
+function advCompAccessibleVolumes() {
+  const volMm3 = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < sim.active; i++) volMm3[sim.comp[i]] += sim.w[i];
+  return volMm3.map(v => v * sim.dx * sim.dx * sim.dx);
+}
+function advApplyCompDelta(comp, massDelta, accessibleMm3) {
+  if (!massDelta || !accessibleMm3) return 0;
+  let dc = massDelta / accessibleMm3;
+  if (dc < 0) {
+    let minC = Infinity;
+    for (const i of sim.compCells[comp]) if (sim.c[i] < minC) minC = sim.c[i];
+    if (minC + dc < 0) dc = -minC;
+  }
+  for (const i of sim.compCells[comp]) sim.c[i] += dc;
+  return dc * accessibleMm3;
+}
+function advCsfOdeStep(dtMin) {
+  if (!csfState.coupleOn || !sim) return;
+  const m = simMetrics();
+  const vols = advCompAccessibleVolumes();
+  const spinalVolMm3 = advCsfVolumesCached.spinalSasMl * 1000;
+  const q = csfState.q;
+  /* Production adds clean fluid: dilution booked as clearance of solute
+     mass proportional to outflow of mixed fluid (below). */
+  const ventToShell = Math.min(q.vent * 1000 * dtMin * m.ventricle,
+    Math.max(0, m.ventricle * vols[2]));
+  const shellToSpinal = Math.min(q.spinal * 1000 * dtMin * m.shell,
+    Math.max(0, m.shell * vols[1]));
+  const shellOut = Math.min(Math.max(0, q.out - q.spinal) * 1000 * dtMin * m.shell,
+    Math.max(0, m.shell * vols[1] - shellToSpinal));
+  const spinalOut = Math.min(q.spinal * 1000 * dtMin * csfState.spinalC, csfState.spinalMass);
+  const movedVent = -advApplyCompDelta(2, -ventToShell, vols[2]);
+  const gainedShell = advApplyCompDelta(1, movedVent, vols[1]);
+  const movedShell = -advApplyCompDelta(1, -(shellToSpinal + shellOut), vols[1]);
+  const toSpinal = movedShell * (shellToSpinal + shellOut > 0 ? shellToSpinal / (shellToSpinal + shellOut) : 0);
+  const toOut = movedShell - toSpinal;
+  csfState.spinalMass += toSpinal - spinalOut;
+  csfState.spinalC = spinalVolMm3 > 0 ? csfState.spinalMass / spinalVolMm3 : 0;
+  csfState.outflowMass += toOut + spinalOut;
+  csfState.exchangedMass += movedVent + movedShell;
+  sim.cleared += toOut + toSpinal;
+  if (gainedShell < movedVent) sim.cleared += movedVent - gainedShell;
+  csfState.lastBalance = { ventToShell: movedVent, shellToSpinal: toSpinal, outflow: toOut + spinalOut };
+  advRenderOde();
+}
+const advCsfVolumesCached = { spinalSasMl: 24 };
+csfOdeStepHook = advCsfOdeStep;
+csfOdeResetHook = function () {
+  csfState.spinalC = 0; csfState.spinalMass = 0;
+  csfState.outflowMass = 0; csfState.exchangedMass = 0; csfState.lastBalance = null;
+  advRenderOde();
+};
+function advRenderOde() {
+  const el = $("#csfOdeReadout");
+  if (!el) return;
+  const m = sim ? simMetrics() : null;
+  advMetricGrid(el, [
+    ["Coupling", csfState.coupleOn ? "On (compartment ODE + grid)" : "Off"],
+    ["Ventricle mean c", m ? m.ventricle.toFixed(3) : "—"],
+    ["Subarachnoid mean c", m ? m.shell.toFixed(3) : "—"],
+    ["Spinal reservoir c", csfState.spinalC.toFixed(3)],
+    ["Cumulative outflow solute", advFmt(csfState.outflowMass) + " c·mm³"],
+    ["Cumulative exchanged solute", advFmt(csfState.exchangedMass) + " c·mm³"],
+    ["Production (clean fluid in)", csfState.q.prod.toFixed(2) + " mL/min"],
+    ["Mass balance", csfState.lastBalance
+      ? `last min: vent→SAS ${advFmt(csfState.lastBalance.ventToShell)}, SAS→spinal ${advFmt(csfState.lastBalance.shellToSpinal)}, out ${advFmt(csfState.lastBalance.outflow)} c·mm³`
+      : "no coupled step yet"],
+  ]);
+}
+$("#btnCsfCouple").onclick = (e) => {
+  csfState.coupleOn = !csfState.coupleOn;
+  e.currentTarget.setAttribute("aria-pressed", String(csfState.coupleOn));
+  if (csfState.coupleOn) {
+    advCsfVolumesCached.spinalSasMl = advRenderCsfVolumes().spinalSasMl;
+    if (!csfState.compartmentsOn) $("#btnCsfCompartments").click();
+  }
+  advRenderOde();
+  $("#csfAdvStatus").textContent = csfState.coupleOn
+    ? "Coupled: press Play or Step in the solute transport lab. Each simulated minute also moves solute ventricles → subarachnoid → spinal reservoir → outflow at the flow rates above."
+    : "Compartment coupling off; the grid solver runs on its own again.";
+};
+$("#btnManifest").onclick = () => {
+  const manifest = {
+    manifest_version: 1,
+    generated_at: new Date().toISOString(),
+    model: "Minecraft for the Brain: voxel atlas with surface, CSF, vessel and education layers",
+    provenance: {
+      atlas: meta.source, citation: meta.citation, orientation: meta.orientation,
+      blocks_1mm: meta.n_blocks, structures: regions.length,
+      voxel_view_is_ground_truth: true,
+    },
+    boundary_conditions: {
+      csf_production_ml_min: csfState.q.prod,
+      ventricles_to_subarachnoid_ml_min: csfState.q.vent,
+      subarachnoid_to_spinal_ml_min: csfState.q.spinal,
+      absorption_outflow_ml_min: csfState.q.out,
+      compartment_coupling_on: csfState.coupleOn,
+      spinal_reservoir: "modeled tapered tube below foramen magnum, not segmented",
+      subarachnoid_space: "segmentation mask dilated 2 mm, approximation",
+      outer_boundary: "no solute flux out of the grid except booked CSF outflow/clearance",
+    },
+    compartments_ml: advRenderCsfVolumes(),
+    compartment_state: {
+      spinal_reservoir_c: csfState.spinalC,
+      cumulative_outflow_solute_c_mm3: csfState.outflowMass,
+      cumulative_exchanged_solute_c_mm3: csfState.exchangedMass,
+    },
+    surface: surfLast,
+    solute_transport: paramsObject(),
+    modeled_not_measured: ["smooth/tetrahedral surfaces (display smoothing)",
+      "spinal cord and spinal subarachnoid geometry", "cortical vessels (named, approximate courses)",
+      "projection pathways (modeled curves)", "cortical layer bands (schematic)",
+      "CSF flow paths and rates (compartment model)"],
+    missing: ["microvessels and perivascular spaces", "cortical layers at MRI resolution",
+      "axonal tractography", "neuropathology microstructure"],
+  };
+  downloadFile("run-manifest.json", JSON.stringify(manifest, null, 2), "application/json");
+  $("#csfAdvStatus").textContent = "Run manifest exported: provenance, boundary conditions, compartment volumes/state, surface metrics and full solute-transport parameters.";
+};
+advRenderOde();
+
+/* ----- 3. modeled cortical blood vessels ----- */
+const ART = 0xd64541, ART2 = 0xe67e4a, VEIN = 0x4a7fd6, SINUS = 0x5b5bd6;
+const VESSELS = [];
+(function defineVessels() {
+  const add = (name, kind, radius, color, pts, labelAt) =>
+    VESSELS.push({ name, kind, radius, color, pts, labelAt: labelAt || pts[Math.floor(pts.length / 2)] });
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? "Left" : "Right";
+    add(`${side} internal carotid artery`, "artery", 2.2, ART,
+      [[s * 19, 8, -36], [s * 18, 5, -26], [s * 16, 2, -16]]);
+    add(`${side} anterior cerebral artery (ACA)`, "artery", 1.7, ART,
+      [[s * 16, 2, -16], [s * 8, 10, -14], [s * 4, 20, -8], [s * 3, 30, 10], [s * 3, 14, 38], [s * 3, -18, 54], [s * 3, -46, 40]],
+      [s * 6, 26, 26]);
+    add(`${side} middle cerebral artery (MCA)`, "artery", 2.0, ART,
+      [[s * 16, 2, -16], [s * 30, 0, -12], [s * 46, -4, -4], [s * 56, -8, 8]], [s * 44, -2, 4]);
+    add(`${side} MCA superior division`, "artery", 1.3, ART2,
+      [[s * 56, -8, 8], [s * 60, 6, 26], [s * 54, 22, 44]]);
+    add(`${side} MCA inferior division`, "artery", 1.3, ART2,
+      [[s * 56, -8, 8], [s * 62, -26, 2], [s * 56, -48, -8]]);
+    add(`${side} posterior cerebral artery (PCA)`, "artery", 1.7, ART,
+      [[s * 3, -28, -8], [s * 15, -30, -13], [s * 25, -42, -11], [s * 22, -63, -3], [s * 13, -84, 5]],
+      [s * 24, -48, 2]);
+    add(`${side} vertebral artery`, "artery", 1.8, ART,
+      [[s * 15, -60, -60], [s * 9, -56, -50], [s * 2, -52, -43]]);
+    add(`${side} posterior communicating artery`, "artery (circle of Willis)", 1.0, ART2,
+      [[s * 16, 2, -16], [s * 15, -12, -14], [s * 14, -26, -11]]);
+    add(`${side} transverse sinus`, "venous sinus", 2.8, SINUS,
+      [[0, -80, 40], [s * 34, -84, 29], [s * 57, -70, 13], [s * 56, -57, -9]], [s * 44, -80, 30]);
+    add(`${side} vein of Trolard`, "cortical vein", 1.4, VEIN,
+      [[s * 62, -18, 6], [s * 58, -14, 34], [s * 34, -12, 62], [s * 6, -12, 72]]);
+    add(`${side} vein of Labbé`, "cortical vein", 1.4, VEIN,
+      [[s * 62, -34, -14], [s * 60, -50, -2], [s * 50, -68, 10]]);
+    add(`${side} superficial middle cerebral vein`, "cortical vein", 1.5, VEIN,
+      [[s * 58, 26, -18], [s * 60, 6, -12], [s * 58, -18, -8]]);
+    add(`${side} frontal cortical veins`, "cortical vein", 1.2, VEIN,
+      [[s * 34, 58, 6], [s * 48, 42, 26], [s * 54, 24, 48]]);
+    add(`${side} parietal cortical veins`, "cortical vein", 1.2, VEIN,
+      [[s * 56, -52, 24], [s * 52, -40, 48], [s * 30, -34, 66]]);
+  }
+  add("Basilar artery", "artery", 2.3, ART, [[0, -52, -43], [0, -43, -31], [0, -34, -18], [0, -28, -8]], [8, -40, -24]);
+  add("Anterior communicating artery", "artery (circle of Willis)", 1.0, ART2, [[-8, 10, -14], [0, 11, -13], [8, 10, -14]], [0, 18, -10]);
+  add("Superior sagittal sinus", "venous sinus", 3.0, SINUS,
+    [[0, 64, 24], [0, 42, 60], [0, 2, 74], [0, -44, 67], [0, -80, 40]], [10, 8, 74]);
+  add("Straight sinus", "venous sinus", 2.2, SINUS, [[0, -36, 16], [0, -60, 32], [0, -80, 40]]);
+  add("Great cerebral vein (of Galen)", "deep vein", 1.8, VEIN, [[0, -30, 8], [0, -36, 16]]);
+  add("Internal cerebral veins", "deep vein", 1.2, VEIN, [[-6, -6, 16], [-3, -20, 12], [0, -30, 8]]);
+  add("Basal veins (of Rosenthal)", "deep vein", 1.2, VEIN, [[14, 4, -18], [12, -14, -10], [4, -28, 4]]);
+})();
+let vesselGroup = null, vesselsOn = false, vesselLabelsOn = false;
+function advBuildVessels() {
+  if (vesselGroup) return vesselGroup;
+  vesselGroup = new THREE.Group();
+  for (const v of VESSELS) {
+    vesselGroup.add(advTube(v.pts, v.radius, v.color));
+    advAddLabel("vessels", v.name, v.labelAt, true);
+  }
+  vesselGroup.visible = false;
+  scene.add(vesselGroup);
+  const counts = {};
+  VESSELS.forEach(v => counts[v.kind] = (counts[v.kind] || 0) + 1);
+  $("#vesselStatus").textContent =
+    `${VESSELS.length} modeled vessel segments (${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ")}). ` +
+    `Courses follow textbook anatomy in atlas coordinates; individual variation is large and none of this is segmented. Microvessels are missing.`;
+  $("#vesselTable").innerHTML = `<tr><th>Vessel</th><th>Kind</th><th>Basis</th></tr>` +
+    VESSELS.map(v => `<tr><td>${v.name}</td><td>${v.kind}</td><td>Modeled course</td></tr>`).join("");
+  return vesselGroup;
+}
+$("#btnVessels").onclick = (e) => {
+  vesselsOn = !vesselsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(vesselsOn));
+  advBuildVessels().visible = vesselsOn;
+};
+$("#btnVesselLabels").onclick = (e) => {
+  vesselLabelsOn = !vesselLabelsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(vesselLabelsOn));
+  if (vesselLabelsOn && !vesselsOn) $("#btnVessels").click();
+  advSetLabelGroup("vessels", vesselLabelsOn);
+};
+$("#btnFlyWillis").onclick = () => {
+  if (!vesselsOn) $("#btnVessels").click();
+  startFlight([{ pos: [-95, 95, 55], target: [0, -6, -14], label: "Circle of Willis (modeled)",
+    cap: "ACA, MCA, PCA and communicating arteries around the optic chiasm" }], "Teleport");
+};
+
+/* ----- 4. resolution / 7T feasibility ----- */
+function advRenderResolution() {
+  const blocks = meta.n_blocks;
+  const quads = +($("#hud").dataset.quads || 0);
+  const rows = [
+    ["1 mm (current)", 1, "On the web now"],
+    ["0.5 mm", 8, "Offline recommended"],
+    ["0.25 mm", 64, "Offline only"],
+  ].map(([label, mult, where]) => {
+    const n = blocks * mult;
+    const labelMb = n / 1e6;
+    const solverGb = n * 64 / 1e9;         // concentration + buffers, ~64 B/cell
+    const faceMult = Math.pow(mult, 2 / 3); // surface faces scale as area
+    return `<tr><td>${label}</td><td>${advFmt(n)}</td><td>${labelMb.toFixed(0)} MB</td>` +
+      `<td>${solverGb < 1 ? (solverGb * 1000).toFixed(0) + " MB" : solverGb.toFixed(1) + " GB"}</td>` +
+      `<td>${quads ? advFmt(quads * faceMult) : "—"}</td><td>${where}</td></tr>`;
+  }).join("");
+  $("#resTable").innerHTML =
+    `<tr><th>Voxel edge</th><th>Blocks</th><th>Label grid</th><th>Solver state (~64 B/cell)</th><th>Surface faces (est.)</th><th>Where it runs</th></tr>${rows}` +
+    `<tr><td colspan="6">Estimates scale the current ${advFmt(blocks)} blocks. A true 7T acquisition also needs ` +
+    `segmentation at that resolution; subdividing these labels adds blocks, not anatomy. Keep 1 mm on the web, ` +
+    `run 0.5 mm and finer offline, and publish derived surfaces or downsampled fields.</td></tr>`;
+}
+let subdivMesh = null, subdivOn = false;
+$("#btnSubdiv").onclick = (e) => {
+  subdivOn = !subdivOn;
+  e.currentTarget.setAttribute("aria-pressed", String(subdivOn));
+  if (!subdivOn) {
+    if (subdivMesh) { scene.remove(subdivMesh); subdivMesh.geometry.dispose(); subdivMesh = null; }
+    $("#resStatus").textContent = "Subdivision preview off. The 1 mm blocks underneath never changed.";
+    return;
+  }
+  const sel = selectedRegion();
+  const c = sel.centroid_mm, half = 12;
+  const lo = [0, 1, 2].map(a => Math.max(0, Math.floor((c[a] - half - [vol.ox, vol.oy, vol.oz][a]))));
+  const hi = [0, 1, 2].map(a => Math.min([vol.X, vol.Y, vol.Z][a] - 1, Math.ceil((c[a] + half - [vol.ox, vol.oy, vol.oz][a]))));
+  const voxels = [];
+  for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {
+    const reg = vol.region[(i * vol.Y + j) * vol.Z + k];
+    if (reg && visible[reg]) voxels.push([i, j, k, reg]);
+  }
+  const count = voxels.length * 8;
+  subdivMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.46, 0.46),
+    new THREE.MeshLambertMaterial({ clippingPlanes: [clipPlane] }), count);
+  const m4 = new THREE.Matrix4(), col = new THREE.Color();
+  let n = 0;
+  for (const [i, j, k, reg] of voxels) {
+    const mm = voxelToMm(vol, i, j, k);
+    const rgb = hex(byIndex[reg].color);
+    col.setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255);
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let d = 0; d < 2; d++) {
+      m4.makeTranslation(mm[0] + (a - 0.5) * 0.5, mm[1] + (b - 0.5) * 0.5, mm[2] + (d - 0.5) * 0.5);
+      subdivMesh.setMatrixAt(n, m4);
+      subdivMesh.setColorAt(n, col);
+      n++;
+    }
+  }
+  subdivMesh.instanceMatrix.needsUpdate = true;
+  if (subdivMesh.instanceColor) subdivMesh.instanceColor.needsUpdate = true;
+  subdivMesh.frustumCulled = false;
+  scene.add(subdivMesh);
+  $("#resStatus").textContent =
+    `Preview on: ${advFmt(voxels.length)} blocks in a 24 mm cube around ${displayName(sel)} subdivided into ` +
+    `${advFmt(count)} blocks at 0.5 mm. Every sub-block inherits its parent label, so boundaries look finer ` +
+    `but carry exactly the same anatomical information.`;
+};
+advRenderResolution();
+
+/* ----- 5. educational metrics, optic pathway, layers, tracts, histology ----- */
+const LAYERS = [
+  { n: "I", name: "Molecular", pct: 10, col: "#f6e7b2", note: "apical dendrites, few somata" },
+  { n: "II", name: "External granular", pct: 10, col: "#f2c94c", note: "small pyramidal + granule cells" },
+  { n: "III", name: "External pyramidal", pct: 30, col: "#f2994a", note: "corticocortical projections" },
+  { n: "IV", name: "Internal granular", pct: 12, col: "#eb5757", note: "thalamic input (thick in V1, thin in motor)" },
+  { n: "V", name: "Internal pyramidal", pct: 20, col: "#9b51e0", note: "output to brainstem / spinal cord" },
+  { n: "VI", name: "Multiform", pct: 18, col: "#2d9cdb", note: "feedback to thalamus" },
+];
+$("#layerStack").innerHTML = LAYERS.map(l =>
+  `<div class="layerband" style="background:${l.col};min-height:${14 + l.pct * 0.9}px">` +
+  `<span>Layer ${l.n} · ${l.name}${l.n === "V" || l.n === "VI" ? " ★" : ""}</span><span>${l.pct}% · ${l.note}</span></div>`).join("") +
+  `<div class="small">Pial surface at top, white matter below. ★ = output layers drawn as pathways below. Schematic proportions, not measured in this brain.</div>`;
+/* Layer-band coloring: band the atlas relative-depth byte (0 = white-matter
+   edge, 1 = pial edge) into the six schematic bands. */
+colorFns.layers = (r, d) => {
+  if (!d) return [95, 95, 100];
+  const depth = (d - 1) / 253;               // 0 at WM edge, 1 at pial edge
+  const fromPial = 1 - depth;
+  let acc = 0;
+  for (const l of LAYERS) { acc += l.pct / 100; if (fromPial <= acc) return hex(l.col); }
+  return hex(LAYERS[5].col);
+};
+(function addLayerColorOption() {
+  const sel = $("#colorMode");
+  const o = document.createElement("option");
+  o.value = "layers"; o.textContent = "Cortical layer bands I–VI (schematic)";
+  sel.appendChild(o);
+})();
+let layersOn = false;
+$("#btnLayers").onclick = (e) => {
+  layersOn = !layersOn;
+  e.currentTarget.setAttribute("aria-pressed", String(layersOn));
+  setColorMode(layersOn ? "layers" : "region");
+  $("#legend").innerHTML = layersOn
+    ? `<b>Schematic layer bands, not MRI-resolved.</b> Atlas relative cortical depth split into six textbook bands (I at the pial edge to VI at the white-matter edge). Real layer thickness varies by area.`
+    : $("#legend").innerHTML;
+};
+/* Optic pathway: chiasm is atlas-labeled; nerves, tracts and eyes modeled. */
+const chiasm = regions.find(r => r.name === "Optic-Chiasm");
+$("#opticStatus").innerHTML = chiasm
+  ? `Optic chiasm: <b style="color:var(--fg)">present in the atlas</b>, ${advFmt(chiasm.n_blocks)} blocks at ` +
+    `(${chiasm.centroid_mm.map(v => v.toFixed(0)).join(", ")}) mm. Optic nerve and optic tract: ` +
+    `<span class="tag missing">not segmented</span> <span class="tag modeled">modeled tubes to modeled eyes</span>.`
+  : "Optic chiasm not found in this atlas.";
+let opticGroup = null, opticOn = false;
+function advBuildOptic() {
+  if (opticGroup) return opticGroup;
+  opticGroup = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? "Left" : "Right";
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(11, 24, 18),
+      new THREE.MeshLambertMaterial({ color: 0xf2f0e8, clippingPlanes: [clipPlane] }));
+    eye.position.set(s * 32, 76, -14); eye.frustumCulled = false;
+    opticGroup.add(eye);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(4.5, 18, 12),
+      new THREE.MeshLambertMaterial({ color: 0x33506e, clippingPlanes: [clipPlane] }));
+    iris.position.set(s * 32, 85, -14); iris.frustumCulled = false;
+    opticGroup.add(iris);
+    opticGroup.add(advTube([[s * 32, 66, -15], [s * 20, 42, -18], [s * 6, 12, -18], [0, 2, -18.5]],
+      2.4, 0xf2d13d));
+    opticGroup.add(advTube([[0, 2, -18.5], [s * 12, -10, -14], [s * 21, -22, -7]],
+      2.2, 0xe8b93d));
+    advAddLabel("optic", `${side} eye (modeled)`, [s * 32, 76, 2], true);
+    advAddLabel("optic", `${side} optic nerve (modeled)`, [s * 22, 44, -8], true);
+    advAddLabel("optic", `${side} optic tract (modeled)`, [s * 16, -16, 2], true);
+  }
+  advAddLabel("optic", `Optic chiasm (atlas, ${chiasm ? advFmt(chiasm.n_blocks) : 0} blocks)`, [0, 2, -6]);
+  opticGroup.visible = false;
+  scene.add(opticGroup);
+  return opticGroup;
+}
+$("#btnOptic").onclick = (e) => {
+  opticOn = !opticOn;
+  e.currentTarget.setAttribute("aria-pressed", String(opticOn));
+  advBuildOptic().visible = opticOn;
+  advSetLabelGroup("optic", opticOn);
+  if (opticOn && chiasm) {
+    visible.fill(0); visible[chiasm.index] = 1;
+    regions.forEach(r => { if (r.tissue === "cortex_gm") visible[r.index] = 1; });
+    syncChecks(); queue();
+  }
+};
+$("#btnFlyChiasm").onclick = () => {
+  if (!opticOn) $("#btnOptic").click();
+  startFlight([{ pos: [-85, 105, 35], target: [0, 8, -16], label: "Optic chiasm",
+    cap: "atlas-labeled chiasm where modeled optic nerves cross into modeled tracts" }], "Teleport");
+};
+/* Projection pathways as modeled curves. */
+const TRACTS = [];
+(function defineTracts() {
+  const add = (name, color, pts, note) => TRACTS.push({ name, color, pts, note });
+  for (const s of [-1, 1]) {
+    const side = s < 0 ? "Left" : "Right";
+    add(`${side} optic radiation (Meyer loop)`, 0xf2d13d,
+      [[s * 21, -22, -7], [s * 34, -6, -24], [s * 38, -36, -20], [s * 24, -66, -8], [s * 11, -83, 3]],
+      "LGN → temporal loop → V1");
+    add(`${side} optic radiation (Baumgarten loop)`, 0xd9a441,
+      [[s * 21, -22, -7], [s * 36, -38, 20], [s * 24, -66, 16], [s * 11, -83, 6]],
+      "LGN → parietal route → V1");
+    add(`${side} corticospinal tract`, 0xe65032,
+      [[s * 38, -8, 52], [s * 26, -10, 30], [s * 16, -12, 6], [s * 10, -24, -14], [s * 7, -38, -30], [s * 5, -45, -48], [s * 4, -46, -78]],
+      "motor cortex → internal capsule → brainstem → cord");
+    add(`${side} fornix`, 0x7ee2a8,
+      [[s * 25, -23, -12], [s * 15, -35, 6], [s * 4, -14, 20], [s * 3, 4, 6], [s * 4, -3, -15]],
+      "hippocampus → mammillary bodies");
+  }
+  for (const [y, z] of [[36, 16], [12, 34], [-16, 38], [-40, 30]])
+    add("Corpus callosum fibers", 0xc39bff,
+      [[-40, y, z - 8], [-18, y, z + 4], [0, y, z + 6], [18, y, z + 4], [40, y, z - 8]],
+      "homotopic cortex ↔ cortex");
+  add("Left arcuate fasciculus", 0x59d8ff,
+    [[-46, 22, 8], [-53, 2, 26], [-55, -32, 28], [-52, -42, 10]],
+    "Broca region ↔ Wernicke region");
+  add("Right arcuate fasciculus", 0x3d9be9,
+    [[46, 22, 8], [53, 2, 26], [55, -32, 28], [52, -42, 10]],
+    "right-hemisphere homolog");
+  add("Layer V output → brainstem / cord (schematic)", 0xff7eb6,
+    [[-40, -7, 43], [-25, -10, 22], [-13, -16, 0], [-7, -34, -32], [-4, -45, -72]],
+    "layer V pyramidal axons, one schematic bundle");
+  add("Layer VI feedback → thalamus (schematic)", 0x2d9cdb,
+    [[-42, -24, 47], [-29, -22, 28], [-12, -19, 7]],
+    "layer VI corticothalamic feedback");
+})();
+let tractGroup = null, tractsOn = false, tractLabelsOn = false;
+function advBuildTracts() {
+  if (tractGroup) return tractGroup;
+  tractGroup = new THREE.Group();
+  const seen = new Set();
+  for (const t of TRACTS) {
+    tractGroup.add(advTube(t.pts, 1.5, t.color, { opacity: 0.92 }));
+    if (!seen.has(t.name)) {
+      seen.add(t.name);
+      advAddLabel("tracts", t.name, t.pts[Math.floor(t.pts.length / 2)], true);
+    }
+  }
+  tractGroup.visible = false;
+  scene.add(tractGroup);
+  $("#tractTable").innerHTML = `<tr><th>Pathway</th><th>Route</th><th>Basis</th></tr>` +
+    [...new Map(TRACTS.map(t => [t.name, t])).values()]
+      .map(t => `<tr><td>${t.name}</td><td>${t.note}</td><td>Modeled curve</td></tr>`).join("");
+  return tractGroup;
+}
+$("#btnTracts").onclick = (e) => {
+  tractsOn = !tractsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(tractsOn));
+  advBuildTracts().visible = tractsOn;
+};
+$("#btnTractLabels").onclick = (e) => {
+  tractLabelsOn = !tractLabelsOn;
+  e.currentTarget.setAttribute("aria-pressed", String(tractLabelsOn));
+  if (tractLabelsOn && !tractsOn) $("#btnTracts").click();
+  advSetLabelGroup("tracts", tractLabelsOn);
+};
+/* Neuropathology illustration: drawn schematic, no fake micrograph. */
+$("#neuropathSvg").innerHTML = `
+<svg class="schematic" viewBox="0 0 560 240" role="img" aria-label="Schematic illustration of an amyloid plaque, a neuron with a tau tangle, and synapse loss">
+  <rect width="560" height="240" fill="#0d1017"/>
+  <g stroke="#8b93a5" stroke-width="1.4" fill="none" opacity="0.8">
+    <path d="M20 60 C90 40 150 80 210 55"/><path d="M15 150 C90 175 160 130 225 160"/>
+    <path d="M240 45 C320 70 400 35 545 60"/><path d="M235 195 C330 170 430 205 545 180"/>
+  </g>
+  <g>
+    <circle cx="115" cy="108" r="34" fill="#e8b93d" opacity="0.28"/>
+    <circle cx="115" cy="108" r="20" fill="#e8b93d" opacity="0.55"/>
+    <circle cx="115" cy="108" r="9" fill="#f6d365"/>
+    <g stroke="#ff7eb6" stroke-width="2.4" fill="none">
+      <path d="M82 88 q-14 -8 -22 2"/><path d="M148 90 q14 -10 24 -2"/>
+      <path d="M88 132 q-12 10 -24 6"/><path d="M144 130 q14 8 22 2"/>
+    </g>
+    <text x="115" y="172" fill="#e6e9ef" font-size="14" text-anchor="middle">Amyloid plaque</text>
+    <text x="115" y="190" fill="#8b93a5" font-size="11.5" text-anchor="middle">extracellular, ~20–100 µm</text>
+    <text x="115" y="205" fill="#8b93a5" font-size="11.5" text-anchor="middle">pink: dystrophic neurites</text>
+  </g>
+  <g>
+    <path d="M300 60 q10 34 -4 58 M300 60 q-26 18 -44 14 M300 60 q24 16 42 12" stroke="#7ee2a8" stroke-width="2.4" fill="none"/>
+    <ellipse cx="298" cy="138" rx="30" ry="36" fill="#274435" stroke="#7ee2a8" stroke-width="1.6"/>
+    <path d="M282 112 q16 12 4 24 q-10 12 6 22 q14 10 4 24" stroke="#c39bff" stroke-width="3" fill="none"/>
+    <path d="M298 174 q-2 30 -8 48" stroke="#7ee2a8" stroke-width="2.4" fill="none"/>
+    <text x="298" y="205" fill="#e6e9ef" font-size="14" text-anchor="middle">Neuron + tau tangle</text>
+    <text x="298" y="222" fill="#8b93a5" font-size="11.5" text-anchor="middle">intracellular, soma ~10–30 µm</text>
+  </g>
+  <g>
+    <path d="M420 70 q26 22 52 10 M420 120 q30 8 54 -8" stroke="#59d8ff" stroke-width="2.4" fill="none"/>
+    <circle cx="478" cy="78" r="7" fill="#59d8ff"/><circle cx="480" cy="110" r="7" fill="#59d8ff" opacity="0.35"/>
+    <path d="M492 70 q18 8 30 2 M494 104 q16 12 30 8" stroke="#59d8ff" stroke-width="2.4" fill="none" opacity="0.7"/>
+    <text x="472" y="160" fill="#e6e9ef" font-size="14" text-anchor="middle">Synapse loss</text>
+    <text x="472" y="178" fill="#8b93a5" font-size="11.5" text-anchor="middle">synapse &lt; 1 µm; one 1 mm block</text>
+    <text x="472" y="193" fill="#8b93a5" font-size="11.5" text-anchor="middle">holds ~10⁸ synapses (modeled)</text>
+  </g>
+  <text x="280" y="24" fill="#8b93a5" font-size="12" text-anchor="middle">Illustration only — histology scale, not a micrograph and not in the MRI data</text>
+</svg>`;
+let plaqueMesh = null, plaquesOn = false;
+$("#btnPlaques").onclick = (e) => {
+  plaquesOn = !plaquesOn;
+  e.currentTarget.setAttribute("aria-pressed", String(plaquesOn));
+  if (!plaquesOn) { if (plaqueMesh) plaqueMesh.visible = false; return; }
+  if (!plaqueMesh) {
+    const want = new Set(regions.filter(r =>
+      r.name.includes("posteriorcingulate") || r.name.includes("precuneus")).map(r => r.index));
+    const spots = [];
+    for (let i = 0; i < vol.X; i += 2) for (let j = 0; j < vol.Y; j += 2) for (let k = 0; k < vol.Z; k += 2) {
+      if (want.has(vol.region[(i * vol.Y + j) * vol.Z + k]) && (i * 7 + j * 13 + k * 29) % 23 === 0)
+        spots.push(voxelToMm(vol, i, j, k));
+    }
+    plaqueMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1.3, 12, 10),
+      new THREE.MeshLambertMaterial({ color: 0xf6d365, clippingPlanes: [clipPlane] }), spots.length);
+    const m4 = new THREE.Matrix4();
+    spots.forEach((p, n) => { m4.makeTranslation(p[0], p[1], p[2]); plaqueMesh.setMatrixAt(n, m4); });
+    plaqueMesh.instanceMatrix.needsUpdate = true;
+    plaqueMesh.frustumCulled = false;
+    scene.add(plaqueMesh);
+    $("#plaqueStatus").textContent =
+      `${spots.length} schematic plaque markers in posterior cingulate / precuneus cortex, drawn at 2.6 mm ` +
+      `diameter, roughly 20–100× real plaque size. Placement is illustrative; no plaque is segmented here.`;
+  }
+  plaqueMesh.visible = true;
+};
+function advUpdateEduMetrics() {
+  const tissues = {};
+  regions.forEach(r => tissues[r.tissue] = (tissues[r.tissue] || 0) + 1);
+  advMetricGrid($("#eduMetrics"), [
+    ["Atlas structures", `${regions.length} of ${regions.length} shown`],
+    ["Structure groups", structureGroups.length],
+    ["Cortical parcels", tissues.cortex_gm || 0],
+    ["Subcortical / cerebellar", `${tissues.subcortical_gm || 0} / ${tissues.cerebellar_gm || 0}`],
+    ["Optic chiasm", chiasm ? `present · ${advFmt(chiasm.n_blocks)} blocks` : "missing"],
+    ["Optic nerve / tract", "modeled (not segmented)"],
+    ["Cortical layers I–VI", "schematic bands"],
+    ["Projection pathways", `${new Set(TRACTS.map(t => t.name)).size} modeled curves`],
+    ["Named vessels", `${VESSELS.length} modeled segments`],
+    ["Microvessels", "missing (below resolution)"],
+    ["CSF compartments", "ventricles + subarachnoid + spinal"],
+    ["Spinal cord", "modeled tube"],
+    ["Surface smoothness", surfLast ? `area ratio ${surfLast.areaRatio.toFixed(3)} · Dice ${surfLast.dice.toFixed(3)}` : "build a surface in panel 1"],
+    ["Resolution", "1 mm web · finer offline"],
+  ]);
+}
+advUpdateEduMetrics();
+
+/* Per-frame: projected labels + CSF flow particles. */
+advancedTick = function (dt) {
+  advUpdateLabels();
+  if (csfState.flowOn && csfState.particleData && !reduceMotionPref()) {
+    const { paths, data, pos } = csfState.particleData;
+    const speed = 0.012 + csfState.q.vent * 0.05;
+    for (let n = 0; n < data.length; n++) {
+      const d = data[n];
+      d.t += dt * speed * (d.path === 3 ? 0.55 : 1);
+      if (d.t > 1) d.t -= 1;
+      const p = paths[d.path].curve.getPointAt(d.t);
+      pos[n * 3] = p.x + d.jitter[0]; pos[n * 3 + 1] = p.y + d.jitter[1]; pos[n * 3 + 2] = p.z + d.jitter[2];
+    }
+    csfState.particles.geometry.getAttribute("position").needsUpdate = true;
+  }
+};
+
 // ---------- shareable view via URL hash: #color=depth&x=0-70&y=..&z=..&only=hippocampus&view=right ----------
 const H = new URLSearchParams(location.hash.slice(1));
 if (H.get("color") in colorFns) { colorMode = H.get("color"); $("#colorMode").value = colorMode; }
@@ -10185,6 +11633,7 @@ renderer.setAnimationLoop((t) => { const dt = Math.min(0.1, (t - t0) / 1000); t0
   if (flight.active) flightStep(dt); else if (tour.active) tourStep(dt); else if (fly) flyStep(dt); else controls.update();
   if (transportTick) transportTick(dt);
   if (perfTick) perfTick(dt);
+  if (advancedTick) advancedTick(dt);
   updateCutaway(); updateNavReadout(t); updateCompass(t); updateProximity(t); updateTrail(t); syncPlayUI();
   if ((fly || flight.active) && t - lastMapDraw > 400) { lastMapDraw = t; drawMinimap(); }
   renderer.render(scene, camera); });
