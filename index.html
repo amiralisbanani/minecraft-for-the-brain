@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Minecraft for the Brain</title>
+<title>Braincraft: like Minecraft for the brain</title>
+<meta name="description" content="Braincraft is like Minecraft for the brain: 1.4 million 1 mm blocks from a real MRI segmentation that you can walk, fly, and orbit through.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -260,7 +261,7 @@
   .simread div, .flow .fc { border-radius:10px; }
   @media (prefers-reduced-motion: reduce) { button, select, input[type=search] { transition:none; } }
 
-  /* Minecraft-style play layer: title splash, hotbar, pause menu.
+  /* Blocky play layer: title splash, hotbar, pause menu.
      Blocky beveled buttons, grass-green PLAY, square slots. Big targets,
      visible focus, and a persistent hotbar so Play is never buried. */
   .mc-btn { font-family:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; font-weight:700;
@@ -380,13 +381,21 @@
     border-radius:999px; padding:1px 8px; font-size:11px; color:var(--fg); white-space:nowrap; }
   .advlab.modeled { border-color:#8a6a35; color:#ffe1b0; }
   @media (max-width:760px){ .adv .metricgrid { grid-template-columns:1fr; } .adv table { font-size:.8em; } }
+  /* Microvessel density + amyloid-beta SILK panels */
+  .adv .eq { font-family:Georgia,serif; font-size:1.02em; color:var(--fg); margin:6px 0; }
+  .adv a { color:var(--acc); }
+  #silkChart { width:100%; height:150px; display:block; background:#0d1017; border:1px solid var(--line); border-radius:8px; margin-top:6px; }
+  #silkLegend { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; }
+  #silkLegend .lrow { display:flex; align-items:center; gap:5px; }
+  .microbar { height:10px; border-radius:3px; margin:4px 0 2px;
+    background:linear-gradient(90deg,#46505f,#782d2d,#dc4632,#ffb45a); }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="side">
-    <h1>Minecraft for the Brain</h1>
-    <div class="sub">1.4 million 1&nbsp;mm blocks from a real MRI segmentation, each wired to its six face neighbors.</div>
+    <h1>Braincraft</h1>
+    <div class="sub">It&rsquo;s like Minecraft for the brain: 1.4 million 1&nbsp;mm blocks from a real MRI segmentation, each wired to its six face neighbors.</div>
     <div id="credit">Made by <a href="https://www.amiralibanani.com/" target="_blank" rel="noopener" title="Amirali Banani — amiralibanani.com">Amirali Banani, Neuroscience Student at the University of Washington</a></div>
     <div id="stats">Loading block count and source...</div>
     <div id="textsize"><span>Text size</span><button id="fsDown" aria-label="Decrease text size">A-</button><button id="fsUp" aria-label="Increase text size">A+</button></div>
@@ -398,19 +407,20 @@
       <ul>
         <li><b>Data.</b> FreeSurfer aparc+aseg segmentation of the cvs_avg35_inMNI152 average brain (35 MRI scans averaged; via atlasreader). Fischl et al. 2002; Desikan et al. 2006. Boundaries are atlas estimates, not a measurement of any individual.</li>
         <li><b>Model.</b> 1,423,745 blocks at 1&nbsp;mm, labeled into 112 structures. Nothing in the segmentation is drawn in by hand; modeled overlays are labeled separately below. Nucleus accumbens is labeled (left and right); VTA and substantia nigra are not separately segmented and stay inside the Brain-Stem / VentralDC labels.</li>
-        <li><b>Modeled layers.</b> DWI material, synapse density, perfusion, pressure wave and activity demand are modeled estimates; arterial territories are approximate; transport concentration is simulated. Named cortical vessels, projection pathways, the spinal cord and CSF flow paths are modeled geometry in approximate anatomical positions, not segmented. The legend under <i>Color by</i> states the basis for each. No FA/MD, microvessels, flow or activity are measured in this dataset.</li>
+        <li><b>Modeled layers.</b> DWI material, synapse density, perfusion, pressure wave and activity demand are modeled estimates; arterial territories are approximate; transport concentration is simulated. Named cortical vessels, projection pathways, the spinal cord and CSF flow paths are modeled geometry in approximate anatomical positions, not segmented. Microvessel density and the sampled microvessel network are modeled from published human stereology (panel 3), because no redistributable whole-brain human capillary map was found; individual capillaries are not resolved at 1&nbsp;mm. The legend under <i>Color by</i> states the basis for each. No FA/MD, individual capillaries, flow or activity are measured in this dataset.</li>
         <li><b>CSF compartments.</b> Ventricular CSF is labeled in the atlas. The subarachnoid space is a 2&nbsp;mm dilation of the segmentation mask, an approximation that overestimates its volume. The spinal cord and spinal subarachnoid extension below the foramen magnum are modeled tapered geometry, not segmented, and compartment flow rates are textbook-scale model parameters.</li>
         <li><b>Resolution.</b> 1&nbsp;mm MRI cannot resolve cortical layers, synapses, perivascular spaces or axonal tracts. Layer bands, tract curves and neuropathology markers are schematic teaching overlays. Finer voxels (0.5&nbsp;mm and below, as at 7T) multiply blocks 8&times; to 64&times; and belong offline, not on the web; subdividing labels adds no anatomy.</li>
-        <li><b>Transport lab.</b> Finite differences on the block grid, with effective diffusivities from Ray et al. 2021 (mouse tracer values on human average geometry): a method sandbox, not a human measurement. The amyloid-style scenario is illustrative, not a disease model.</li>
+        <li><b>Transport lab.</b> Finite differences on the block grid, with effective diffusivities from Ray et al. 2021 (mouse tracer values on human average geometry): a method sandbox, not a human measurement. The amyloid-style scenario is illustrative, not a disease model. The amyloid-&beta; SILK compartment panel (panel 2) uses published optimisation <i>starting</i> values, not fitted physiology, and normalized concentrations.</li>
         <li><b>Perfusion lab.</b> Heartbeat pulses enter approximate arterial territories and propagate as a time-dilated modeled wave; activity presets raise modeled flow with a delayed BOLD-like trace.</li>
         <li><b>Surfaces.</b> Smooth (SDF) and tetrahedral views extract a single coincident interface mesh from a margin-competition signed-distance field built from the same labels, so neighboring structures share interfaces with no gaps or overlaps. That is display smoothing with measured Dice, volume change and area ratio in the panel; the cube view remains the 1&nbsp;mm ground truth. The optic chiasm is atlas-labeled; the optic nerve and tract are modeled.</li>
         <li><b>Engine.</b> Three.js/WebGL in the browser. The smoothed-edge overlay changes shading only; the unit stays 1&nbsp;mm.</li>
+        <li>Braincraft is not affiliated with Minecraft or Microsoft.</li>
       </ul>
     </details>
     <details class="about"><summary>Next steps</summary>
       <ul>
         <li>Validate one or two features against real data: transport curves against published measurements, and perfusion defaults against literature pulse-wave and neurovascular-coupling values, with citations in the panel.</li>
-        <li>Replace modeled layers with measured ones where open data allows: a registered DWI template for tracts, a vascular atlas for vessels, phase-contrast MRI for CSF flow, and dedicated subcortical atlases for VTA / substantia nigra.</li>
+        <li>Replace modeled layers with measured ones where open data allows: a registered DWI template for tracts, a redistributable registered capillary map if one becomes available (none was found; see the open-data audit in panel 3), phase-contrast MRI for CSF flow, and dedicated subcortical atlases for VTA / substantia nigra.</li>
         <li>Register histology and higher-field (7T) data offline at 0.5&nbsp;mm or finer, then publish derived surfaces and fields to the web model instead of raw blocks.</li>
         <li>Validate the compartment CSF model (ventricles, subarachnoid space, spinal reservoir, outflow) against tracer time curves, and report surface Dice/volume error alongside every smooth figure.</li>
         <li>Add more MRI datasets and individual brains, so variation is visible instead of averaged away.</li>
@@ -419,7 +429,8 @@
         <div class="block adv" id="advanced">
       <h2>Surfaces, CSF, vessels &amp; education</h2>
       <div class="small">Five additions on top of the 1&nbsp;mm block model: signed-distance smooth and tetrahedral
-      surfaces, labeled CSF compartments with a modeled spinal cord and flow, modeled cortical vessels, a
+      surfaces, labeled CSF compartments with a modeled spinal cord, flow and an amyloid-&beta; SILK compartment
+      model, modeled cortical vessels plus a modeled microvessel density network, a
       higher-resolution (7T) feasibility panel, and an educational success-metrics dashboard. The voxel view
       stays the ground truth; every addition is labeled <span class="tag measured">atlas</span>
       <span class="tag modeled">modeled</span> or <span class="tag missing">missing</span>.</div>
@@ -490,22 +501,131 @@
         reservoir &rarr; outflow) on top of the grid solver each simulated minute, with mass balance tracked
         below and in the solute lab readout.</div>
         <div class="metricgrid" id="csfOdeReadout" aria-live="polite"></div>
+        <h3>Amyloid-&beta; SILK compartment model <span class="tag modeled">starting values, not fitted</span></h3>
+        <div class="small">Compartment kinetics in the spirit of the published A&beta; stable-isotope labeling
+        kinetics (SILK) model and its archived code
+        (<a href="https://digitalcommons.wustl.edu/open_access_pubs/11662/" target="_blank" rel="noopener">Elbert et al.,
+        Communications Biology 2022</a>). The defaults below are the archive's optimisation
+        <b style="color:var(--fg)">starting values</b> &mdash; the values optimisation started from, not fitted
+        physiology for any person. Concentrations are normalized (labeled A&beta; in brain interstitial fluid
+        starts at 1), so read the curves as relative timing and partitioning, not pg/mL.
+        Compartments: brain interstitial fluid (ISF, 20% of atlas tissue volume) &harr; cranial subarachnoid
+        space (ventricle + shell volume above, scaled by f<sub>VCSF</sub>) &harr; lumbar subarachnoid space
+        (volume V<sub>SP</sub>). Q<sub>osc</sub> is net-zero oscillatory mixing between cranial and lumbar CSF;
+        Q<sub>leak</sub> is modeled here as extra loss from ISF bypassing CSF.</div>
+        <div class="eq">Q<sub>cranial</sub> + Q<sub>SN</sub> + Q<sub>LP</sub> = Q<sub>CSF</sub>,
+        &nbsp; Q<sub>SN</sub> = 0.1&middot;Q<sub>CSF</sub></div>
+        <div class="small">Flow partition: Q<sub>SN</sub> is spinal-nerve / lymphatic outflow, Q<sub>cranial</sub>
+        is cranial absorption (anchored to the absorption slider above), and Q<sub>LP</sub> is the residual flow
+        reaching the lumbar compartment. The three always sum to Q<sub>CSF</sub>.</div>
+        <div class="row"><label for="silkQcsf" style="width:auto">Q<sub>CSF</sub> production</label>
+          <input type="range" id="silkQcsf" min="5" max="50" step="0.5" value="25"><span class="val" id="silkQcsfVal"></span></div>
+        <div class="row"><label for="silkQglym" style="width:auto">Q<sub>glym</sub> ISF&harr;CSF exchange</label>
+          <input type="range" id="silkQglym" min="0" max="50" step="0.5" value="25"><span class="val" id="silkQglymVal"></span></div>
+        <div class="row"><label for="silkQleak" style="width:auto">Q<sub>leak</sub></label>
+          <input type="range" id="silkQleak" min="0" max="10" step="0.1" value="0"><span class="val" id="silkQleakVal"></span></div>
+        <div class="row"><label for="silkVsp" style="width:auto">V<sub>SP</sub> spinal CSF volume</label>
+          <input type="range" id="silkVsp" min="20" max="160" step="1" value="80"><span class="val" id="silkVspVal"></span></div>
+        <div class="row"><label for="silkFvcsf" style="width:auto">f<sub>VCSF</sub> cranial volume scale</label>
+          <input type="range" id="silkFvcsf" min="0.2" max="2" step="0.05" value="1"><span class="val" id="silkFvcsfVal"></span></div>
+        <div class="small">Defaults: Q<sub>CSF</sub> = 25 mL/h, Q<sub>glym</sub> = Q<sub>CSF</sub> (the published
+        model set glymphatic exchange equal to CSF flow; the archive's initial estimate listed
+        Q<sub>glym</sub> = Q<sub>osc</sub> = 10 mL/h, which the slider can reproduce), Q<sub>leak</sub> = 0,
+        V<sub>SP</sub> = 80 mL, f<sub>VCSF</sub> = 1.0. V<sub>SP</sub> is the full spinal reservoir parameter,
+        larger than the ~130 mm modeled segment shown in 3D.</div>
+        <div class="row wrap">
+          <button id="btnSilkRun">Run 48 h A&beta;38 / 40 / 42 curves</button>
+          <button id="btnSilkCouple" aria-pressed="false">Couple partition to CSF flow sliders</button>
+          <button id="btnSilkReset">Reset to archive starting values</button>
+          <button id="btnSilkExport">Export curves (CSV)</button>
+        </div>
+        <canvas id="silkChart" width="560" height="300" aria-label="Normalized labeled amyloid-beta 38, 40 and 42 in lumbar CSF over 48 hours"></canvas>
+        <div id="silkLegend" class="small"></div>
+        <div class="metricgrid" id="silkReadout" aria-live="polite"></div>
+        <table id="silkParams" aria-label="Amyloid-beta SILK starting parameters">
+          <tr><th>Parameter</th><th>Starting value</th><th>Role here</th></tr>
+          <tr><td>Q<sub>CSF</sub></td><td>25 mL/h</td><td>CSF production; partition total</td></tr>
+          <tr><td>Q<sub>glym</sub></td><td>= Q<sub>CSF</sub> (archive initial estimate: = Q<sub>osc</sub>)</td><td>ISF &harr; cranial CSF exchange</td></tr>
+          <tr><td>Q<sub>SN</sub> (f<sub>SN</sub> = 0.1)</td><td>0.1&middot;Q<sub>CSF</sub> = 2.5 mL/h</td><td>Spinal-nerve / lymphatic outflow</td></tr>
+          <tr><td>Q<sub>osc</sub></td><td>10 mL/h</td><td>Oscillatory cranial &harr; lumbar mixing (net zero)</td></tr>
+          <tr><td>V<sub>SP</sub></td><td>80 mL</td><td>Spinal / lumbar CSF volume</td></tr>
+          <tr><td>f<sub>VCSF</sub></td><td>1.0</td><td>Scales cranial CSF volume from the compartments above</td></tr>
+          <tr><td>Q<sub>leak</sub></td><td>0 mL/h</td><td>Extra ISF loss bypassing CSF (modeled definition)</td></tr>
+          <tr><td>k<sub>BPD</sub> A&beta;38 / 40 / 42</td><td>0.25 / 0.25 / 0.25 per h</td><td>Blood-brain barrier / proteolytic degradation in ISF</td></tr>
+          <tr><td>SF A&beta;38 / 40 / 42</td><td>0.95 / 0.90 / 0.85</td><td>Synthesis fraction scaling labeled production</td></tr>
+          <tr><td>k<sub>ex42</sub></td><td>0.0001</td><td>Extra A&beta;42 exchange / deposition loss (negligible at this value)</td></tr>
+        </table>
+        <div class="status" id="silkStatus">Curves integrate the three compartments for 48 h (RK4). They are a
+        starting-value sandbox coupled to the compartment volumes above, not a fit to SILK subject data.</div>
+
         <div class="status" id="csfAdvStatus">Spinal cord geometry is modeled: a tapered tube continuing from the medulla, shown for about 130 mm below the foramen magnum. It is not in the MRI segmentation.</div>
       </details>
 
       <details id="advVessels">
-        <summary>3 · Cortical blood vessels (modeled)</summary>
+        <summary>3 · Cortical blood vessels &amp; microvessels (modeled)</summary>
         <div class="small">Major named arteries, the circle of Willis, dural venous sinuses and cortical surface
         veins as tube geometry in approximate anatomical courses
         <span class="tag modeled">modeled placement, not segmented</span>. The atlas itself labels only
-        112 vessel blocks. <span class="tag missing">Microvessels and perivascular spaces are missing</span>:
-        they are far below 1&nbsp;mm resolution.</div>
+        112 vessel blocks. Below them, a <b style="color:var(--fg)">modeled microvessel density layer</b>
+        <span class="tag modeled">modeled, not measured</span> samples a fine capillary-like network inside the
+        tissue, because no redistributable whole-brain human capillary map exists to load (open-data audit
+        below). Individual capillaries (~6.7&nbsp;&micro;m across, about 1/150 of a block) cannot be resolved
+        at 1&nbsp;mm; the drawn lines are a density sample, not real vessels.</div>
         <div class="row wrap">
           <button id="btnVessels" aria-pressed="false">Blood vessels</button>
           <button id="btnVesselLabels" aria-pressed="false">Vessel labels</button>
           <button id="btnFlyWillis">Fly to circle of Willis</button>
         </div>
         <div class="status" id="vesselStatus"></div>
+        <h3>Microvessel density network <span class="tag modeled">modeled from human stereology</span></h3>
+        <div class="small">Relative microvessel density by tissue class, anchored to
+        <a href="https://www.sciencedirect.com/science/article/pii/S0891061817302119" target="_blank" rel="noopener">Kub&iacute;kov&aacute;
+        et al. 2018</a> (human post-mortem stereology, two brains): cerebral cortex 1.00, subcortical grey
+        matter 1.15, white matter 0.50. Cerebellar cortex (~0.95), cerebellar white matter (0.50) and
+        brainstem (0.85) are stated assumptions on the same scale. Segments are sampled inside visible tissue
+        blocks with probability proportional to relative density, so grey matter draws about twice as dense
+        as white matter. Reported vascular volume fraction is roughly 2.4&ndash;3.0% of tissue and mean
+        capillary diameter about 6.7&nbsp;&micro;m; drawn lines are 1&nbsp;px and not to scale. One cortical
+        1&nbsp;mm&sup3; block contains on the order of 1,300 microvessel branch points, so any drawable
+        network samples a tiny fraction of the real one.</div>
+        <div class="microbar" aria-hidden="true"></div>
+        <div class="row" style="justify-content:space-between"><span class="small">0 = CSF / no capillary bed</span><span class="small">white matter 0.50</span><span class="small">cortex 1.00</span><span class="small">subcortical grey 1.15</span></div>
+        <div class="row wrap">
+          <button id="btnMicro" aria-pressed="false">Microvessel network (modeled)</button>
+          <button id="btnMicroColor" aria-pressed="false">Color blocks by microvessel density</button>
+        </div>
+        <div class="row"><label for="microDensity" style="width:auto">Drawn segments</label>
+          <input type="range" id="microDensity" min="2000" max="60000" step="2000" value="24000"><span class="val" id="microDensityVal"></span></div>
+        <div class="row"><label for="microOpacity" style="width:auto">Line opacity</label>
+          <input type="range" id="microOpacity" min="0.2" max="1" step="0.05" value="0.85"><span class="val" id="microOpacityVal"></span></div>
+        <div class="metricgrid" id="microStats" aria-live="polite"></div>
+        <table id="microTable" aria-label="Modeled microvessel relative density by tissue class"></table>
+        <div class="status" id="microStatus">Network off. Turn it on, then dissect or hide structures: the
+        sample rebuilds inside the visible tissue. Best seen with a cutaway, a dissected slab, or from inside
+        with Play.</div>
+        <h3>Open-data audit: why this layer is modeled</h3>
+        <div class="small">Candidate whole-brain vessel datasets were checked for a redistributable human
+        capillary map that could be embedded here. None qualifies, so nothing below is loaded or copied;
+        the layer above is generated from the published density ratios instead.</div>
+        <table id="microAudit" aria-label="Open microvessel data audit">
+          <tr><th>Dataset</th><th>What it is</th><th>Why not embedded</th></tr>
+          <tr><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6866388/" target="_blank" rel="noopener">Bernier et al. / Braincharter</a></td>
+            <td>Probabilistic arterial/venous maps from SWI + TOF-MRA (42 people)</td>
+            <td>Licence for redistributing the maps is ambiguous; macro-vessels, not capillaries</td></tr>
+          <tr><td>Alkemade et al. 2022</td>
+            <td>Human brain vessel data shared without restrictions (CC BY)</td>
+            <td>The vessel-density map itself is not in the downloads</td></tr>
+          <tr><td>EBRAINS HiP-CT</td>
+            <td>Hierarchical phase-contrast tomography, CC BY 4.0</td>
+            <td>Imaging volumes with no vessel segmentation to embed</td></tr>
+          <tr><td>BigBrain</td>
+            <td>20 &micro;m histology volume, CC BY-NC-SA</td>
+            <td>Share-alike / non-commercial terms; no capillary segmentation</td></tr>
+          <tr><td>VesselGraph</td>
+            <td>Whole-brain vessel graphs, CC BY-NC</td>
+            <td>Mouse, not human; non-commercial terms</td></tr>
+        </table>
+
         <table id="vesselTable" aria-label="Modeled vessels"></table>
       </details>
 
@@ -678,7 +798,7 @@
       <div id="navStatus" class="small" aria-live="polite"></div>
       <div class="row wrap"><button id="btnCSF" aria-pressed="false">Subarachnoid CSF shell</button></div>
       <div class="small" id="csfStatus">Mask dilated 2 mm. Approximation, not segmented CSF.</div>
-      <div class="row wrap"><button id="btnDWI">DWI material (modeled)</button><button id="btnSynapse">Synapse density (modeled)</button></div>
+      <div class="row wrap"><button id="btnDWI">DWI material (modeled)</button><button id="btnSynapse">Synapse density (modeled)</button><button id="btnMicroNav">Microvessel density (modeled)</button></div>
       <div class="row wrap"><button id="btnSmooth" aria-pressed="false">Smoothed-edge overlay</button></div>
       <div class="small">Shading only; blocks remain 1 mm.</div>
     </div>
@@ -692,7 +812,7 @@
       <div class="row"><label>Color by</label>
         <select id="colorMode"><option value="region">Anatomical region</option><option value="tissue">Tissue class</option>
           <option value="hemi">Hemisphere</option><option value="depth">Cortical depth</option>
-          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option><option value="transport">Transport concentration (simulated)</option><option value="perfusion">Perfusion / CBF (modeled)</option><option value="pressure">Pressure wave (modeled)</option><option value="activity">Activity demand (modeled)</option><option value="territory">Arterial territory (approximate)</option></select></div>
+          <option value="dwi">DWI material (modeled)</option><option value="synapse">Synapse density (modeled)</option><option value="transport">Transport concentration (simulated)</option><option value="perfusion">Perfusion / CBF (modeled)</option><option value="pressure">Pressure wave (modeled)</option><option value="activity">Activity demand (modeled)</option><option value="territory">Arterial territory (approximate)</option><option value="microvessel">Microvessel density (modeled)</option></select></div>
       <div id="legend" aria-live="polite"></div>
       <div class="row"><button id="btnFly" aria-pressed="false">Walk / fly (F)</button><button id="btnReset">Reset view</button></div>
       <div class="row" role="group" aria-label="Camera views"><button data-view="left">Left</button><button data-view="right">Right</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="back">Back</button></div>
@@ -744,8 +864,8 @@
     <div id="playSplash" role="dialog" aria-label="Start exploring">
       <div class="splash-card">
         <div class="splash-splash" aria-hidden="true">Click to play!</div>
-        <h2>Explore the brain, block by block</h2>
-        <p>Spawn inside 1.4 million 1&nbsp;mm MRI blocks. Walk or fly through real structures, or orbit the whole brain instead.</p>
+        <h2>Braincraft</h2>
+        <p>It&rsquo;s like Minecraft for the brain. Spawn inside 1.4 million 1&nbsp;mm MRI blocks. Walk or fly through real structures, or orbit the whole brain instead.</p>
         <button id="btnPlayBig" class="mc-btn" disabled aria-keyshortcuts="f">&#9654; PLAY</button>
         <button id="btnOrbit" class="mc-btn mc-gray">Orbit the brain instead</button>
         <div class="controls-line"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &middot; mouse look &middot; <kbd>Shift</kbd> sprint &middot; <kbd>Esc</kbd> pause &middot; <kbd>F</kbd> exit<br>On touch: left joystick moves, drag to look.</div>
@@ -6774,6 +6894,53 @@ const MAT = {
   deep:      { label: "Deep / cerebellar / brainstem tissue", deff: 0.10, porosity: 0.2, tort: 1.6, dwi: "low-anisotropy / mixed tracts (modeled)", basis: "Ray et al. brain tissue Deff 0.10 +/- 0.04" },
 };
 const COMP_KEYS = [null, "shell", "ventricle", "cortex", "wm", "deep"];
+/* Modeled microvessel density. No redistributable whole-brain human
+   capillary map was found (see the open-data audit in panel 3), so this
+   layer is generated from published human stereology instead of loaded
+   data: Kubikova et al. 2018, J Chem Neuroanat 88:22-32 (two human
+   brains, laminin immunohistochemistry). Relative densities are anchored
+   to cerebral cortex = 1.00; subcortical grey 1.15 and white matter 0.50
+   follow that study's grey/white contrast. Cerebellar cortex, cerebellar
+   white matter and brainstem values are stated assumptions on the same
+   scale. Capillaries (~6.7 um diameter) are ~1/150 of a 1 mm block, so
+   nothing here resolves an individual vessel; the network in panel 3 is
+   a density-proportional sample. */
+const MICRO_CATS = [
+  { key: "cortex",        label: "Cerebral cortex",        rel: 1.00, basis: "Kubíková et al. 2018 (anchor)" },
+  { key: "subcortical",   label: "Subcortical grey matter", rel: 1.15, basis: "Kubíková et al. 2018" },
+  { key: "cerebellar_gm", label: "Cerebellar cortex",       rel: 0.95, basis: "Assumption on the same scale" },
+  { key: "brainstem",     label: "Brainstem",               rel: 0.85, basis: "Assumption (pons sampled in Kubíková et al.; no value taken)" },
+  { key: "wm",            label: "Cerebral white matter",   rel: 0.50, basis: "Kubíková et al. 2018" },
+  { key: "cerebellar_wm", label: "Cerebellar white matter", rel: 0.50, basis: "Assumption, set equal to cerebral white matter" },
+  { key: "none",          label: "CSF / choroid plexus / vessel label / other", rel: 0,
+    basis: "No capillary bed modeled in these labels" },
+];
+const MICRO_BY_KEY = Object.fromEntries(MICRO_CATS.map(c => [c.key, c]));
+function microCat(reg) {
+  if (reg.name.includes("Cerebellum-White-Matter")) return MICRO_BY_KEY.cerebellar_wm;
+  return { cortex_gm: MICRO_BY_KEY.cortex, subcortical_gm: MICRO_BY_KEY.subcortical,
+           cerebellar_gm: MICRO_BY_KEY.cerebellar_gm, wm: MICRO_BY_KEY.wm,
+           brainstem: MICRO_BY_KEY.brainstem }[reg.tissue] || MICRO_BY_KEY.none;
+}
+const microRel = (reg) => microCat(reg).rel;
+const microRamp = (t) => { // grey-blue (none) -> deep red -> red -> pale amber
+  if (t <= 0) return [70, 80, 95];
+  const a = [[120, 45, 45], [220, 70, 50], [255, 180, 90]];
+  const x = Math.min(0.999, Math.max(0, t)) * 2, i = Math.floor(x), f = x - i;
+  return a[i].map((c, k) => c + (a[i + 1][k] - c) * f);
+};
+const microState = { on: false, segments: 24000, opacity: 0.85, drawn: 0, candidateBlocks: 0, seed: 20261231 };
+/* Amyloid-beta SILK compartment starting values, from the published
+   model archive (Elbert et al., Commun Biol 2022). These are the values
+   optimisation started from, not fitted physiology. Qglym defaults to
+   QCSF, as in the published model; the archive initial estimate listed
+   Qglym = Qosc = 10 mL/h. QSN = 0.1 * QCSF (fSN = 0.1). */
+const SILK_DEFAULTS = { QCSF: 25, Qglym: 25, Qosc: 10, VSP: 80, fVCSF: 1.0, Qleak: 0,
+  fSN: 0.1, kBPD: { 38: 0.25, 40: 0.25, 42: 0.25 }, SF: { 38: 0.95, 40: 0.90, 42: 0.85 },
+  kex42: 0.0001 };
+const silkState = { QCSF: 25, Qglym: 25, Qleak: 0, VSP: 80, fVCSF: 1.0,
+  cranialFrac: 0.84, couple: false, lastRun: null };
+
 function matKeyForTissue(tissue) {
   return tissue === "csf" ? "ventricle" : tissue === "cortex_gm" ? "cortex" : tissue === "wm" ? "wm" : "deep";
 }
@@ -6798,13 +6965,16 @@ const colorFns = {
   pressure: (r, d, i, j, k) => perfVoxelColor("pressure", i, j, k),
   activity: (r, d, i, j, k) => perfVoxelColor("activity", i, j, k),
   territory: (r, d, i, j, k) => perfVoxelColor("territory", i, j, k),
+  microvessel: (r) => microRamp(microRel(byIndex[r]) / 1.15),
 };
 /* Per-voxel modeled properties shown in the hover / pinned readout. */
 function voxelProps(reg, lin) {
   const idx = synapseIndex(reg);
   const approx = idx === 0 ? "≈0" : "≈" + Math.round(idx * 150) + " million";
   const m = MAT[matKeyForTissue(reg.tissue)];
-  let out = `<br><span class="k">DWI material (modeled, not measured FA/MD)</span> ${DWI_CLASS[reg.tissue].label}` +
+  const mc = microCat(reg);
+  let out = `<br><span class="k">microvessel density (modeled, not measured)</span> relative ${mc.rel.toFixed(2)} · ${mc.label}` +
+    `<br><span class="k">DWI material (modeled, not measured FA/MD)</span> ${DWI_CLASS[reg.tissue].label}` +
     `<br><span class="k">synapse density (modeled region-level estimate)</span> index ${idx.toFixed(2)} · ${approx} synapses/mm³ illustrative scale` +
     `<br><span class="k">transport material (modeled)</span> Deff ${m.deff} mm²/min · porosity ${m.porosity} · tortuosity ${m.tort}`;
   if (simConcAtVoxel && lin !== undefined) {
@@ -7005,6 +7175,14 @@ function renderLegend() {
       sw([61,155,233], "PCA (occipital, medial temporal)") + sw([155,110,230], "Vertebrobasilar (cerebellum, brainstem)") +
       sw([240,220,90], "Deep perforators (basal ganglia)") + sw([70,80,95], "CSF / unassigned") +
       `Real territories vary by person; this is not a vascular atlas.`;
+  } else if (colorMode === "microvessel") {
+    const stops = [0, .25, .5, .75, 1].map(t => `rgb(${microRamp(t).map(Math.round).join(",")})`).join(",");
+    el.innerHTML = `<b>Modeled microvessel density, not measured.</b> Relative density by tissue class ` +
+      `(cortex = 1.00), from <a href="https://www.sciencedirect.com/science/article/pii/S0891061817302119" target="_blank" rel="noopener">Kubíková et al. 2018</a> ` +
+      `human stereology; cerebellar and brainstem values are stated assumptions. No redistributable whole-brain ` +
+      `human capillary map was found (audit in panel 3), and individual capillaries (~6.7 µm) are far below 1 mm.` +
+      `<div class="bar" style="background:linear-gradient(90deg,${stops})"></div>` +
+      MICRO_CATS.map(c => sw(microRamp(c.rel / 1.15), `${c.label}: ${c.rel.toFixed(2)}`)).join("");
   } else if (colorMode === "synapse") {
     const stops = [0, .25, .5, .75, 1].map(t => `rgb(${synRamp(t).map(Math.round).join(",")})`).join(",");
     el.innerHTML = `<b>Modeled estimate, not measured.</b> Region-level relative index; one value per structure.` +
@@ -7411,7 +7589,7 @@ $("#btnInside").onclick = () => {
   $("#navStatus").textContent = "Inside the left temporal lobe, looking at the hippocampus. Click the brain for pointer-lock mouse look, move with W A S D, sprint with Shift; the cutaway tunnel clears tissue ahead of the camera.";
 };
 
-/* ---------- Minecraft-style play layer ----------
+/* ---------- Blocky play layer ----------
    One obvious way in: a title splash you can click anywhere, a big green
    PLAY button at the top of the sidebar, and a persistent hotbar (keys
    1-5) over the brain. Play spawns you inside the left temporal lobe
@@ -7496,7 +7674,7 @@ $("#btnPauseReset").onclick = () => { pauseOpen = false; $("#btnReset").click();
 document.addEventListener("pointerlockchange", () => {
   if (document.pointerLockElement === canvas) { intentionalUnlock = false; return; }
   if (intentionalUnlock) { intentionalUnlock = false; return; }
-  showPause();   // Esc during mouse look = Minecraft pause menu
+  showPause();   // Esc during mouse look = pause menu
 });
 addEventListener("keydown", (e) => {
   const t = e.target;
@@ -8395,7 +8573,7 @@ function downloadFile(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function paramsObject() {
-  return { model: "Minecraft for the Brain solute transport lab",
+  return { model: "Braincraft solute transport lab",
     equation: "dc/dt = div(Deff grad c) + source - clearance",
     method: simParams.method + " finite differences on the 6-face neighbor graph, harmonic-mean face coefficients",
     citation: "Ray et al. 2021, Fluids and Barriers of the CNS 18:55, doi:10.1186/s12987-021-00290-z (mouse DCE-MRI gadoteridol Deff values)",
@@ -8405,6 +8583,12 @@ function paramsObject() {
     scenario: simParams.scenario, inject_into: simParams.inject, mode: simParams.mode,
     source_rate_per_min: simParams.sourceRate, csf_clearance_per_min: simParams.clearance,
     compartments: Object.fromEntries(COMP_KEYS.slice(1).map(k => [k, { ...MAT[k] }])),
+    amyloid_silk_starting_values: { ...SILK_DEFAULTS,
+      note: "Optimisation starting values from the published SILK archive, not fitted physiology",
+      current: { QCSF: silkState.QCSF, Qglym: silkState.Qglym, Qleak: silkState.Qleak,
+                 VSP: silkState.VSP, fVCSF: silkState.fVCSF } },
+    microvessel_density: { basis: "Modeled relative density (Kubikova et al. 2018), not measured capillaries",
+      relative_densities: Object.fromEntries(MICRO_CATS.map(c => [c.key, c.rel])) },
     assumptions: ["Deff lumps diffusion, dispersion and perivascular convection below grid scale",
       "Shell is a subarachnoid + surface periarterial proxy compartment, not segmented vasculature",
       "Mouse tracer Deff values applied to human average geometry for illustration",
@@ -9882,7 +10066,7 @@ const tour = { active: false, def: null, step: 0, t: 0, mapT: 0, fromPos: null, 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function tourScript(def) {
-  let t = 0; const lines = [`Minecraft for the Brain: ${def.title.toLowerCase()} video script`, ""];
+  let t = 0; const lines = [`Braincraft: ${def.title.toLowerCase()} video script`, ""];
   for (const step of def.steps) {
     const mm = String(Math.floor(t / 60)), ss = String(Math.floor(t % 60)).padStart(2, "0");
     lines.push(`[${mm}:${ss}] ${step.say}`, "");
@@ -10882,6 +11066,7 @@ for (const [id, valId, unit] of [["#surfSigma", "#surfSigmaVal", "mm"], ["#surfG
    and keep the cube mesh hidden while a surface mode is active. */
 advancedRenderHook = function () {
   if (renderMode !== "cubes") { if (mesh) mesh.visible = false; advScheduleSurface(); }
+  if (microState.on) microScheduleRebuild();
 };
 
 /* ----- 2. CSF compartments, spinal cord, flow, compartment ODE ----- */
@@ -11169,7 +11354,7 @@ $("#btnManifest").onclick = () => {
   const manifest = {
     manifest_version: 1,
     generated_at: new Date().toISOString(),
-    model: "Minecraft for the Brain: voxel atlas with surface, CSF, vessel and education layers",
+    model: "Braincraft: voxel atlas with surface, CSF, vessel and education layers",
     provenance: {
       atlas: meta.source, citation: meta.citation, orientation: meta.orientation,
       blocks_1mm: meta.n_blocks, structures: regions.length,
@@ -11195,15 +11380,217 @@ $("#btnManifest").onclick = () => {
     solute_transport: paramsObject(),
     modeled_not_measured: ["smooth/tetrahedral surfaces (display smoothing)",
       "spinal cord and spinal subarachnoid geometry", "cortical vessels (named, approximate courses)",
+      "microvessel density and sampled network (Kubikova et al. 2018 relative densities)",
+      "amyloid-beta SILK curves (archive optimisation starting values, not fitted)",
       "projection pathways (modeled curves)", "cortical layer bands (schematic)",
       "CSF flow paths and rates (compartment model)"],
-    missing: ["microvessels and perivascular spaces", "cortical layers at MRI resolution",
-      "axonal tractography", "neuropathology microstructure"],
+    missing: ["individual capillaries and perivascular spaces (below 1 mm; density modeled)",
+      "cortical layers at MRI resolution", "axonal tractography", "neuropathology microstructure"],
+    microvessels: {
+      basis: "Modeled relative density by tissue class; no redistributable whole-brain human capillary map found (Bernier/Braincharter licence ambiguous, Alkemade 2022 density map not in downloads, EBRAINS HiP-CT no vessel segmentation, BigBrain CC BY-NC-SA, VesselGraph mouse CC BY-NC)",
+      citation: "Kubikova et al. 2018, J Chem Neuroanat 88:22-32",
+      relative_densities: Object.fromEntries(MICRO_CATS.map(c => [c.key, c.rel])),
+      capillary_diameter_um: 6.7, vascular_volume_fraction_range: [0.024, 0.030],
+      network_on: microState.on, drawn_segments: microState.drawn,
+      candidate_tissue_blocks: microState.candidateBlocks,
+    },
+    amyloid_silk: {
+      basis: "Published SILK model archive optimisation starting values, not fitted physiology; normalized concentrations",
+      citation: "Elbert et al. 2022, Communications Biology 5:98",
+      starting_values: SILK_DEFAULTS,
+      current: { QCSF: silkState.QCSF, Qglym: silkState.Qglym, Qleak: silkState.Qleak,
+                 VSP: silkState.VSP, fVCSF: silkState.fVCSF },
+      flow_partition_ml_h: silkPartition(),
+      partition_identity: "Qcranial + QSN + QLP = QCSF, QSN = 0.1 * QCSF",
+    },
   };
   downloadFile("run-manifest.json", JSON.stringify(manifest, null, 2), "application/json");
   $("#csfAdvStatus").textContent = "Run manifest exported: provenance, boundary conditions, compartment volumes/state, surface metrics and full solute-transport parameters.";
 };
 advRenderOde();
+/* ----- 2b. amyloid-beta SILK compartment model -----
+   Three compartments (brain ISF, cranial SAS, lumbar SAS) integrated
+   with RK4 over 48 h. Defaults are the published archive's optimisation
+   starting values, not fitted physiology. Cranial volume comes from the
+   existing compartments above (ventricles + dilated shell) scaled by
+   fVCSF; lumbar volume is VSP. Flow partition always satisfies
+   Qcranial + QSN + QLP = QCSF with QSN = 0.1 * QCSF. */
+function silkPartition() {
+  const QCSF = silkState.QCSF;
+  const QSN = SILK_DEFAULTS.fSN * QCSF;
+  const Qcranial = Math.max(0, Math.min(QCSF - QSN, silkState.cranialFrac * QCSF));
+  const QLP = Math.max(0, QCSF - QSN - Qcranial);
+  return { QCSF, QSN, Qcranial, QLP };
+}
+function silkVolumes() {
+  const v = advCsfVolumes();
+  const tissueMl = regions.filter(r => microRel(r) > 0)
+    .reduce((a, r) => a + r.volume_mm3, 0) / 1000;
+  return { cranialMl: silkState.fVCSF * (v.ventMl + v.shellMl),
+           lumbarMl: silkState.VSP, isfMl: 0.20 * tissueMl, tissueMl,
+           ventMl: v.ventMl, shellMl: v.shellMl };
+}
+function silkRun() {
+  const part = silkPartition(), vol = silkVolumes();
+  const Qglym = silkState.Qglym, Qosc = SILK_DEFAULTS.Qosc, Qleak = silkState.Qleak;
+  const isos = [38, 40, 42];
+  const deriv = (iso, y) => {
+    const [isf, cran, lumb] = y;
+    const k = SILK_DEFAULTS.kBPD[iso], sf = SILK_DEFAULTS.SF[iso];
+    const prod = sf * k * vol.isfMl;               // labeled production, ISF steady state = SF
+    const dIsf = (prod - k * vol.isfMl * isf - Qglym * (isf - cran) - Qleak * isf) / vol.isfMl
+      - (iso === 42 ? SILK_DEFAULTS.kex42 * isf : 0);
+    const dCran = (Qglym * (isf - cran) - (part.Qcranial + part.QSN + part.QLP) * cran
+      + Qosc * (lumb - cran)) / vol.cranialMl;
+    const dLumb = (part.QLP * cran - part.QLP * lumb + Qosc * (cran - lumb)) / vol.lumbarMl;
+    return [dIsf, dCran, dLumb];
+  };
+  const dt = 0.02, steps = Math.round(48 / dt), recordEvery = Math.round(0.25 / dt);
+  const state = {}; isos.forEach(iso => state[iso] = [1, 0, 0]);
+  const rows = [];
+  const record = (t) => rows.push({ t,
+    isf38: state[38][0], cran38: state[38][1], lumb38: state[38][2],
+    isf40: state[40][0], cran40: state[40][1], lumb40: state[40][2],
+    isf42: state[42][0], cran42: state[42][1], lumb42: state[42][2] });
+  record(0);
+  for (let s = 1; s <= steps; s++) {
+    for (const iso of isos) {
+      const y = state[iso];
+      const k1 = deriv(iso, y);
+      const k2 = deriv(iso, y.map((v, i) => v + dt / 2 * k1[i]));
+      const k3 = deriv(iso, y.map((v, i) => v + dt / 2 * k2[i]));
+      const k4 = deriv(iso, y.map((v, i) => v + dt * k3[i]));
+      state[iso] = y.map((v, i) => Math.max(0, v + dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])));
+    }
+    if (s % recordEvery === 0) record(s * dt);
+  }
+  silkState.lastRun = { rows, part, vol, params: { ...silkState } };
+  silkDrawChart(); silkRenderReadout();
+  return silkState.lastRun;
+}
+function silkDrawChart() {
+  const cv = $("#silkChart"); if (!cv || !silkState.lastRun) return;
+  const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const rows = silkState.lastRun.rows;
+  ctx.fillStyle = "#0d1017"; ctx.fillRect(0, 0, W, H);
+  let cMax = 0.05;
+  for (const r of rows) cMax = Math.max(cMax, r.lumb38, r.lumb40, r.lumb42, r.cran40);
+  const L = 54, R = 14, T = 16, B = 38, pw = W - L - R, ph = H - T - B;
+  ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.fillStyle = "#8b93a5"; ctx.font = "19px system-ui";
+  for (let g = 0; g <= 4; g++) {
+    const y = T + ph - ph * g / 4;
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+    ctx.fillText((cMax * g / 4).toFixed(2), 4, y + 6);
+    ctx.fillText(String(Math.round(48 * g / 4)), L + pw * g / 4 - 8, H - 12);
+  }
+  ctx.fillText("normalized c", L + 4, 14); ctx.fillText("time (h)", W - 92, H - 12);
+  const series = [["lumb38", "#7ee2a8", []], ["lumb40", "#f2d13d", []],
+                  ["lumb42", "#ff7eb6", []], ["cran40", "#59d8ff", [7, 6]]];
+  for (const [key, color, dash] of series) {
+    ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = L + pw * r.t / 48, y = T + ph - ph * Math.min(1, r[key] / cMax);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  $("#silkLegend").innerHTML =
+    [["Aβ38 lumbar", "#7ee2a8"], ["Aβ40 lumbar", "#f2d13d"], ["Aβ42 lumbar", "#ff7eb6"],
+     ["Aβ40 cranial SAS (dashed)", "#59d8ff"]]
+    .map(([label, color]) => `<span class="lrow"><i class="sw" style="background:${color}"></i>${label}</span>`).join("");
+}
+function silkRenderReadout() {
+  const el = $("#silkReadout"); if (!el || !silkState.lastRun) return;
+  const { rows, part, vol } = silkState.lastRun;
+  const last = rows[rows.length - 1];
+  const halfTime = (key) => {
+    const target = last[key] / 2;
+    const hit = rows.find(r => r[key] >= target);
+    return hit ? hit.t.toFixed(1) + " h" : "—";
+  };
+  const grid = sim ? simMetrics() : null;
+  advMetricGrid(el, [
+    ["Flow partition", `Qcranial ${part.Qcranial.toFixed(1)} + QSN ${part.QSN.toFixed(1)} + QLP ${part.QLP.toFixed(1)} = QCSF ${part.QCSF.toFixed(1)} mL/h`],
+    ["Qglym / Qosc / Qleak", `${silkState.Qglym.toFixed(1)} / ${SILK_DEFAULTS.Qosc} / ${silkState.Qleak.toFixed(1)} mL/h`],
+    ["Volumes ISF / cranial / lumbar", `${vol.isfMl.toFixed(0)} / ${vol.cranialMl.toFixed(0)} / ${vol.lumbarMl.toFixed(0)} mL`],
+    ["Cranial volume basis", `fVCSF ${silkState.fVCSF.toFixed(2)} × (ventricles ${vol.ventMl.toFixed(0)} + shell ${vol.shellMl.toFixed(0)} mL)`],
+    ["CSF turnover QCSF/Vcranial", `${(part.QCSF / vol.cranialMl).toFixed(3)} /h`],
+    ["Lumbar Aβ38 / 40 / 42 at 48 h", `${last.lumb38.toFixed(3)} / ${last.lumb40.toFixed(3)} / ${last.lumb42.toFixed(3)} (normalized)`],
+    ["Lumbar half-rise 38 / 40 / 42", `${halfTime("lumb38")} / ${halfTime("lumb40")} / ${halfTime("lumb42")}`],
+    ["Grid solver mean c (ventricle / SAS)", grid ? `${grid.ventricle.toFixed(3)} / ${grid.shell.toFixed(3)}` : "—"],
+    ["Basis", "Archive starting values, not fitted physiology"],
+  ]);
+}
+function silkSyncFlowSliders() {
+  const part = silkPartition();
+  csfState.q.prod = part.QCSF / 60;
+  csfState.q.vent = part.QCSF / 60;
+  csfState.q.spinal = part.QLP / 60;
+  csfState.q.out = (part.Qcranial + part.QSN) / 60;
+  for (const [id, key] of [["#qProd", "prod"], ["#qVent", "vent"], ["#qSpinal", "spinal"], ["#qOut", "out"]]) {
+    const input = $(id);
+    input.value = Math.min(+input.max, Math.max(+input.min, csfState.q[key]));
+    $(id + "Val").textContent = csfState.q[key].toFixed(2) + " mL/min";
+  }
+  advRenderOde();
+}
+(function initSilk() {
+  const defs = [["#silkQcsf", "QCSF", v => v.toFixed(1) + " mL/h"],
+                ["#silkQglym", "Qglym", v => v.toFixed(1) + " mL/h"],
+                ["#silkQleak", "Qleak", v => v.toFixed(1) + " mL/h"],
+                ["#silkVsp", "VSP", v => v.toFixed(0) + " mL"],
+                ["#silkFvcsf", "fVCSF", v => v.toFixed(2)]];
+  for (const [id, key, fmt] of defs) {
+    const input = $(id), val = $(id + "Val");
+    const sync = () => { input.value = silkState[key]; val.textContent = fmt(silkState[key]); };
+    input.oninput = () => {
+      silkState[key] = +input.value; val.textContent = fmt(silkState[key]);
+      if (silkState.couple) silkSyncFlowSliders();
+      silkRun();
+    };
+    input._silkSync = sync; sync();
+  }
+  /* The existing absorption slider anchors Qcranial in the partition. */
+  $("#qOut").addEventListener("input", (e) => {
+    if (silkState.couple) return;
+    silkState.cranialFrac = Math.max(0, Math.min(0.9, (+e.target.value * 60) / silkState.QCSF));
+    silkRun();
+  });
+  $("#btnSilkRun").onclick = () => {
+    silkRun();
+    const last = silkState.lastRun.rows[silkState.lastRun.rows.length - 1];
+    $("#silkStatus").textContent =
+      `48 h integrated. Lumbar normalized Aβ38/40/42 = ${last.lumb38.toFixed(3)} / ${last.lumb40.toFixed(3)} / ` +
+      `${last.lumb42.toFixed(3)}. Starting-value sandbox, not a fit to subject data.`;
+  };
+  $("#btnSilkCouple").onclick = (e) => {
+    silkState.couple = !silkState.couple;
+    e.currentTarget.setAttribute("aria-pressed", String(silkState.couple));
+    if (silkState.couple) silkSyncFlowSliders();
+    $("#silkStatus").textContent = silkState.couple
+      ? "Coupled: production, ventricle outflow, spinal flow and absorption sliders above now follow the SILK partition (QCSF, QLP and Qcranial + QSN, converted to mL/min). Turn on compartment coupling above to move grid solute at those rates."
+      : "Partition coupling off; the CSF flow sliders are independent again.";
+  };
+  $("#btnSilkReset").onclick = () => {
+    Object.assign(silkState, { QCSF: SILK_DEFAULTS.QCSF, Qglym: SILK_DEFAULTS.Qglym,
+      Qleak: SILK_DEFAULTS.Qleak, VSP: SILK_DEFAULTS.VSP, fVCSF: SILK_DEFAULTS.fVCSF, cranialFrac: 0.84 });
+    defs.forEach(([id]) => $(id)._silkSync());
+    if (silkState.couple) silkSyncFlowSliders();
+    silkRun();
+    $("#silkStatus").textContent = "Reset to the archive starting values: QCSF 25, Qglym = QCSF, Qleak 0, VSP 80 mL, fVCSF 1.0.";
+  };
+  $("#btnSilkExport").onclick = () => {
+    if (!silkState.lastRun) silkRun();
+    const head = "time_h,isf38,cranial38,lumbar38,isf40,cranial40,lumbar40,isf42,cranial42,lumbar42";
+    const body = silkState.lastRun.rows.map(r =>
+      [r.t, r.isf38, r.cran38, r.lumb38, r.isf40, r.cran40, r.lumb40, r.isf42, r.cran42, r.lumb42]
+        .map(v => (+v).toFixed(5)).join(",")).join("\n");
+    downloadFile("abeta-silk-curves.csv",
+      `# Normalized labeled Abeta, archive starting values not fitted physiology\n${head}\n${body}\n`, "text/csv");
+  };
+  silkRun();
+})();
 
 /* ----- 3. modeled cortical blood vessels ----- */
 const ART = 0xd64541, ART2 = 0xe67e4a, VEIN = 0x4a7fd6, SINUS = 0x5b5bd6;
@@ -11267,7 +11654,7 @@ function advBuildVessels() {
   VESSELS.forEach(v => counts[v.kind] = (counts[v.kind] || 0) + 1);
   $("#vesselStatus").textContent =
     `${VESSELS.length} modeled vessel segments (${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ")}). ` +
-    `Courses follow textbook anatomy in atlas coordinates; individual variation is large and none of this is segmented. Microvessels are missing.`;
+    `Courses follow textbook anatomy in atlas coordinates; individual variation is large and none of this is segmented. Microvessels below are a modeled density network, not segmented.`;
   $("#vesselTable").innerHTML = `<tr><th>Vessel</th><th>Kind</th><th>Basis</th></tr>` +
     VESSELS.map(v => `<tr><td>${v.name}</td><td>${v.kind}</td><td>Modeled course</td></tr>`).join("");
   return vesselGroup;
@@ -11288,6 +11675,180 @@ $("#btnFlyWillis").onclick = () => {
   startFlight([{ pos: [-95, 95, 55], target: [0, -6, -14], label: "Circle of Willis (modeled)",
     cap: "ACA, MCA, PCA and communicating arteries around the optic chiasm" }], "Teleport");
 };
+
+/* ----- 3b. modeled microvessel density network -----
+   Segments are sampled inside visible tissue blocks with probability
+   proportional to the modeled relative density (panel 3). This is a
+   density sample for visualization, not a segmented capillary map:
+   real capillaries are ~6.7 um across and one cortical block holds on
+   the order of 1,300 branch points. */
+let microGroup = null, microTimer = null;
+function microRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let x = Math.imul(a ^ a >>> 15, 1 | a);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+  };
+}
+function microRelAtMm(x, y, z) {
+  const i = Math.round((x - vol.ox) / vol.sx), j = Math.round((y - vol.oy) / vol.sy),
+        k = Math.round((z - vol.oz) / vol.sz);
+  if (i < box[0] || i > box[1] || j < box[2] || j > box[3] || k < box[4] || k > box[5]) return 0;
+  const r = vol.region[(i * vol.Y + j) * vol.Z + k];
+  return r && visible[r] ? microRel(byIndex[r]) : 0;
+}
+function microBuild() {
+  /* Candidate tissue blocks inside the dissect box and visible. */
+  const cap = meta.n_blocks;
+  const candLin = new Int32Array(cap), candRel = new Float32Array(cap);
+  let n = 0, relSum = 0;
+  for (let i = box[0]; i <= box[1]; i++) for (let j = box[2]; j <= box[3]; j++) {
+    const base = (i * vol.Y + j) * vol.Z;
+    for (let k = box[4]; k <= box[5]; k++) {
+      const r = vol.region[base + k];
+      if (!r || !visible[r]) continue;
+      const rel = microRel(byIndex[r]);
+      if (rel <= 0) continue;
+      candLin[n] = base + k; candRel[n] = rel; relSum += rel; n++;
+    }
+  }
+  microState.candidateBlocks = n;
+  if (microGroup) {
+    microGroup.children.forEach(c => { c.geometry.dispose(); c.material.dispose(); });
+    scene.remove(microGroup); microGroup = null;
+  }
+  microGroup = new THREE.Group();
+  if (!n || !relSum) { microState.drawn = 0; microRenderStats(0, 0); return microGroup; }
+  const cum = new Float64Array(n);
+  let acc = 0;
+  for (let m = 0; m < n; m++) { acc += candRel[m]; cum[m] = acc; }
+  const rand = microRng(microState.seed);
+  const want = microState.segments;
+  const pos = new Float32Array(want * 12), col = new Float32Array(want * 12);
+  let drawn = 0, attempts = 0;
+  const YZ = vol.Y * vol.Z;
+  while (drawn < want && attempts < want * 40) {
+    attempts++;
+    const u = rand() * relSum;
+    let lo = 0, hi = n - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < u) lo = mid + 1; else hi = mid; }
+    const lin = candLin[lo], rel = candRel[lo];
+    const i = Math.floor(lin / YZ), j = Math.floor((lin % YZ) / vol.Z), k = lin % vol.Z;
+    const p0 = voxelToMm(vol, i + rand() - 0.5, j + rand() - 0.5, k + rand() - 0.5);
+    /* Isotropic direction: fiber/vessel orientation is not in this atlas. */
+    const th = rand() * Math.PI * 2, zz = rand() * 2 - 1, rr = Math.sqrt(1 - zz * zz);
+    const len = 1.4 + rand() * 2.2;
+    let p1 = [p0[0] + rr * Math.cos(th) * len, p0[1] + rr * Math.sin(th) * len, p0[2] + zz * len];
+    if (microRelAtMm(p1[0], p1[1], p1[2]) <= 0) {
+      /* Shorten toward p0 until the endpoint is back inside tissue. */
+      let t0 = 0, t1 = 1, ok = false;
+      for (let s = 0; s < 8; s++) {
+        const tm = (t0 + t1) / 2;
+        const pm = [p0[0] + (p1[0] - p0[0]) * tm, p0[1] + (p1[1] - p0[1]) * tm, p0[2] + (p1[2] - p0[2]) * tm];
+        if (microRelAtMm(pm[0], pm[1], pm[2]) > 0) { t0 = tm; ok = true; } else t1 = tm;
+      }
+      if (!ok || t0 * len < 0.4) continue;
+      p1 = [p0[0] + (p1[0] - p0[0]) * t0, p0[1] + (p1[1] - p0[1]) * t0, p0[2] + (p1[2] - p0[2]) * t0];
+    }
+    const mid = [(p0[0] + p1[0]) / 2 + (rand() - 0.5) * 0.5,
+                 (p0[1] + p1[1]) / 2 + (rand() - 0.5) * 0.5,
+                 (p0[2] + p1[2]) / 2 + (rand() - 0.5) * 0.5];
+    const base = microRamp(rel / 1.15), shade = 0.95 + rand() * 0.55;
+    const verts = [p0, mid, mid, p1];
+    for (let v = 0; v < 4; v++) {
+      pos.set(verts[v], (drawn * 4 + v) * 3);
+      col.set(base.map(c => Math.min(1, c / 255 * shade)), (drawn * 4 + v) * 3);
+    }
+    drawn++;
+  }
+  microState.drawn = drawn;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos.subarray(0, drawn * 12), 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col.subarray(0, drawn * 12), 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: microState.opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false, clippingPlanes: [clipPlane] }));
+  lines.frustumCulled = false; lines.renderOrder = 2;
+  microGroup.add(lines);
+  microGroup.visible = microState.on;
+  scene.add(microGroup);
+  microRenderStats(n, relSum);
+  return microGroup;
+}
+function microRenderStats(candidateBlocks, relSum) {
+  const el = $("#microStats"); if (!el) return;
+  const meanRel = candidateBlocks ? relSum / candidateBlocks : 0;
+  /* Length-density anchor: cortex LV ~255 mm/mm3 in Kubikova et al. 2018,
+     scaled by relative density. Order of magnitude only. */
+  const estLengthKm = relSum * 255 / 1e6;
+  const estBranch = relSum * 1311;
+  advMetricGrid(el, [
+    ["Drawn segments", microState.on ? advFmt(microState.drawn) : "off"],
+    ["Candidate tissue blocks", advFmt(candidateBlocks)],
+    ["Mean relative density (visible tissue)", meanRel ? meanRel.toFixed(2) : "—"],
+    ["Estimated capillary length (visible tissue)", estLengthKm ? `~${advFmt(estLengthKm)} km` : "—"],
+    ["Capillary diameter", "~6.7 µm (lines not to scale)"],
+    ["Vascular volume fraction", "~2.4–3.0% of tissue (reported range)"],
+    ["Sampling", estBranch && microState.drawn
+      ? `1 drawn segment per ~${advFmt(Math.round(estBranch / microState.drawn))} estimated branch points`
+      : "density-proportional sample"],
+    ["Basis", "Modeled from Kubíková et al. 2018; not segmented"],
+  ]);
+  const vols = {};
+  regions.forEach(r => { const key = microCat(r).key; vols[key] = (vols[key] || 0) + r.n_blocks; });
+  $("#microTable").innerHTML =
+    `<tr><th>Tissue class</th><th>Relative density</th><th>Atlas volume</th><th>Basis</th></tr>` +
+    MICRO_CATS.map(c => `<tr><td>${c.label}</td><td>${c.rel.toFixed(2)}</td>` +
+      `<td>${((vols[c.key] || 0) / 1000).toFixed(1)} mL</td><td>${c.basis}</td></tr>`).join("");
+}
+function microScheduleRebuild() {
+  if (!microState.on) return;
+  clearTimeout(microTimer);
+  microTimer = setTimeout(() => { if (microState.on) microBuild(); }, 250);
+}
+(function initMicro() {
+  const dens = $("#microDensity"), densVal = $("#microDensityVal");
+  const op = $("#microOpacity"), opVal = $("#microOpacityVal");
+  const syncLabels = () => {
+    densVal.textContent = advFmt(microState.segments) + " segments";
+    opVal.textContent = microState.opacity.toFixed(2);
+  };
+  syncLabels(); microRenderStats(0, 0);
+  $("#btnMicro").onclick = (e) => {
+    microState.on = !microState.on;
+    e.currentTarget.setAttribute("aria-pressed", String(microState.on));
+    if (microState.on) {
+      microBuild();
+      $("#microStatus").textContent =
+        `${advFmt(microState.drawn)} modeled segments sampled inside ${advFmt(microState.candidateBlocks)} visible ` +
+        `tissue blocks, denser in grey matter than white matter. A density sample, not real capillaries: ` +
+        `dissect a slab or fly inside to see it through the tissue.`;
+    } else {
+      if (microGroup) microGroup.visible = false;
+      microRenderStats(microState.candidateBlocks, 0);
+      $("#microStatus").textContent = "Network off. The density color mode and hover values remain available.";
+    }
+  };
+  dens.oninput = () => {
+    microState.segments = +dens.value; syncLabels(); microScheduleRebuild();
+  };
+  op.oninput = () => {
+    microState.opacity = +op.value; syncLabels();
+    if (microGroup) microGroup.children.forEach(c => c.material.opacity = microState.opacity);
+  };
+  const syncColorBtn = () => $("#btnMicroColor")
+    .setAttribute("aria-pressed", String(colorMode === "microvessel"));
+  const toggleColor = () => {
+    setColorMode(colorMode === "microvessel" ? "region" : "microvessel");
+    syncColorBtn();
+  };
+  $("#btnMicroColor").onclick = toggleColor;
+  $("#btnMicroNav").onclick = toggleColor;
+  $("#colorMode").addEventListener("change", syncColorBtn);
+})();
 
 /* ----- 4. resolution / 7T feasibility ----- */
 function advRenderResolution() {
@@ -11588,7 +12149,7 @@ function advUpdateEduMetrics() {
     ["Cortical layers I–VI", "schematic bands"],
     ["Projection pathways", `${new Set(TRACTS.map(t => t.name)).size} modeled curves`],
     ["Named vessels", `${VESSELS.length} modeled segments`],
-    ["Microvessels", "missing (below resolution)"],
+    ["Microvessels", "modeled density + sampled network"],
     ["CSF compartments", "ventricles + subarachnoid + spinal"],
     ["Spinal cord", "modeled tube"],
     ["Surface smoothness", surfLast ? `area ratio ${surfLast.areaRatio.toFixed(3)} · Dice ${surfLast.dice.toFixed(3)}` : "build a surface in panel 1"],

@@ -7,7 +7,7 @@ from .params import write_template
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="mcb", description="Minecraft for the Brain")
+    p = argparse.ArgumentParser(prog="mcb", description="Braincraft: like Minecraft for the brain")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("build-demo", help="build from the bundled FreeSurfer cvs_avg35_inMNI152 aparc+aseg")
     d.add_argument("--out", default="viewer/data"); d.add_argument("--npz")

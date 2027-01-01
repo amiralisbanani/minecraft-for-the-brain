@@ -1,4 +1,6 @@
-# Minecraft for the Brain
+# Braincraft
+
+*Like Minecraft for the brain: an open-source, block-based brain explorer. Not affiliated with Minecraft or Microsoft.*
 
 **Live explorer: https://amiralisbanani.github.io/minecraft-for-the-brain/**
 
@@ -36,10 +38,11 @@ no build step and no other files needed. GitHub Pages serves it at the live link
   below the labeled brain, because the source segmentation contains no spinal cord label and no segmented
   subarachnoid compartment. They are labeled modeled wherever they appear and are suitable for compartment
   bookkeeping and visualization, not as measured anatomy.
-- **Vessels (modeled):** large cerebral vessels and the ACA, MCA, PCA and vertebrobasilar territories are
-  modeled overlays. The sparse vessel labels in the source segmentation are intensity-based voxels, not a
-  vessel tree, and cortical microvessels and perivascular spaces are not resolved at 1 mm; any fine vessel
-  network shown is schematic.
+- **Vessels and microvessels (modeled):** large cerebral vessels and the ACA, MCA, PCA and vertebrobasilar
+  territories are modeled overlays. The sparse vessel labels in the source segmentation are intensity-based
+  voxels, not a vessel tree, and cortical microvessels and perivascular spaces are not resolved at 1 mm. The
+  microvessel layer is a modeled relative-density network by tissue class, not a measured capillary map; see
+  [docs/MICROVESSELS.md](docs/MICROVESSELS.md).
 - **Solute transport lab:** a finite-difference solver on the block grid's own six-face stencil, with
   glymphatic compartments, material properties, region concentration curves and CSV/JSON export. Default
   effective diffusivities follow Ray et al. 2021 (mouse tracer values on human average geometry), so it is a
@@ -67,7 +70,7 @@ To embed the explorer in another page:
 ```html
 <iframe src="https://amiralisbanani.github.io/minecraft-for-the-brain/"
         width="100%" height="800" style="border:0" loading="lazy"
-        allowfullscreen title="Minecraft for the Brain"></iframe>
+        allowfullscreen title="Braincraft"></iframe>
 ```
 
 ## Resolution: 1 mm live, finer offline
@@ -164,6 +167,10 @@ Suggestions are welcome as GitHub issues.
   projections and neuropathology: what is present, modeled or schematic, and open upgrade paths.
 - [docs/AMYLOID_MODEL_INTERFACE.md](docs/AMYLOID_MODEL_INTERFACE.md): compartments, equations, boundary
   conditions and file formats for coupling an amyloid-beta transport model to this grid.
+- [docs/MICROVESSELS.md](docs/MICROVESSELS.md): open whole-brain human microvessel data survey and the
+  modeled density parameters used for the microvessel layer.
+- [docs/AMYLOID_SILK_INTERFACE.md](docs/AMYLOID_SILK_INTERFACE.md): published amyloid-beta SILK compartment
+  parameters (including `Qleak`) and how they couple to the voxel CSF / solute-transport lab.
 - [docs/RESOLUTION_7T.md](docs/RESOLUTION_7T.md): resolution tiers and 7T scaling, offline detail strategy.
 - [docs/SUCCESS_METRICS.md](docs/SUCCESS_METRICS.md): pass thresholds and current status.
 

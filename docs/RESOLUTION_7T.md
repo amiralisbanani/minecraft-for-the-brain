@@ -1,6 +1,6 @@
 # Resolution and 7T scaling analysis
 
-Date: 2026-12-31. Analysis for Minecraft for the Brain. All voxel
+Date: 2026-12-31. Analysis for Braincraft. All voxel
 counts are scaled from the shipped data (1,423,745 brain voxels and a
 143 x 181 x 155 = 4,011,865-voxel bounding box at 1 mm); solver costs are
 order-of-magnitude estimates with stated assumptions, not benchmarks.

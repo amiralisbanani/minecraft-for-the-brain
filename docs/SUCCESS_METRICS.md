@@ -1,6 +1,6 @@
 # Success metrics and pass thresholds
 
-Date: 2026-12-31. For Minecraft for the Brain: how the
+Date: 2026-12-31. For Braincraft: how the
 project would know it is succeeding, stated as measurable criteria with
 pass thresholds *before* the measurements are taken, plus current status
 where a measurement already exists. "Not yet measured" is a status, not a

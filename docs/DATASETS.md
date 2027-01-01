@@ -1,4 +1,4 @@
-# MRI datasets for Minecraft for the Brain: what is truly open, what is not
+# MRI datasets for Braincraft: what is truly open, what is not
 
 Checked 2026-12-26 against the sources linked below. This is a research catalog, not legal advice.
 Re-read the license or data use agreement (DUA) at the source before downloading or redistributing
